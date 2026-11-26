@@ -22,6 +22,8 @@ public class BattleEngine : MonoSingleton<BattleEngine>
     public BattleClashEffectSettings ClashEffects = new BattleClashEffectSettings();
     [Header("士兵移动脚底烟雾")]
     public FootSmokeSettings FootSmoke = new FootSmokeSettings();
+    [Header("战斗计时")]
+    [SerializeField] private float battleDurationSeconds = 2400f;
 
     [Header("Legacy Debug")]
     [SerializeField]
@@ -31,6 +33,8 @@ public class BattleEngine : MonoSingleton<BattleEngine>
     private bool battleInit = false;
     private bool battleStarted = false;
     private bool battleFinished = false;
+    private BattleTimeManager battleTimeManager;
+    private BattleHeroReviveManager heroReviveManager;
     private List<UnitLogicBase> collectingCreatedUnits;
     public event Action<ECampType> BattleFinishedFunction;
     public bool IsBattleStarted => battleStarted;
@@ -39,6 +43,10 @@ public class BattleEngine : MonoSingleton<BattleEngine>
     private void Awake()
     {
         gameObject.GetOrAddComponent<UIOperateManager>();
+        battleTimeManager = gameObject.GetOrAddComponent<BattleTimeManager>();
+        heroReviveManager = gameObject.GetOrAddComponent<BattleHeroReviveManager>();
+        gameObject.GetOrAddComponent<GlobalEventManager>();
+        battleTimeManager.TimeReached += OnBattleTimeReached;
         battleInit = initBattle();
         StartBattle();
     }
@@ -57,6 +65,11 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         ProjectileJobManager.Instance.ManagerUpdate(Time.deltaTime);
         FlyObjectManager.Instance.ManagerUpdate(Time.deltaTime);
         GlobalSkillManager.Instance.ManagerUpdate(Time.deltaTime);
+        battleTimeManager?.ManagerUpdate(Time.deltaTime);
+        if (battleFinished)
+        {
+            return;
+        }
 
         UnitViewManager.Instance.ManagerUpdate(Time.deltaTime);
         BattleClashEffectManager.Instance.ManagerUpdate(Time.deltaTime);  
@@ -72,6 +85,8 @@ public class BattleEngine : MonoSingleton<BattleEngine>
 
         MapCellManager.Instance.ManagerLateUpdate(Time.deltaTime);
         RvoManager.Instance.ManagerLateUpdate(Time.deltaTime);
+        // 必须在 RVO 本帧计算完成后处理英雄重生，避免旧 Agent 位置覆盖重生位置。
+        heroReviveManager?.ManagerUpdate(Time.deltaTime);
         UnitManager.Instance.ManagerLateUpdate(Time.deltaTime);
         ProjectileJobManager.Instance.ManagerLateUpdate(Time.deltaTime);
         FlyObjectManager.Instance.ManagerLateUpdate(Time.deltaTime);
@@ -83,6 +98,10 @@ public class BattleEngine : MonoSingleton<BattleEngine>
     private void OnDestroy()
     {
         ClearBattle();
+        if (battleTimeManager != null)
+        {
+            battleTimeManager.TimeReached -= OnBattleTimeReached;
+        }
         UnitManager.Instance.WallDestroyed -= OnWallDestroyed;
     }
 
@@ -111,6 +130,8 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         }
 
         battleStarted = true;
+        GlobalEventManager.Instance?.StartBattle();
+        battleTimeManager?.StartTimer();
         for (int i = 0; i < UnitManager.Instance.UnitList.Count; i++)
         {
             UnitLogicBase unitLogic = UnitManager.Instance.UnitList[i];
@@ -151,8 +172,30 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         }
 
         battleFinished = true;
+        battleTimeManager?.PauseTimer();
+        heroReviveManager?.ClearBattle();
         BattleResultPanel.Instance?.ShowResult(winnerCamp);
         BattleFinishedFunction?.Invoke(winnerCamp);
+    }
+
+    /// <summary>战斗时间结束时比较双方城池剩余血量并结算胜负。</summary>
+    private void OnBattleTimeReached()
+    {
+        if (battleFinished)
+        {
+            return;
+        }
+
+        UnitLogicBase redWall = UnitManager.Instance.GetWallLogic(ECampType.Red);
+        UnitLogicBase blueWall = UnitManager.Instance.GetWallLogic(ECampType.Blue);
+        if (redWall == null || blueWall == null)
+        {
+            return;
+        }
+
+        float redRate = redWall.Prop.MaxHp > 0 ? (float)redWall.Prop.Hp / redWall.Prop.MaxHp : 0f;
+        float blueRate = blueWall.Prop.MaxHp > 0 ? (float)blueWall.Prop.Hp / blueWall.Prop.MaxHp : 0f;
+        Victory(redRate >= blueRate ? ECampType.Red : ECampType.Blue);
     }
 
     /// <summary>
@@ -189,6 +232,9 @@ public class BattleEngine : MonoSingleton<BattleEngine>
 
         battleStarted = false;
         battleFinished = true;
+        GlobalEventManager.Instance?.ClearBattle();
+        battleTimeManager?.PauseTimer();
+        heroReviveManager?.ClearBattle();
         FlyObjectManager.Instance.ClearAll();
         ProjectileJobManager.Instance.ManagerDestroy();
         GlobalSkillManager.Instance.ManagerDestroy();
@@ -213,6 +259,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         }
 
         BattleResultPanel.Instance?.Hide();
+        heroReviveManager?.RestartBattle();
         ClearBattle();
 
         UnitManager.Instance.SetBornConfig(BornConfigIns);
@@ -239,11 +286,13 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         FootSmokeManager.Instance.ManagerInit();
         UnitViewManager.Instance.ManagerInit();
         CreateWall();
+        battleTimeManager?.ResetTimer(battleDurationSeconds);
 
         AutoSpawnController?.Initialize(this);
         CenterStoneController?.Initialize(this);
         battleStarted = false;
         battleFinished = false;
+        battleTimeManager?.ResetTimer(battleDurationSeconds);
         return true;
     }
 
@@ -509,6 +558,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
 
         UnitViewManager.Instance.ManagerInit();
         CreateWall();
+        battleTimeManager?.Initialize(battleDurationSeconds);
 
         if (AutoSpawnController == null)
         {

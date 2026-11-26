@@ -55,6 +55,7 @@ public class SoliderCfg
 	public int[] skill;
 	public int exSKillId;
 	public int hp;
+	public int hpByLvl;
 	public int atk;
 	public float moveSpeed;
 	public float radius;
@@ -67,5 +68,9 @@ public class SoliderCfg
 	public float atkAnimTime;
 	public string bigImg;
 	public string headImg;
+	public string lvUpEffect;
+	public string weekSpecialEffect;
+	public string monthSpecialEffect;
+	public string specialEffect;
 	
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -44,12 +44,88 @@ public class UIOperateManager : MonoBehaviour
     private GUIStyle itemLabelStyle;
     private GUIStyle tipStyle;
 
+    private static readonly int[] ShuSoldierIds = { 101, 102, 103, 104, 105, 106, 107, 108, 109, 110 };
+    private static readonly int[] ShuHeroIds = { 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010 };
+    private static readonly int[] WeiSoldierIds = { 201, 202, 203, 204, 205, 206, 207, 208, 209, 210 };
+    private static readonly int[] WeiHeroIds = { 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010 };
+
     /// <summary>
     /// 缓存配置数据，避免 OnGUI 每次执行时重新读取 JSON。
     /// </summary>
     private void Awake()
     {
         LoadSoldierConfigs();
+    }
+
+    /// <summary>处理左 Ctrl、左 Shift、右 Ctrl、右 Shift 加数字键的快捷召唤。</summary>
+    private void Update()
+    {
+        bool leftCtrl = Input.GetKey(KeyCode.LeftControl);
+        bool leftShift = Input.GetKey(KeyCode.LeftShift);
+        bool rightCtrl = Input.GetKey(KeyCode.RightControl);
+        bool rightShift = Input.GetKey(KeyCode.RightShift);
+
+        if (leftCtrl && TryGetShortcutIndex(out int soldierIndex))
+        {
+            SpawnShortcutUnit(ShuSoldierIds, ECampType.Red, false, soldierIndex);
+            return;
+        }
+
+        if (leftShift && TryGetShortcutIndex(out int heroIndex))
+        {
+            SpawnShortcutUnit(ShuHeroIds, ECampType.Red, true, heroIndex);
+            return;
+        }
+
+        if (rightCtrl && TryGetShortcutIndex(out int weiSoldierIndex))
+        {
+            SpawnShortcutUnit(WeiSoldierIds, ECampType.Blue, false, weiSoldierIndex);
+            return;
+        }
+
+        if (rightShift && TryGetShortcutIndex(out int weiHeroIndex))
+        {
+            SpawnShortcutUnit(WeiHeroIds, ECampType.Blue, true, weiHeroIndex);
+        }
+    }
+
+    /// <summary>读取数字键 1～0 并转换为 0～9 的快捷键索引。</summary>
+    private bool TryGetShortcutIndex(out int index)
+    {
+        KeyCode[] keys =
+        {
+            KeyCode.Alpha1, KeyCode.Alpha2, KeyCode.Alpha3, KeyCode.Alpha4, KeyCode.Alpha5,
+            KeyCode.Alpha6, KeyCode.Alpha7, KeyCode.Alpha8, KeyCode.Alpha9, KeyCode.Alpha0
+        };
+
+        for (int i = 0; i < keys.Length; i++)
+        {
+            if (Input.GetKeyDown(keys[i]))
+            {
+                index = i;
+                return true;
+            }
+        }
+
+        index = -1;
+        return false;
+    }
+
+    /// <summary>按照快捷键配置召唤一组士兵或英雄，并复用现有 UI 召唤流程。</summary>
+    private void SpawnShortcutUnit(int[] configIds, ECampType campType, bool isHero, int index)
+    {
+        if (index < 0 || index >= configIds.Length || !configLoaded)
+        {
+            return;
+        }
+
+        SoliderCfg config = SoliderCfgConfig.Ins.SearchById(configIds[index]);
+        if (config == null)
+        {
+            return;
+        }
+
+        SpawnSoldier(config.id, config.name, campType, isHero);
     }
 
     /// <summary>
@@ -402,7 +478,7 @@ public class UIOperateManager : MonoBehaviour
                 continue;
             }
 
-            BattleHUDPanel.Instance.CreateHeroHud(heroLogic, 1, 0, 100, 1);
+            BattleHUDPanel.Instance.CreateHeroHud(heroLogic);
             return;
         }
     }

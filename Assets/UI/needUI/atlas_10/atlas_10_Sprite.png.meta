@@ -97,97 +97,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: 01_victory_banner_blue
-      rect:
-        serializedVersion: 2
-        x: 2050
-        y: 514
-        width: 512
-        height: 256
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: dfcf1646871e95645883a0a7b15caf24
-      internalID: 761722259
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 01_victory_banner_blue (2)
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 2052
-        width: 2048
-        height: 512
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 1c7b9ed69b6d80b4a8b7de19b4b9d81d
-      internalID: -1119533731
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 01_victory_banner_red_team_final
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 1026
-        width: 2048
-        height: 1024
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: dbf00ca74908d7e499092b68ed32ec11
-      internalID: -1740441682
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 01_victory_banner_red_team_final (2)
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 0
-        width: 2048
-        height: 1024
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 5da776b2761ebc941beee4f0838de2a2
-      internalID: 887425403
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: 02_tab_selected_gold
       rect:
         serializedVersion: 2
-        x: 2050
-        y: 772
-        width: 512
-        height: 128
+        x: 3076
+        y: 386
+        width: 384
+        height: 96
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -205,10 +121,10 @@ TextureImporter:
       name: 04_ranking_panel_background
       rect:
         serializedVersion: 2
-        x: 2050
+        x: 3076
         y: 0
-        width: 512
-        height: 512
+        width: 384
+        height: 384
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -226,10 +142,10 @@ TextureImporter:
       name: 04_ranking_panel_background_blue
       rect:
         serializedVersion: 2
-        x: 2564
+        x: 3462
         y: 0
-        width: 512
-        height: 512
+        width: 384
+        height: 384
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -247,10 +163,10 @@ TextureImporter:
       name: 04_ranking_panel_background_neutral
       rect:
         serializedVersion: 2
-        x: 3078
-        y: 0
-        width: 512
-        height: 512
+        x: 3076
+        y: 770
+        width: 384
+        height: 384
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -268,10 +184,10 @@ TextureImporter:
       name: 05_ranking_row_blue
       rect:
         serializedVersion: 2
-        x: 2564
-        y: 514
-        width: 512
-        height: 128
+        x: 3076
+        y: 484
+        width: 384
+        height: 96
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -289,10 +205,10 @@ TextureImporter:
       name: 05_ranking_row_red
       rect:
         serializedVersion: 2
-        x: 2564
-        y: 644
-        width: 512
-        height: 128
+        x: 3076
+        y: 582
+        width: 384
+        height: 96
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -310,10 +226,10 @@ TextureImporter:
       name: 06_continue_button_gold
       rect:
         serializedVersion: 2
-        x: 2564
-        y: 774
-        width: 512
-        height: 128
+        x: 3462
+        y: 386
+        width: 384
+        height: 96
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -323,6 +239,237 @@ TextureImporter:
       bones: []
       spriteID: 586eae1e78670f24ab5d7a22298c3418
       internalID: 966934454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_victory_banner_shu_team
+      rect:
+        serializedVersion: 2
+        x: 1538
+        y: 0
+        width: 1536
+        height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba51c349960ff6a4b9652e8fc54abf5b
+      internalID: -2136179507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_victory_banner_shuguo_team
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1536
+        height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44befd5bab937c147a3cbf08b0882cc5
+      internalID: 727609110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_victory_banner_wei_team
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1540
+        width: 1536
+        height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 098138b6299f769498e1602630450368
+      internalID: 667515060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_victory_banner_weiguo_sword_v1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 770
+        width: 1536
+        height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7b22e4b15926ec4eabd3b9ba8a3d9fd
+      internalID: 358037023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_victory_shu_ribbon
+      rect:
+        serializedVersion: 2
+        x: 1538
+        y: 1156
+        width: 1536
+        height: 384
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b05053a0a2bdbaa4e92d8f460de6d663
+      internalID: -1987298909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_victory_shuguo_text_v2
+      rect:
+        serializedVersion: 2
+        x: 1538
+        y: 770
+        width: 1536
+        height: 384
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 045e8148b639f9d4484a12b39994968f
+      internalID: -1056555466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_victory_shuguo_weapon_wings_v2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2310
+        width: 1536
+        height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a69994e0cc93fd48b48531b820588dd
+      internalID: 2065722291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_victory_wei_ribbon
+      rect:
+        serializedVersion: 2
+        x: 1538
+        y: 1928
+        width: 1536
+        height: 384
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40513109d2526e9419d966b480adf644
+      internalID: 490213708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_victory_wei_text
+      rect:
+        serializedVersion: 2
+        x: 1538
+        y: 2314
+        width: 1536
+        height: 384
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca494468e101d2841809c594135970d7
+      internalID: -1969394738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_victory_wei_weapon_wings
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 3080
+        width: 1536
+        height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e3d63fa2df78a64bb68a9a876d7be20
+      internalID: 1316148751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_victory_shu_text
+      rect:
+        serializedVersion: 2
+        x: 1538
+        y: 1542
+        width: 1536
+        height: 384
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f39bb9174e93af4d867bd73333088d7
+      internalID: 1296196480
       vertices: []
       indices: 
       edges: []
@@ -338,10 +485,17 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      01_victory_banner_blue: 761722259
-      01_victory_banner_blue (2): -1119533731
-      01_victory_banner_red_team_final: -1740441682
-      01_victory_banner_red_team_final (2): 887425403
+      01_victory_banner_shu_team: -2136179507
+      01_victory_banner_shuguo_team: 727609110
+      01_victory_banner_wei_team: 667515060
+      01_victory_banner_weiguo_sword_v1: 358037023
+      01_victory_shu_ribbon: -1987298909
+      01_victory_shu_text: 1296196480
+      01_victory_shuguo_text_v2: -1056555466
+      01_victory_shuguo_weapon_wings_v2: 2065722291
+      01_victory_wei_ribbon: 490213708
+      01_victory_wei_text: -1969394738
+      01_victory_wei_weapon_wings: 1316148751
       02_tab_selected_gold: -1181027255
       04_ranking_panel_background: -1136486947
       04_ranking_panel_background_blue: -2061398287

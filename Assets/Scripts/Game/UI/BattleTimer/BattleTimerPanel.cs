@@ -6,41 +6,29 @@ public class BattleTimerPanel : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI timerText;
     private float remainSeconds;
-    private bool running;
 
     /// <summary>开始指定秒数的倒计时。</summary>
     public void StartTimer(float seconds)
     {
         remainSeconds = Mathf.Max(0f, seconds);
-        running = true;
         RefreshText();
     }
 
     /// <summary>暂停倒计时。</summary>
     public void PauseTimer()
     {
-        running = false;
     }
 
     /// <summary>恢复倒计时。</summary>
     public void ResumeTimer()
     {
-        running = true;
     }
 
-    private void Update()
+    /// <summary>显示计时管理器提供的剩余秒数。</summary>
+    public void SetRemainSeconds(float seconds)
     {
-        if (!running)
-        {
-            return;
-        }
-
-        remainSeconds = Mathf.Max(0f, remainSeconds - Time.deltaTime);
+        remainSeconds = Mathf.Max(0f, seconds);
         RefreshText();
-        if (remainSeconds <= 0f)
-        {
-            running = false;
-        }
     }
 
     private void RefreshText()

@@ -13,7 +13,6 @@ public class AttackState : StateBase
     private float attackEffectTime;
     private bool attackEffectTriggered;
     private bool attackEffectPending;
-    private float wallTargetSearchCooldown;
     private bool wallTargetRefreshSearch;
     private int effectSearchReqIndex = -1;
     private int targetSearchReqIndex = -1;
@@ -74,13 +73,9 @@ public class AttackState : StateBase
         if (IsHeroOrArcher() && UnitLogic.SearchTarget != null
             && UnitLogic.SearchTarget.UnitType == EUnitType.Wall)
         {
-            wallTargetSearchCooldown -= dt;
-            if (wallTargetSearchCooldown <= 0f)
-            {
-                wallTargetSearchCooldown = 0.5f;
-                RequestTargetSearch();
-                return;
-            }
+            // 城门目标每帧尝试提交一次异步搜索；已有请求未完成时由 RequestTargetSearch 自动跳过。
+            RequestTargetSearch();
+            return;
         }
 
         if (attackEffectPending)
@@ -159,7 +154,6 @@ public class AttackState : StateBase
         attackEffectTime = 0f;
         attackEffectTriggered = false;
         attackEffectPending = false;
-        wallTargetSearchCooldown = 0f;
         wallTargetRefreshSearch = false;
         effectSearchReqIndex = -1;
         targetSearchReqIndex = -1;
@@ -209,6 +203,11 @@ public class AttackState : StateBase
 
     private void ResolveTargetSearch()
     {
+        UnitLogicBase previousWallTarget = UnitLogic.SearchTarget != null
+            && UnitLogic.SearchTarget.UnitType == EUnitType.Wall
+            && !UnitLogic.SearchTarget.IsDead
+            ? UnitLogic.SearchTarget
+            : null;
         targetSearchResultList.Clear();
         MapCellManager.Instance.GetResult(targetSearchReqIndex, targetSearchResultList, ref targetNearestIndex, ref targetRandomIndex);
         targetSearchReqIndex = -1;
@@ -221,6 +220,29 @@ public class AttackState : StateBase
             if (outsideTarget != null)
             {
                 target = outsideTarget;
+            }
+            else if (previousWallTarget != null)
+            {
+                // 城门可能不在本次地图搜索结果列表中；没有城外单位时保留原城门目标，避免回到 MoveState 反复前挪。
+                target = previousWallTarget;
+                wallTargetRefreshSearch = false;
+                UnitLogic.SetSearchTarget(previousWallTarget);
+                if (HasReadySkillInRange())
+                {
+                    UnitLogic.StateMachine.ChangeState(EStateTyep.Skill);
+                    return;
+                }
+
+                if (normalSkill.CurCD <= 0f)
+                {
+                    StartNormalAttack();
+                }
+                else
+                {
+                    UnitLogic.UnitView.ActionFlowComponent.PlayAction(EActionType.wait);
+                }
+
+                return;
             }
         }
         wallTargetRefreshSearch = false;

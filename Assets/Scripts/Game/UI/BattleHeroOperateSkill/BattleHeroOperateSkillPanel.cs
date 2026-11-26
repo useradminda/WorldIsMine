@@ -9,7 +9,7 @@ using UnityEngine;
 public class BattleHeroOperateSkillPanel : MonoBehaviour
 {
     /// <summary>单条英雄技能提示的展示时长，单位为秒。</summary>
-    private const float SkillDisplayDuration = 1.5f;
+    private const float SkillDisplayDuration = 2f;
 
     [SerializeField] private UseSkillItem redSkillItem;
     [SerializeField] private UseSkillItem blueSkillItem;

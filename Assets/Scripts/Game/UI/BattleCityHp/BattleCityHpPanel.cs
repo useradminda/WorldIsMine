@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+using System.Collections;
+using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
@@ -10,18 +11,63 @@ public class BattleCityHpPanel : MonoBehaviour
     [SerializeField] private TextMeshProUGUI redCityHpText;
     [SerializeField] private TextMeshProUGUI blueCityHpText;
 
+    /// <summary>城池受到伤害时，血条持续抖动的时长。</summary>
+    [SerializeField] private float damageShakeDuration = 0.15f;
+
+    /// <summary>城池血条轻微抖动的像素幅度。</summary>
+    [SerializeField] private float damageShakeAmplitude = 20f;
+
     private float redMaxHp;
     private float blueMaxHp;
+    private float lastRedHp;
+    private float lastBlueHp;
+    private bool hasHpSnapshot;
+    private RectTransform redSliderTransform;
+    private RectTransform blueSliderTransform;
+    private Vector2 redSliderOrigin;
+    private Vector2 blueSliderOrigin;
+    private Coroutine redShakeCoroutine;
+    private Coroutine blueShakeCoroutine;
 
-    /// <summary>同时设置红蓝城池的当前血量和最大血量。</summary>
+    /// <summary>缓存红蓝血条组件的初始位置，供抖动结束后恢复。</summary>
+    private void Awake()
+    {
+        redSliderTransform = redCityHpSlider != null ? redCityHpSlider.transform as RectTransform : null;
+        blueSliderTransform = blueCityHpSlider != null ? blueCityHpSlider.transform as RectTransform : null;
+        if (redSliderTransform != null) redSliderOrigin = redSliderTransform.anchoredPosition;
+        if (blueSliderTransform != null) blueSliderOrigin = blueSliderTransform.anchoredPosition;
+    }
+
+    /// <summary>停止血条抖动并恢复红蓝血条的初始位置。</summary>
+    private void OnDestroy()
+    {
+        StopShake(redSliderTransform, ref redShakeCoroutine, redSliderOrigin);
+        StopShake(blueSliderTransform, ref blueShakeCoroutine, blueSliderOrigin);
+    }
+
+    /// <summary>同时设置红蓝城池的当前血量和最大血量，并检测血量下降。</summary>
     public void SetCityHp(float redCurrent, float redMax, float blueCurrent, float blueMax)
     {
+        if (hasHpSnapshot)
+        {
+            if (redCurrent < lastRedHp)
+            {
+                StartDamageShake(redSliderTransform, ref redShakeCoroutine, redSliderOrigin);
+            }
+            if (blueCurrent < lastBlueHp)
+            {
+                StartDamageShake(blueSliderTransform, ref blueShakeCoroutine, blueSliderOrigin);
+            }
+        }
+
         SetRedCityMaxHp(redMax);
         SetBlueCityMaxHp(blueMax);
         SetRedCityHp(redCurrent);
         SetBlueCityHp(blueCurrent);
+        lastRedHp = redCurrent;
+        lastBlueHp = blueCurrent;
+        hasHpSnapshot = true;
     }
-
 
     /// <summary>设置红方城池最大血量，并同步红方 Slider 上限。</summary>
     public void SetRedCityMaxHp(float maxHp)
@@ -64,5 +110,52 @@ public class BattleCityHpPanel : MonoBehaviour
         {
             text.text = $"{Mathf.CeilToInt(safeCurrent)}/{Mathf.CeilToInt(safeMax)}";
         }
+    }
+
+    /// <summary>重新开始指定血条的伤害抖动。</summary>
+    private void StartDamageShake(RectTransform target, ref Coroutine shakeCoroutine, Vector2 origin)
+    {
+        if (target == null) return;
+
+        if (shakeCoroutine != null)
+        {
+            StopCoroutine(shakeCoroutine);
+            shakeCoroutine = null;
+        }
+
+        target.anchoredPosition = origin;
+        shakeCoroutine = StartCoroutine(ShakeSlider(target, origin));
+    }
+
+    /// <summary>抖动指定血条并让抖动幅度随时间衰减。</summary>
+    private IEnumerator ShakeSlider(RectTransform target, Vector2 origin)
+    {
+        float duration = Mathf.Max(0f, damageShakeDuration);
+        float elapsed = 0f;
+        float amplitude = Mathf.Max(0f, damageShakeAmplitude);
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float progress = duration > 0f ? Mathf.Clamp01(elapsed / duration) : 1f;
+            float decay = 1f - Mathf.SmoothStep(0f, 1f, progress);
+            Vector2 offset = Random.insideUnitCircle * (amplitude * decay);
+            target.anchoredPosition = origin + offset;
+            yield return null;
+        }
+
+        target.anchoredPosition = origin;
+    }
+
+    /// <summary>停止指定血条的抖动协程并恢复初始位置。</summary>
+    private void StopShake(RectTransform target, ref Coroutine shakeCoroutine, Vector2 origin)
+    {
+        if (shakeCoroutine != null)
+        {
+            StopCoroutine(shakeCoroutine);
+            shakeCoroutine = null;
+        }
+
+        if (target != null) target.anchoredPosition = origin;
     }
 }

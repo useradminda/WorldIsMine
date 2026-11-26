@@ -6,7 +6,7 @@ using UnityEngine;
 public class BattleSoldierCallPanel : MonoBehaviour
 {
     /// <summary>单条士兵召唤提示的展示时长，单位为秒。</summary>
-    [SerializeField] private float soldierDisplayDuration = 1f;
+    float soldierDisplayDuration = 2f;
     [SerializeField] private BattleSoldierCallInfoItem redSoldierCallItem;
     [SerializeField] private BattleSoldierCallInfoItem blueSoldierCallItem;
 

@@ -5,11 +5,13 @@ using UnityEngine;
 public class DieBaseComponent : MonoBehaviour
 {
     protected UnitView mUnitView;
+    private bool recycled;
 
     public void SetUnitView(UnitView unitView)
     {
         enabled = true;
         mUnitView = unitView;
+        recycled = false;
         // 进入死亡表现前清理普攻卡刀，避免角色死亡后停留在攻击动画帧。
         if (mUnitView != null)
         {
@@ -57,6 +59,12 @@ public class DieBaseComponent : MonoBehaviour
 
     protected void CycleUnitView()
     {
+        if (recycled || mUnitView == null)
+        {
+            return;
+        }
+
+        recycled = true;
         mUnitView.NotifyDeathViewFinished();
         UnitViewFactory.RemoveUnitView(mUnitView);
         DieBaseComponent dieComp = GetComponent<DieBaseComponent>();

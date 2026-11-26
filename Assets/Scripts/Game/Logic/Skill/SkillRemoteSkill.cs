@@ -38,15 +38,19 @@ public class SkillRemoteSkill : SkillLogicBase
                 || flyObjectCfg.flyType == "blackHall"
                 || flyObjectCfg.flyType == "translateArea");
         bool isLineFlyObject = flyObjectCfg != null && flyObjectCfg.flyType == "line";
-        if (target == null || (!isAreaFlyObject && !isLineFlyObject && target.IsDead)
-            || (!BNormalSkill && target.UnitType == EUnitType.Wall))
+        // 区域/直线飞行器只需要释放位置，主目标在延迟期间死亡时仍应创建飞行器。
+        // 普通单目标飞行器仍必须验证目标有效，避免把飞行器发给已经回收的对象。
+        if ((!isAreaFlyObject && !isLineFlyObject && (target == null || target.IsDead))
+            || (target != null && !BNormalSkill && target.UnitType == EUnitType.Wall))
         {
             return;
         }
         int flyCfgId = SkillCfg.flyObjectId;
         List<UnitLogicBase> targetLogicList = BuildTargetLogicList(resultUnitIndexList, target);
         Vector3 oriPos = UnitLogic.CurPos;
-        Vector3 tarPos = GetFlyTargetPosition(flyCfgId, target, targetLogicList);
+        Vector3 tarPos = target != null
+            ? GetFlyTargetPosition(flyCfgId, target, targetLogicList)
+            : DelayedTargetPosition;
         Vector3 attackDirection = tarPos - oriPos;
         attackDirection.y = 0f;
         if (attackDirection.sqrMagnitude > 0.0001f && UnitLogic.UnitView != null)

@@ -25,6 +25,12 @@ public sealed class BattlePlayer
     /// <summary>本场战斗的击杀数量。</summary>
     public int KillCount { get; private set; }
 
+    /// <summary>玩家当前周积分排行名次，前三名获得周排行英雄特效。</summary>
+    public int WeekScoreRank { get; private set; }
+
+    /// <summary>玩家当前月积分排行名次，前三名获得月排行英雄特效。</summary>
+    public int MonthScoreRank { get; private set; }
+
     /// <summary>玩家当前队形信息，红方默认左侧，蓝方默认右侧。</summary>
     public BattleFormationInfo FormationInfo { get; private set; }
 
@@ -92,5 +98,12 @@ public sealed class BattlePlayer
     public void SetFormationInfo(BattleFormationInfo formationInfo)
     {
         FormationInfo = formationInfo;
+    }
+
+    /// <summary>设置玩家周积分和月积分排行名次。</summary>
+    public void SetScoreRanks(int weekScoreRank, int monthScoreRank)
+    {
+        WeekScoreRank = System.Math.Max(0, weekScoreRank);
+        MonthScoreRank = System.Math.Max(0, monthScoreRank);
     }
 }

@@ -29,13 +29,6 @@ public class BattleSoldierHudPanel : MonoBehaviour
         return groupId;
     }
 
-    /// <summary>将伤害同步到指定士兵组 HUD。</summary>
-    public void ApplyDamage(long groupId, int damage)
-    {
-        if (!activeHuds.TryGetValue(groupId, out BattleSoldierHudItem item)) return;
-        item.RefreshHp();
-    }
-
     /// <summary>从指定士兵组 HUD 中移除死亡士兵。</summary>
     public void RemoveSoldier(long groupId, UnitLogicBase soldierLogic)
     {

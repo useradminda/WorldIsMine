@@ -55,8 +55,13 @@ public class UnitViewFactory
     // 移除unitView
     public static void RemoveUnitView(UnitView unitView)
     {
+        if (unitView == null)
+        {
+            return;
+        }
+
         unitView.ResetForRecycle();
-        UnitViewManager.Instance.RemoveSwapBackUnitView(unitView);
+        UnitViewManager.Instance?.RemoveSwapBackUnitView(unitView);
         RemoveGob(unitView.PrefabName, unitView.gameObject);
     }
 }

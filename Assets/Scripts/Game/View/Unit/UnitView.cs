@@ -3,6 +3,14 @@ using UnityEngine.UIElements;
 
 public class UnitView : IView
 {
+    private readonly System.Collections.Generic.List<RankEffectEntry> rankEffects = new System.Collections.Generic.List<RankEffectEntry>();
+
+    /// <summary>记录一个需要随英雄 View 回收的排行常驻特效。</summary>
+    private sealed class RankEffectEntry
+    {
+        public string PrefabName;
+        public GameObject EffectObject;
+    }
     private UnitLogicBase unitLogic;
 
     private string prefabName;
@@ -97,6 +105,11 @@ public class UnitView : IView
     {
         this.prefabName = prefabName;
         this.unitLogic = unit;
+        if (unit != null && unit.Agenter != null)
+        {
+            // View 复用时必须清掉上一个单位死亡位置的插值缓存，避免首帧被拉回旧位置。
+            SnapToPosition(unit.Agenter.pos);
+        }
         if (attackStopComp != null)
         {
             attackStopComp.Cancel();
@@ -178,6 +191,7 @@ public class UnitView : IView
     /// </summary>
     public void ResetForRecycle()
     {
+        ClearRankEffects();
         ViewRefuse();
         AttackStopComp.Cancel();
         DieBaseComponent dieComponent = gameObject.GetComponent<DieBaseComponent>();
@@ -185,6 +199,51 @@ public class UnitView : IView
         {
             dieComponent.ClearForRecycle();
         }
+    }
+
+    /// <summary>根据玩家排行创建周榜和月榜常驻英雄特效。</summary>
+    public void RefreshRankEffects(UnitLogicBase logic)
+    {
+        ClearRankEffects();
+        if (logic == null || logic.SoliderCfg == null || !UnitFactory.IsHero(logic.SoliderCfg.id)) return;
+        BattlePlayer player = logic.PlayerInfo;
+        if (player == null) return;
+
+        if (player.WeekScoreRank > 0 && player.WeekScoreRank <= 3)
+        {
+            CreateRankEffect(logic.SoliderCfg.weekSpecialEffect);
+        }
+        if (player.MonthScoreRank > 0 && player.MonthScoreRank <= 3)
+        {
+            CreateRankEffect(logic.SoliderCfg.monthSpecialEffect);
+        }
+    }
+
+    /// <summary>创建并挂载一个排行常驻特效。</summary>
+    private void CreateRankEffect(string prefabPath)
+    {
+        if (string.IsNullOrWhiteSpace(prefabPath)) return;
+        GameObject effectObject = UnitViewFactory.CreateGob(prefabPath, transform.position, transform.forward);
+        if (effectObject == null) return;
+        effectObject.transform.SetParent(transform, false);
+        effectObject.transform.localPosition = Vector3.zero;
+        effectObject.transform.localRotation = Quaternion.identity;
+        rankEffects.Add(new RankEffectEntry { PrefabName = prefabPath, EffectObject = effectObject });
+    }
+
+    /// <summary>回收当前英雄 View 上的所有排行常驻特效。</summary>
+    private void ClearRankEffects()
+    {
+        for (int i = rankEffects.Count - 1; i >= 0; i--)
+        {
+            RankEffectEntry entry = rankEffects[i];
+            if (entry != null && entry.EffectObject != null)
+            {
+                entry.EffectObject.transform.SetParent(null);
+                UnitViewFactory.RemoveGob(entry.PrefabName, entry.EffectObject);
+            }
+        }
+        rankEffects.Clear();
     }
 
     public void BeHitSlash()

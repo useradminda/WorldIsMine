@@ -61,6 +61,8 @@ public class SkillLogicBase
     private UnitLogicBase delayedTarget;
     private int delayedTargetIndex = -1;
     private int delayedTargetUid = -1;
+    // 延迟技能需要保留释放瞬间的目标位置，避免目标在延迟期间死亡后无法创建区域飞行器。
+    private UnityEngine.Vector3 delayedTargetPosition;
     private readonly List<int> delayedResultUnitIndexList = new List<int>();
     private readonly List<int> delayedResultUnitUidList = new List<int>();
 
@@ -72,6 +74,9 @@ public class SkillLogicBase
         unitLogic = ulb;
         this.skillCfg = skillCfg;
     }
+
+    /// <summary>获取延迟技能记录的目标位置，供区域或直线飞行器在目标死亡后继续创建表现。</summary>
+    public UnityEngine.Vector3 DelayedTargetPosition => delayedTargetPosition;
 
     /// <summary>
     /// 更新技能冷却，并统一处理配置中的技能效果触发延迟和目标快照校验。
@@ -172,6 +177,7 @@ public class SkillLogicBase
         delayedTarget = target;
         delayedTargetIndex = target != null ? target.Index : -1;
         delayedTargetUid = target != null ? target.UId : -1;
+        delayedTargetPosition = target != null ? target.CurPos : unitLogic.CurPos;
     }
 
     /// <summary>

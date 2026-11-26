@@ -2,18 +2,17 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 战斗场景头顶 HUD 的单例总入口。
-/// 外部只通过本类创建英雄 HUD、创建士兵组 HUD、更新组血量和回收 HUD。
-/// </summary>
+/// 鎴樻枟鍦烘櫙澶撮《 HUD 鐨勫崟渚嬫€诲叆鍙ｃ€?/// 澶栭儴鍙€氳繃鏈被鍒涘缓鑻遍泟 HUD銆佸垱寤哄＋鍏电粍 HUD銆佹洿鏂扮粍琛€閲忓拰鍥炴敹 HUD銆?/// </summary>
+[DefaultExecutionOrder(100)]
 public class BattleHUDPanel : MonoBehaviour
 {
     [SerializeField] private BattleHeroHudPanel heroHudPanel;
     [SerializeField] private BattleSoldierHudPanel soldierHudPanel;
 
-    /// <summary>当前战斗 HUD 总管理器实例。</summary>
+    /// <summary>褰撳墠鎴樻枟 HUD 鎬荤鐞嗗櫒瀹炰緥銆?/summary>
     public static BattleHUDPanel Instance { get; private set; }
 
-    /// <summary>HUD 总管理器初始化并注册单例。</summary>
+    /// <summary>HUD 鎬荤鐞嗗櫒鍒濆鍖栧苟娉ㄥ唽鍗曚緥銆?/summary>
     private void Awake()
     {
         Instance = this;
@@ -21,7 +20,7 @@ public class BattleHUDPanel : MonoBehaviour
         if (soldierHudPanel == null) soldierHudPanel = GetComponentInChildren<BattleSoldierHudPanel>(true);
     }
 
-    /// <summary>HUD 总管理器销毁时清理单例。</summary>
+    /// <summary>HUD 鎬荤鐞嗗櫒閿€姣佹椂娓呯悊鍗曚緥銆?/summary>
     private void OnDestroy()
     {
         if (Instance == this)
@@ -30,65 +29,65 @@ public class BattleHUDPanel : MonoBehaviour
         }
     }
 
-    /// <summary>按指定刷新频率更新英雄和士兵 HUD 的跟随位置。</summary>
-    private void Update()
+    /// <summary>鍦ㄦā鍨嬪拰鐩告満鏇存柊鍚庯紝鎸夋寚瀹氬埛鏂伴鐜囨洿鏂拌嫳闆勫拰澹叺 HUD 鐨勮窡闅忎綅缃€?/summary>
+    private void LateUpdate()
     {
         float deltaTime = Time.unscaledDeltaTime;
         heroHudPanel?.RefreshPositions(deltaTime);
         soldierHudPanel?.RefreshPositions(deltaTime);
     }
 
-    /// <summary>创建或复用一个英雄头顶 HUD。</summary>
+    /// <summary>鍒涘缓鎴栧鐢ㄤ竴涓嫳闆勫ご椤?HUD銆?/summary>
     public BattleHeroHudItem CreateHeroHud(UnitLogicBase heroLogic, int level = 1, int experience = 0, int maxExperience = 1, int stars = 0)
     {
+        if (heroLogic != null && heroLogic.SoliderCfg != null && UnitFactory.IsHero(heroLogic.SoliderCfg.id))
+        {
+            level = heroLogic.HeroLevel;
+            experience = heroLogic.HeroExperience;
+            maxExperience = heroLogic.HeroMaxExperience;
+            stars = 1;
+        }
         return heroHudPanel == null ? null : heroHudPanel.CreateHud(heroLogic, level, experience, maxExperience, stars);
     }
 
-    /// <summary>回收指定英雄的头顶 HUD。</summary>
+    /// <summary>鍥炴敹鎸囧畾鑻遍泟鐨勫ご椤?HUD銆?/summary>
     public void RemoveHeroHud(UnitLogicBase heroLogic)
     {
         heroHudPanel?.RemoveHud(heroLogic);
     }
 
-    /// <summary>刷新指定英雄 HUD 的当前血量。</summary>
+    /// <summary>鍒锋柊鎸囧畾鑻遍泟 HUD 鐨勫綋鍓嶈閲忋€?/summary>
     public void RefreshHeroHp(UnitLogicBase heroLogic)
     {
         heroHudPanel?.RefreshHp(heroLogic);
     }
 
-    /// <summary>设置指定英雄 HUD 的等级、经验和星级。</summary>
+    /// <summary>璁剧疆鎸囧畾鑻遍泟 HUD 鐨勭瓑绾с€佺粡楠屽拰鏄熺骇銆?/summary>
     public void SetHeroExperience(UnitLogicBase heroLogic, int level, int experience, int maxExperience, int stars)
     {
         heroHudPanel?.SetExperience(heroLogic, level, experience, maxExperience, stars);
     }
 
-    /// <summary>创建或复用一组士兵的总血量 HUD。</summary>
+    /// <summary>鍒涘缓鎴栧鐢ㄤ竴缁勫＋鍏电殑鎬昏閲?HUD銆?/summary>
     public long CreateSoldierGroupHud(IList<UnitLogicBase> soldierLogics, BattlePlayer player, float refreshInterval = 0f)
     {
         return soldierHudPanel == null ? 0 : soldierHudPanel.CreateGroupHud(soldierLogics, player, refreshInterval);
     }
 
-    /// <summary>从士兵组 HUD 中移除死亡或回收的士兵。</summary>
+    /// <summary>浠庡＋鍏电粍 HUD 涓Щ闄ゆ浜℃垨鍥炴敹鐨勫＋鍏点€?/summary>
     public void RemoveSoldierFromGroup(long groupId, UnitLogicBase soldierLogic)
     {
         soldierHudPanel?.RemoveSoldier(groupId, soldierLogic);
     }
 
-    /// <summary>将伤害同步到士兵组 HUD，并刷新组血量显示。</summary>
-    public void ApplySoldierGroupDamage(long groupId, int damage)
-    {
-        soldierHudPanel?.ApplyDamage(groupId, damage);
-    }
-
-    /// <summary>直接回收一组士兵 HUD。</summary>
+    /// <summary>鐩存帴鍥炴敹涓€缁勫＋鍏?HUD銆?/summary>
     public void RemoveSoldierGroupHud(long groupId)
     {
         soldierHudPanel?.RemoveGroup(groupId);
     }
 
     /// <summary>
-    /// 清理本场战斗所有英雄和士兵 HUD。
-    /// </summary>
+    /// 娓呯悊鏈満鎴樻枟鎵€鏈夎嫳闆勫拰澹叺 HUD銆?    /// </summary>
     public void ClearAll()
     {
         heroHudPanel?.ClearAll();

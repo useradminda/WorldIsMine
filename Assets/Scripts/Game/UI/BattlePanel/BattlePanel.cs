@@ -10,6 +10,8 @@ public class BattlePanel : BasePanel
     [SerializeField] private BattleHeroCallInfoPanel heroInfoPanel;
     [SerializeField] private BattleHeroOperateSkillPanel heroOperateSkillPanel;
     [SerializeField] private BattleSoldierCallPanel soldierCallPanel;
+    [SerializeField] private BattleHeroLivePanel heroLivePanel;
+    [SerializeField] private SkillUpLvlPanel skillUpLvlPanel;
 
     /// <summary>当前战斗 UI 面板实例。</summary>
     public static BattlePanel Instance { get; private set; }
@@ -18,6 +20,10 @@ public class BattlePanel : BasePanel
     private void Awake()
     {
         Instance = this;
+        if (heroLivePanel == null)
+        {
+            Debug.LogError("BattlePanel 未挂载 BattleHeroLivePanel，请在 Inspector 中绑定英雄死亡/重生子面板。", this);
+        }
         BattleScoreManager.Instance.Changed += OnScoreChanged;
         SetScore(BattleScoreManager.Instance.TotalScore);
         RefreshCityHp();
@@ -59,19 +65,33 @@ public class BattlePanel : BasePanel
     /// <summary>开始战斗倒计时。</summary>
     public void StartTimer(float seconds)
     {
+        if (BattleTimeManager.Instance != null)
+        {
+            BattleTimeManager.Instance.Initialize(seconds);
+            BattleTimeManager.Instance.StartTimer();
+            return;
+        }
         if (timerPanel != null) timerPanel.StartTimer(seconds);
     }
 
     /// <summary>暂停战斗倒计时。</summary>
     public void PauseTimer()
     {
+        BattleTimeManager.Instance?.PauseTimer();
         if (timerPanel != null) timerPanel.PauseTimer();
     }
 
     /// <summary>恢复战斗倒计时。</summary>
     public void ResumeTimer()
     {
+        BattleTimeManager.Instance?.ResumeTimer();
         if (timerPanel != null) timerPanel.ResumeTimer();
+    }
+
+    /// <summary>显示全局计时管理器提供的剩余时间。</summary>
+    public void SetTimer(float seconds)
+    {
+        if (timerPanel != null) timerPanel.SetRemainSeconds(seconds);
     }
 
     /// <summary>设置红蓝双方城池血量。</summary>
@@ -118,6 +138,24 @@ public class BattlePanel : BasePanel
         if (soldierCallPanel != null)
         {
             soldierCallPanel.EnqueueSoldier(campType, soldierCfgId, count, player, iconPath);
+        }
+    }
+
+    /// <summary>将英雄死亡或重生事件转发给英雄生存状态子面板。</summary>
+    public void EnqueueHeroLive(ECampType campType, int heroCfgId, BattlePlayer player, bool isRevive, float reviveSeconds)
+    {
+        if (heroLivePanel != null)
+        {
+            heroLivePanel.EnqueueHeroLive(campType, heroCfgId, player, isRevive, reviveSeconds);
+        }
+    }
+
+    /// <summary>将一次英雄升级提示加入对应阵营的队列。</summary>
+    public void EnqueueHeroLevelUp(ECampType campType, int heroCfgId, BattlePlayer player, int level)
+    {
+        if (skillUpLvlPanel != null)
+        {
+            skillUpLvlPanel.EnqueueLevelUp(campType, heroCfgId, player, level);
         }
     }
 }
