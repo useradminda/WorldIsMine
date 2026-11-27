@@ -193,7 +193,8 @@ public class UnitLogicBase
         this.moveForward = Vector3.Normalize(moveForward);
         this.isReinforcement = isReinforcement;
         soldierHudGroupId = 0;
-        // 闂傚倷鐒﹁ぐ鍐矓閸洖鏋侀柟鎹愵嚙缁狅綁鏌″畵顔煎閸撶兘姊虹紒妯肩煠闁搞劋鍗宠棟闁哄被鍎查崑銊╂煏婵犲繐顩慨濠囩畺閺岋繝宕煎┑鎰ョ紓浣稿船閻栫厧鐣峰Δ鍛ㄩ柨鏃傛櫕閸樻劙姊虹紒妯侯棜闁哄懏鐩、娆忣吋婢跺﹦鐫勯柣鐘辩濠€杈╃矆婢跺搴ㄥ炊閵娧呯暭闂佸搫妫岄崑鎾绘⒑閸涘鐒介柛鐘叉唉閵囨劙顢曢敃鈧懜褰掓煏閸繄澧愰柛瀣崌瀹曨亪宕橀鍕偓鎸庝繆椤愵剛绋婚柣妤侇殜椤㈡洘绺界粙璺槴濠电偞鍨堕…鍥╂閿曞倹鐓欓梻鍫熺〒灏忔繝鐢靛仜濞差參骞冩禒瀣╅柍鍝勫€甸弸鍛存⒑鐟欙絽浜鹃梺闈涱槴閺呮繄鏁☉銏″仯濞达綁娼ч埀顒侇殘閺侇噣鎼归崗澶婁壕缁绢厼鎳愰崼顏堟煃?        this.ownerPlayer = ownerPlayer ?? BattlePlayerManager.Instance.GetCampPlayer(campType);
+        // 闂傚倷鐒﹁ぐ鍐矓閸洖鏋侀柟鎹愵嚙缁狅綁鏌″畵顔煎閸撶兘姊虹紒妯肩煠闁搞劋鍗宠棟闁哄被鍎查崑銊╂煏婵犲繐顩慨濠囩畺閺岋繝宕煎┑鎰ョ紓浣稿船閻栫厧鐣峰Δ鍛ㄩ柨鏃傛櫕閸樻劙姊虹紒妯侯棜闁哄懏鐩、娆忣吋婢跺﹦鐫勯柣鐘辩濠€杈╃矆婢跺搴ㄥ炊閵娧呯暭闂佸搫妫岄崑鎾绘⒑閸涘鐒介柛鐘叉唉閵囨劙顢曢敃鈧懜褰掓煏閸繄澧愰柛瀣崌瀹曨亪宕橀鍕偓鎸庝繆椤愵剛绋婚柣妤侇殜椤㈡洘绺界粙璺槴濠电偞鍨堕…鍥╂閿曞倹鐓欓梻鍫熺〒灏忔繝鐢靛仜濞差參骞冩禒瀣╅柍鍝勫€甸弸鍛存⒑鐟欙絽浜鹃梺闈涱槴閺呮繄鏁☉銏″仯濞达綁娼ч埀顒侇殘閺侇噣鎼归崗澶婁壕缁绢厼鎳愰崼顏堟煃?        
+        this.ownerPlayer = ownerPlayer ?? BattlePlayerManager.Instance.GetCampPlayer(campType);
         soliderCfg = SoliderCfgConfig.Ins.SearchById(cfgId);
         initProp();
         initSkills();
@@ -252,6 +253,7 @@ public class UnitLogicBase
 
     public void RecycleAfterDeathView()
     {
+        ClearExternalPull();
         if (recycleIdQueued)
         {
             return;
@@ -263,6 +265,8 @@ public class UnitLogicBase
                 return;
             }
             BattleHUDPanel.Instance?.RemoveHeroHud(this);
+            // 英雄 View 已进入回收流程，解除逻辑对象对旧 View 的引用，避免重生时继续操作旧位置缓存。
+            UnitView = null;
             GlobalEventManager.Instance?.UnregisterHero(this);
             BattleHeroReviveManager.Instance?.ScheduleRevive(this);
             return;
@@ -461,6 +465,10 @@ public class UnitLogicBase
             SetSearchTarget(null);
             return counterDamage;
         }
+        if (IsDead)
+        {
+            ClearExternalPull();
+        }
         if (UnitType == EUnitType.Wall)
         {
             // 城门受击时播放受击表现。
@@ -554,6 +562,9 @@ public class UnitLogicBase
             return;
         }
 
+        // 传送前清理黑洞等外部牵引，避免旧技能状态跟随对象进入新位置。
+        ClearExternalPull();
+
         Vector3 flatForward = forward;
         flatForward.y = 0f;
         if (flatForward.sqrMagnitude <= 0.0001f)
@@ -563,6 +574,7 @@ public class UnitLogicBase
         flatForward.Normalize();
 
         Agenter.pos = position;
+        Agenter.DirtyPos = true;
         Agenter.prefVelocity = flatForward * SoliderCfg.moveSpeed * LogicRatio;
         Agenter.velocity = Agenter.prefVelocity;
         Agenter.navigationEnabled = true;

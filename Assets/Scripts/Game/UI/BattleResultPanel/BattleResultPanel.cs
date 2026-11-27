@@ -26,6 +26,10 @@ public sealed class BattleResultPanel : MonoBehaviour
     private Material sharedWordMaterial;
     private static readonly int DissolveProgressId = Shader.PropertyToID("_DissolveProgress");
 
+    [SerializeField] private GameObject center;
+
+    [SerializeField] private Button CloseBtn;
+
     /// <summary>当前胜利艺术字的燃烧进度，供动画和代码共同控制。</summary>
     public float DissolveProgress
     {
@@ -50,6 +54,9 @@ public sealed class BattleResultPanel : MonoBehaviour
         CreateSharedWordMaterial();
         ApplyDissolveProgress();
         Hide();
+
+        CloseBtn.GetComponent<Button>().onClick.RemoveAllListeners();
+        CloseBtn.GetComponent<Button>().onClick.AddListener(onClickCloseBtn);
     }
 
     /// <summary>同步动画系统写入的燃烧字段到共享材质。</summary>
@@ -73,6 +80,8 @@ public sealed class BattleResultPanel : MonoBehaviour
     /// <summary>显示胜利方标识并刷新玩家排行。</summary>
     public void ShowResult(ECampType winnerCamp)
     {
+        center.gameObject.SetActive(true);
+        gameObject.GetComponent<Animator>().enabled = true;
         gameObject.SetActive(true);
         if (redVictoryObject != null) redVictoryObject.SetActive(winnerCamp == ECampType.Red);
         if (blueVictoryObject != null) blueVictoryObject.SetActive(winnerCamp == ECampType.Blue);
@@ -152,5 +161,10 @@ public sealed class BattleResultPanel : MonoBehaviour
         {
             sharedWordMaterial.SetFloat(DissolveProgressId, Mathf.Clamp(dissolveProgress, 0f, 0.95f));
         }
+    }
+
+    private void onClickCloseBtn()
+    {
+        BattleEngine.Instance.RestartBattle();
     }
 }

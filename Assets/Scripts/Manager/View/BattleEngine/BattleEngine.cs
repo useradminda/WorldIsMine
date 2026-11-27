@@ -42,6 +42,10 @@ public class BattleEngine : MonoSingleton<BattleEngine>
 
     private void Awake()
     {
+
+        Screen.fullScreenMode = FullScreenMode.Windowed;
+        Screen.SetResolution(900, 1600, false);
+
         gameObject.GetOrAddComponent<UIOperateManager>();
         battleTimeManager = gameObject.GetOrAddComponent<BattleTimeManager>();
         heroReviveManager = gameObject.GetOrAddComponent<BattleHeroReviveManager>();

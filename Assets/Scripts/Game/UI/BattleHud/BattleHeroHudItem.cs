@@ -78,7 +78,7 @@ public class BattleHeroHudItem : MonoBehaviour
     /// <summary>设置英雄等级、经验和星级显示。</summary>
     public void SetExperience(int level, int experience, int maxExperience, int stars)
     {
-        if (levelText != null) levelText.text = level.ToString();
+        if (levelText != null) levelText.text = "Lv." + level.ToString();
         if (starText != null) starText.text = stars.ToString();
         if (experienceSlider != null)
         {

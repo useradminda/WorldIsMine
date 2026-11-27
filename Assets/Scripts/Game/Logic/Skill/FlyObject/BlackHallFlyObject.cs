@@ -16,7 +16,7 @@ public class BlackHallFlyObject : FlyObjectLogicBase
     private bool destroyed;
     private readonly List<int> resultIndices = new List<int>();
     private readonly List<int> resultUids = new List<int>();
-    private readonly HashSet<UnitLogicBase> pulledTargets = new HashSet<UnitLogicBase>();
+    private readonly Dictionary<UnitLogicBase, int> pulledTargets = new Dictionary<UnitLogicBase, int>();
     private int nearestIndex = -1;
     private int randomIndex = -1;
 
@@ -119,7 +119,7 @@ public class BlackHallFlyObject : FlyObjectLogicBase
         }
 
         target.SetExternalPull(pullDirection.normalized, pullMultiplier, 0.12f);
-        pulledTargets.Add(target);
+        pulledTargets[target] = target.UId;
         return true;
     }
 
@@ -132,9 +132,12 @@ public class BlackHallFlyObject : FlyObjectLogicBase
     {
         if (destroyed) return;
         destroyed = true;
-        foreach (UnitLogicBase target in pulledTargets)
+        foreach (KeyValuePair<UnitLogicBase, int> pair in pulledTargets)
         {
-            target?.ClearExternalPull();
+            if (pair.Key != null && pair.Key.UId == pair.Value)
+            {
+                pair.Key.ClearExternalPull();
+            }
         }
         pulledTargets.Clear();
         if (mFlyObjectGob != null)

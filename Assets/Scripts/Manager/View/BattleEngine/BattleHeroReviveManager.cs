@@ -108,6 +108,9 @@ public sealed class BattleHeroReviveManager : MonoBehaviour
         }
 
         heroLogic.TeleportTo(position, forward);
+        // 重生落点只负责设置位置和朝向，避免沿用 TeleportTo 写入的旧移动速度造成首帧平移。
+        heroLogic.Agenter.prefVelocity = Vector3.zero;
+        heroLogic.Agenter.velocity = Vector3.zero;
 
         UnitView unitView = UnitViewFactory.CreateUnitView(
             heroLogic.SoliderCfg.prefab, position, forward, heroLogic);
