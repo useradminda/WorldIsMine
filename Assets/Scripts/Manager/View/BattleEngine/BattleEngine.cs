@@ -33,6 +33,8 @@ public class BattleEngine : MonoSingleton<BattleEngine>
     private bool battleInit = false;
     private bool battleStarted = false;
     private bool battleFinished = false;
+    private int redInfantrySpawnSegment;
+    private int blueInfantrySpawnSegment;
     private BattleTimeManager battleTimeManager;
     private BattleHeroReviveManager heroReviveManager;
     private List<UnitLogicBase> collectingCreatedUnits;
@@ -236,6 +238,8 @@ public class BattleEngine : MonoSingleton<BattleEngine>
 
         battleStarted = false;
         battleFinished = true;
+        redInfantrySpawnSegment = 0;
+        blueInfantrySpawnSegment = 0;
         GlobalEventManager.Instance?.ClearBattle();
         battleTimeManager?.PauseTimer();
         heroReviveManager?.ClearBattle();
@@ -296,6 +300,8 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         CenterStoneController?.Initialize(this);
         battleStarted = false;
         battleFinished = false;
+        redInfantrySpawnSegment = 0;
+        blueInfantrySpawnSegment = 0;
         battleTimeManager?.ResetTimer(battleDurationSeconds);
         return true;
     }
@@ -429,15 +435,21 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         Vector3 baseBornPoint = hasSpawnPoint ? spawnPoint : BornConfigIns.GetBornPoint(campType);
         SoliderCfg soliderCfg = SoliderCfgConfig.Ins.SearchById(cfgId);
         float unitRadius = soliderCfg != null ? soliderCfg.radius : 1.5f;
+        bool isHeroConfig = UnitFactory.IsHero(cfgId);
+        bool isKnightConfig = soliderCfg != null && soliderCfg.unitType == 3;
+        bool useInfantrySpawnSegments = !isReinforcement && !isHeroConfig && !isKnightConfig;
+        int infantrySpawnSegment = useInfantrySpawnSegments ? GetNextInfantrySpawnSegment(campType) : 0;
        
         for (int i = 0; i < creatableCount; i++)
         {
-            bool isHero = UnitFactory.IsHero(cfgId);
+            bool isHero = isHeroConfig;
             Vector3 bornPoint = isReinforcement
                 ? spawnPoints[i]
                 : isHero
                     ? GetHeroCreatePoint(campType, forward, unitRadius)
-                    : GetCreatePoint(baseBornPoint, forward, i, creatableCount, unitRadius);
+                    : isKnightConfig
+                        ? GetCreatePoint(baseBornPoint, forward, i, creatableCount, unitRadius)
+                        : GetInfantryCreatePoint(baseBornPoint, forward, i, unitRadius, infantrySpawnSegment);
             bornPoint = RvoManager.Instance.ClampPositionInsideBorder(bornPoint, unitRadius);
 
             UnitLogicBase unitLogic = UnitFactory.GetUnitCatch(cfgId, bornPoint, forward, campType, isReinforcement, ownerPlayer);
@@ -510,6 +522,42 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         Vector3 rowOffset = -forward * row * spacing;
         Vector3 columnOffset = right * centeredColumn * spacing;
         return bornPoint + rowOffset + columnOffset;
+    }
+
+    /// <summary>获取下一次非骑兵士兵召唤使用的三分区索引。</summary>
+    private int GetNextInfantrySpawnSegment(ECampType campType)
+    {
+        if (campType == ECampType.Red)
+        {
+            int segment = redInfantrySpawnSegment;
+            redInfantrySpawnSegment = (redInfantrySpawnSegment + 1) % BattleDefine.InfantrySpawnSegmentCount;
+            return segment;
+        }
+
+        int blueSegment = blueInfantrySpawnSegment;
+        blueInfantrySpawnSegment = (blueInfantrySpawnSegment + 1) % BattleDefine.InfantrySpawnSegmentCount;
+        return blueSegment;
+    }
+
+    /// <summary>在出生位置三分区中生成非骑兵士兵的五列竖向队形。</summary>
+    private Vector3 GetInfantryCreatePoint(
+        Vector3 bornPoint,
+        Vector3 forward,
+        int unitIndex,
+        float unitRadius,
+        int segmentIndex)
+    {
+        float spacing = Mathf.Max(0.1f, unitRadius * 2f + BattleDefine.SpawnUnitPadding);
+        float segmentWidth = BattleDefine.AreaTotalWith / BattleDefine.InfantrySpawnSegmentCount;
+        float segmentCenter = -BattleDefine.AreaTotalWith * 0.5f
+            + segmentWidth * (segmentIndex + 0.5f);
+        int verticalIndex = unitIndex % BattleDefine.InfantrySpawnVerticalCount;
+        int horizontalRow = unitIndex / BattleDefine.InfantrySpawnVerticalCount;
+        Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
+        Vector3 segmentStart = right * (segmentCenter - segmentWidth * 0.5f + spacing * 0.5f);
+        Vector3 horizontalOffset = right * horizontalRow * spacing;
+        Vector3 verticalOffset = -forward * verticalIndex * spacing;
+        return bornPoint + segmentStart + horizontalOffset + verticalOffset;
     }
 
     /// <summary>

@@ -15,8 +15,6 @@ public class UIOperateManager : MonoBehaviour
     private const int GlobalArrowBlueSkillCfgId = 1002;
     private const int GlobalArrowRedFlyObjectCfgId = 1003;
     private const int GlobalArrowRedSkillCfgId = 1003;
-    private const int GlobalDragonBreathFlyObjectCfgId = 1004;
-    private const int GlobalDragonBreathSkillCfgId = 1004;
     private const int GlobalAttackBuffId = 2;
     private const float ReferenceScreenWidth = 1280f;
     private const float ReferenceScreenHeight = 720f;
@@ -44,11 +42,6 @@ public class UIOperateManager : MonoBehaviour
     private GUIStyle itemLabelStyle;
     private GUIStyle tipStyle;
 
-    private static readonly int[] ShuSoldierIds = { 101, 102, 103, 104, 105, 106, 107, 108, 109, 110 };
-    private static readonly int[] ShuHeroIds = { 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010 };
-    private static readonly int[] WeiSoldierIds = { 201, 202, 203, 204, 205, 206, 207, 208, 209, 210 };
-    private static readonly int[] WeiHeroIds = { 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010 };
-
     /// <summary>
     /// 缓存配置数据，避免 OnGUI 每次执行时重新读取 JSON。
     /// </summary>
@@ -67,25 +60,25 @@ public class UIOperateManager : MonoBehaviour
 
         if (leftCtrl && TryGetShortcutIndex(out int soldierIndex))
         {
-            SpawnShortcutUnit(ShuSoldierIds, ECampType.Red, false, soldierIndex);
+            SpawnShortcutUnit(redSoldiers, ECampType.Red, false, soldierIndex);
             return;
         }
 
         if (leftShift && TryGetShortcutIndex(out int heroIndex))
         {
-            SpawnShortcutUnit(ShuHeroIds, ECampType.Red, true, heroIndex);
+            SpawnShortcutUnit(redHeroes, ECampType.Red, true, heroIndex);
             return;
         }
 
         if (rightCtrl && TryGetShortcutIndex(out int weiSoldierIndex))
         {
-            SpawnShortcutUnit(WeiSoldierIds, ECampType.Blue, false, weiSoldierIndex);
+            SpawnShortcutUnit(blueSoldiers, ECampType.Blue, false, weiSoldierIndex);
             return;
         }
 
         if (rightShift && TryGetShortcutIndex(out int weiHeroIndex))
         {
-            SpawnShortcutUnit(WeiHeroIds, ECampType.Blue, true, weiHeroIndex);
+            SpawnShortcutUnit(blueHeroes, ECampType.Blue, true, weiHeroIndex);
         }
     }
 
@@ -112,14 +105,15 @@ public class UIOperateManager : MonoBehaviour
     }
 
     /// <summary>按照快捷键配置召唤一组士兵或英雄，并复用现有 UI 召唤流程。</summary>
-    private void SpawnShortcutUnit(int[] configIds, ECampType campType, bool isHero, int index)
+    private void SpawnShortcutUnit(List<SoldierMenuData> menuDataList, ECampType campType, bool isHero, int index)
     {
-        if (index < 0 || index >= configIds.Length || !configLoaded)
+        if (index < 0 || index >= menuDataList.Count || !configLoaded)
         {
             return;
         }
 
-        SoliderCfg config = SoliderCfgConfig.Ins.SearchById(configIds[index]);
+        SoldierMenuData menuData = menuDataList[index];
+        SoliderCfg config = SoliderCfgConfig.Ins.SearchById(menuData.ConfigId);
         if (config == null)
         {
             return;
@@ -272,16 +266,7 @@ public class UIOperateManager : MonoBehaviour
             CastGlobalArrow(ECampType.Blue);
         }
         GUILayout.EndHorizontal();
-        GUILayout.BeginHorizontal();
-        if (GUILayout.Button("红方释放火龙吐息", GUILayout.Height(32f)))
-        {
-            CastGlobalDragonBreath(ECampType.Red);
-        }
-        if (GUILayout.Button("蓝方释放火龙吐息", GUILayout.Height(32f)))
-        {
-            CastGlobalDragonBreath(ECampType.Blue);
-        }
-        GUILayout.EndHorizontal();
+       
         GUILayout.BeginHorizontal();
         if (GUILayout.Button("红方全军攻击强化", GUILayout.Height(32f)))
         {
@@ -324,16 +309,6 @@ public class UIOperateManager : MonoBehaviour
         bool castSuccess = GlobalSkillManager.Instance.ApplyGlobalArrow(campType, flyObjectCfgId, skillCfgId);
         string campName = campType == ECampType.Red ? "红方" : "蓝方";
         operationTip = castSuccess ? $"{campName}已释放全局箭雨。" : $"{campName}全局箭雨释放失败。";
-    }
-
-    /// <summary>
-    /// 绘制指定阵营的出兵数量输入框。
-    /// </summary>
-    private void CastGlobalDragonBreath(ECampType campType)
-    {
-        bool castSuccess = GlobalSkillManager.Instance.ApplyGlobalDragonBreath(campType, GlobalDragonBreathFlyObjectCfgId, GlobalDragonBreathSkillCfgId);
-        string campName = campType == ECampType.Red ? "Red" : "Blue";
-        operationTip = castSuccess ? $"{campName} dragon breath cast successfully." : $"{campName} dragon breath cast failed.";
     }
 
     private void CastGlobalAttackBuff(ECampType campType)

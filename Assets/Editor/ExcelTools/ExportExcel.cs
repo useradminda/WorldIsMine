@@ -172,7 +172,7 @@ public class ExportExcel
                 
                 object propValue = valueList[j];
                 string propValueStr = propValue.ToString();
-                Debug.LogError("当前处理:" + propName + "  " + propType + "  "  + propValue + " i = " + i + " j =" + j);
+                Debug.LogError("当前处理:" + propName + "  " + propType + "  "  + propValue + " i = " + i + " j =" + j + "   propName:" + propName + "   propValue:" + propValue);
                 if (propType == "int")
                 {
                     if (propValue == "")
