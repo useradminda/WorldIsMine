@@ -203,6 +203,7 @@ public class UnitLogicBase
     // 闂備焦鎮堕崕鎶藉磻閻愬搫鏋侀悷娆忓婵挳鎮归幁鎺戝闁?
     public void CycleUse(int cfgId, int uid, Vector3 moveForward, bool isReinforcement = false, BattlePlayer ownerPlayer = null)
     {
+        UnitView = null;
         buffLogicMachine.Die();
         soldierHudGroupId = 0;
         recycleIdQueued = false;
@@ -607,6 +608,24 @@ public class UnitLogicBase
         Agenter.collisionEnabled = false;
         Agenter.prefVelocity = Vector3.zero;
         Agenter.maxSpeed = 0;
+
+        // 英雄死亡后立即把 Agent 移到本阵营出生点，避免死亡期间的 RVO 或外部牵引继续保存死亡点。
+        if (SoliderCfg != null && UnitFactory.IsHero(SoliderCfg.id))
+        {
+            Vector3 resetPosition = new Vector3(0f, -1000f, 0f);
+            if (BattleEngine.Instance != null && BattleEngine.Instance.BornConfigIns != null)
+            {
+                resetPosition = BattleEngine.Instance.BornConfigIns.GetCityLogicPoint(CampType);
+                resetPosition = RvoManager.Instance.ClampPositionInsideBorder(resetPosition, 0f);
+            }
+
+            Agenter.pos = resetPosition;
+            Agenter.DirtyPos = true;
+            Agenter.radius = 0f;
+            Agenter.radiusObst = 0f;
+            Agenter.prefVelocity = Vector3.zero;
+            Agenter.velocity = Vector3.zero;
+        }
     }
 
     public void AgentMoveForward()
@@ -649,6 +668,21 @@ public class UnitLogicBase
             this,
             buffLogicMachine);
         return buffLogicMachine.AddBuff(buffLogic, duration);
+    }
+
+    /// <summary>移除同编号旧 Buff 并创建新的 Buff 实例，供全局事件替换士兵增益使用。</summary>
+    public bool ReplaceBuff(int buffCfgId, float duration = -1f)
+    {
+        if (IsDead || UnitType != EUnitType.Solider)
+        {
+            return false;
+        }
+
+        BuffLogicBase buffLogic = BuffLogicFactory.Create(
+            buffCfgId,
+            this,
+            buffLogicMachine);
+        return buffLogicMachine.ReplaceBuff(buffLogic, duration);
     }
 
     /// <summary>濠电儑绲藉ù鍌炲窗濡ゅ懎鏋佸┑鍌滎焾绾偓闂佸搫娲﹀銊х矓閹绢喗鈷戞い鎰剁稻椤绱掓０婵嗕喊闁哄苯鎳橀幃銏犵暋闁箑鏁介梻浣界毇閸曨偄濮㈤梺鎼炲妼妤犳瓕顣鹃梺鍝勫€婚崕鐢稿磻?/summary>

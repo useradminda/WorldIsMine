@@ -161,6 +161,7 @@ public static class UnitFactory
         }
         unit.CycleUse(cfgId, getUId(campType), moveForward, isReinforcement, ownerPlayer);
         unit.Agenter.pos = bornPoint;
+        unit.Agenter.DirtyPos = true;
         unit.Agenter.prefVelocity = moveForward;
         unit.Agenter.velocity = moveForward;
         unit.Agenter.navigationEnabled = true;

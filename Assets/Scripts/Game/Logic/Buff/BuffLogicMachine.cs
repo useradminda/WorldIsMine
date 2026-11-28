@@ -44,6 +44,33 @@ public class BuffLogicMachine
         return true;
     }
 
+    /// <summary>移除同编号旧 Buff 并创建新实例，确保全局事件更新时使用最新配置和持续时间。</summary>
+    public bool ReplaceBuff(BuffLogicBase buffLogic, float duration = -1f)
+    {
+        if (buffLogic == null)
+        {
+            return false;
+        }
+
+        for (int i = buffList.Count - 1; i >= 0; i--)
+        {
+            if (buffList[i].CfgId != buffLogic.CfgId)
+            {
+                continue;
+            }
+
+            BuffLogicBase oldBuff = buffList[i];
+            buffList.RemoveAt(i);
+            oldBuff.Exit();
+        }
+
+        buffList.Add(buffLogic);
+        buffLogic.Refresh(duration);
+        buffLogic.Enter();
+        buffLogic.PlayEnterEffect();
+        return true;
+    }
+
     /// <summary>立即移除指定Buff。</summary>
     public void ExitBuff(BuffLogicBase buffLogic)
     {

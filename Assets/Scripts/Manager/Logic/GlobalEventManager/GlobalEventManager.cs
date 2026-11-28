@@ -87,7 +87,7 @@ public sealed class GlobalEventManager : MonoBehaviour
             satisfiedEventIds[player] = satisfiedIds;
         }
 
-        foreach (GlobalEventCfg cfg in GlobalEventCfgConfig.Ins.ConfigDataList)
+        foreach (GlobalEvent cfg in GlobalEventConfig.Ins.ConfigDataList)
         {
             bool isSatisfied = ContainsAllHeroes(activeIds, cfg.heroIds);
             if (!isSatisfied)
@@ -98,7 +98,7 @@ public sealed class GlobalEventManager : MonoBehaviour
 
             if (satisfiedIds.Add(cfg.eventId))
             {
-                ApplyEventBuff(cfg);
+                ApplyEventBuff(player, cfg);
             }
         }
     }
@@ -116,15 +116,24 @@ public sealed class GlobalEventManager : MonoBehaviour
     }
 
     /// <summary>将典故配置的增益 Buff 应用到当前战场所有存活士兵。</summary>
-    private void ApplyEventBuff(GlobalEventCfg cfg)
+    private void ApplyEventBuff(BattlePlayer player, GlobalEvent cfg)
     {
-        if (cfg.buffId <= 0) return;
+        if (cfg.buffId == null || player == null || player.FormationInfo == null) return;
         var units = UnitManager.Instance.UnitList;
         for (int i = 0; i < units.Count; i++)
         {
             UnitLogicBase unit = units[i];
-            if (unit == null || unit.SoliderCfg == null || unit.IsDead || unit.UnitType == EUnitType.Wall || UnitFactory.IsHero(unit.SoliderCfg.id)) continue;
-            unit.AddBuff(cfg.buffId, cfg.buffDuration);
+            if (unit == null || unit.SoliderCfg == null || unit.IsDead || unit.UnitType == EUnitType.Wall
+                || UnitFactory.IsHero(unit.SoliderCfg.id) || unit.CampType != player.FormationInfo.CampType) continue;
+
+            for (int buffIndex = 0; buffIndex < cfg.buffId.Length; buffIndex++)
+            {
+                int buffId = cfg.buffId[buffIndex];
+                if (buffId > 0)
+                {
+                    unit.ReplaceBuff(buffId, cfg.buffDuration);
+                }
+            }
         }
     }
 }

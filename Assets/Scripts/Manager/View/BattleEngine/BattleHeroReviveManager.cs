@@ -134,6 +134,7 @@ public sealed class BattleHeroReviveManager : MonoBehaviour
         heroLogic.Agenter.radius = 0f;
         heroLogic.Agenter.radiusObst = 0f;
         heroLogic.Agenter.pos = DeadHeroSafePosition;
+        heroLogic.Agenter.DirtyPos = true;
     }
 }
 

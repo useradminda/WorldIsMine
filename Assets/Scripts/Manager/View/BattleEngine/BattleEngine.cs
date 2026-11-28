@@ -437,8 +437,6 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         float unitRadius = soliderCfg != null ? soliderCfg.radius : 1.5f;
         bool isHeroConfig = UnitFactory.IsHero(cfgId);
         bool isKnightConfig = soliderCfg != null && soliderCfg.unitType == 3;
-        bool useInfantrySpawnSegments = !isReinforcement && !isHeroConfig && !isKnightConfig;
-        int infantrySpawnSegment = useInfantrySpawnSegments ? GetNextInfantrySpawnSegment(campType) : 0;
        
         for (int i = 0; i < creatableCount; i++)
         {
@@ -449,7 +447,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
                     ? GetHeroCreatePoint(campType, forward, unitRadius)
                     : isKnightConfig
                         ? GetCreatePoint(baseBornPoint, forward, i, creatableCount, unitRadius)
-                        : GetInfantryCreatePoint(baseBornPoint, forward, i, unitRadius, infantrySpawnSegment);
+                        : GetInfantryCreatePoint(baseBornPoint, forward, i, creatableCount, unitRadius);
             bornPoint = RvoManager.Instance.ClampPositionInsideBorder(bornPoint, unitRadius);
 
             UnitLogicBase unitLogic = UnitFactory.GetUnitCatch(cfgId, bornPoint, forward, campType, isReinforcement, ownerPlayer);
@@ -544,20 +542,19 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         Vector3 bornPoint,
         Vector3 forward,
         int unitIndex,
-        float unitRadius,
-        int segmentIndex)
+        int totalCount,
+        float unitRadius)
     {
         float spacing = Mathf.Max(0.1f, unitRadius * 2f + BattleDefine.SpawnUnitPadding);
-        float segmentWidth = BattleDefine.AreaTotalWith / BattleDefine.InfantrySpawnSegmentCount;
-        float segmentCenter = -BattleDefine.AreaTotalWith * 0.5f
-            + segmentWidth * (segmentIndex + 0.5f);
-        int verticalIndex = unitIndex % BattleDefine.InfantrySpawnVerticalCount;
-        int horizontalRow = unitIndex / BattleDefine.InfantrySpawnVerticalCount;
+        int columns = BattleDefine.InfantrySpawnVerticalCount;
+        int columnIndex = unitIndex % columns;
+        int rowIndex = unitIndex / columns;
+        int unitsInRow = Mathf.Min(columns, totalCount - rowIndex * columns);
         Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
-        Vector3 segmentStart = right * (segmentCenter - segmentWidth * 0.5f + spacing * 0.5f);
-        Vector3 horizontalOffset = right * horizontalRow * spacing;
-        Vector3 verticalOffset = -forward * verticalIndex * spacing;
-        return bornPoint + segmentStart + horizontalOffset + verticalOffset;
+        float centeredColumn = columnIndex - (unitsInRow - 1) * 0.5f;
+        Vector3 columnOffset = right * centeredColumn * spacing;
+        Vector3 rowOffset = -forward * rowIndex * spacing;
+        return bornPoint + columnOffset + rowOffset;
     }
 
     /// <summary>

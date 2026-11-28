@@ -48,6 +48,15 @@ public class HeroLiveItem : MonoBehaviour
         {
             beReliveText.text = $"{heroName}复活";
         }
+
+        if (normalHeadImg != null)
+        {
+            normalHeadImg.texture = heroCfg != null ? UITextureFactory.Load(heroCfg.headImg) : null;
+        }
+        if(greyHeadImg != null)
+        {
+            greyHeadImg.texture = heroCfg != null ? UITextureFactory.Load(heroCfg.headImg) : null;
+        }
     }
 
     /// <summary>清理提示项文本并隐藏阵亡、复活两种状态的显示对象。</summary>
