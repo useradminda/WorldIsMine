@@ -9,6 +9,8 @@ public class BattleDefine
     public const int InfantrySpawnSegmentCount = 3;
     /// <summary>每个出生分区的纵向排列数量。</summary>
     public const int InfantrySpawnVerticalCount = 5;
+    /// <summary>非骑士士兵三个出生中心点沿 X 轴的间隔。</summary>
+    public const float InfantrySpawnSegmentOffset = 12f;
 
     public const int SearchInterval = 20;
 }
