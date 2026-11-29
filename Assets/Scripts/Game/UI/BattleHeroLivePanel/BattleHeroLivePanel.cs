@@ -10,6 +10,7 @@ public class BattleHeroLivePanel : MonoBehaviour
 {
     /// <summary>单条英雄生存状态提示的展示时长，单位为秒。</summary>
     private const float DisplayDuration = 2f;
+    private const float HardDisplayDuration = 0.5f;
 
     [SerializeField] private HeroLiveItem redHeroLiveItem;
     [SerializeField] private HeroLiveItem blueHeroLiveItem;
@@ -87,12 +88,27 @@ public class BattleHeroLivePanel : MonoBehaviour
 
             displayItem.gameObject.SetActive(true);
             displayItem.SetData(eventData.HeroCfgId, eventData.Player, eventData.IsRevive, eventData.ReviveSeconds);
-            yield return new WaitForSecondsRealtime(DisplayDuration);
+            yield return WaitForDisplayOrNextEvent(DisplayDuration);
             displayItem.ClearData();
             displayItem.gameObject.SetActive(false);
         }
 
         displayCoroutine = null;
+    }
+
+    /// <summary>保证提示至少展示硬性时长；硬性时长后有新事件则立即切换，否则展示至完整时长。</summary>
+    private IEnumerator WaitForDisplayOrNextEvent(float duration)
+    {
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            if (elapsed >= HardDisplayDuration && eventQueue.Count > 0)
+            {
+                yield break;
+            }
+            yield return null;
+            elapsed += Time.unscaledDeltaTime;
+        }
     }
 
 }

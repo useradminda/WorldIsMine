@@ -10,6 +10,7 @@ public class BattleHeroOperateSkillPanel : MonoBehaviour
 {
     /// <summary>单条英雄技能提示的展示时长，单位为秒。</summary>
     private const float SkillDisplayDuration = 1.2f;
+    private const float HardDisplayDuration = 0.5f;
 
     [SerializeField] private UseSkillItem redSkillItem;
     [SerializeField] private UseSkillItem blueSkillItem;
@@ -64,12 +65,27 @@ public class BattleHeroOperateSkillPanel : MonoBehaviour
             if (displayItem == null) continue;
 
             ShowSkillItem(displayItem, queueData);
-            yield return new WaitForSeconds(SkillDisplayDuration);
+            yield return WaitForDisplayOrNextEvent(queue, SkillDisplayDuration);
             HideSkillItem(displayItem);
         }
 
         if (campType == ECampType.Red) redDisplayCoroutine = null;
         else blueDisplayCoroutine = null;
+    }
+
+    /// <summary>保证技能提示至少展示硬性时长；硬性时长后有新事件则立即切换。</summary>
+    private IEnumerator WaitForDisplayOrNextEvent(Queue<HeroSkillQueueData> queue, float duration)
+    {
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            if (elapsed >= HardDisplayDuration && queue.Count > 0)
+            {
+                yield break;
+            }
+            yield return null;
+            elapsed += Time.unscaledDeltaTime;
+        }
     }
 
     /// <summary>刷新技能提示内容并重新打开组件，使挂载的 Animator 动效重新播放。</summary>

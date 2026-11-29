@@ -437,6 +437,8 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         float unitRadius = soliderCfg != null ? soliderCfg.radius : 1.5f;
         bool isHeroConfig = UnitFactory.IsHero(cfgId);
         bool isKnightConfig = soliderCfg != null && soliderCfg.unitType == 3;
+        bool useInfantrySpawnSegments = !isReinforcement && !isHeroConfig && !isKnightConfig;
+        int infantrySpawnSegment = useInfantrySpawnSegments ? GetNextInfantrySpawnSegment(campType) : 1;
        
         for (int i = 0; i < creatableCount; i++)
         {
@@ -447,7 +449,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
                     ? GetHeroCreatePoint(campType, forward, unitRadius)
                     : isKnightConfig
                         ? GetCreatePoint(baseBornPoint, forward, i, creatableCount, unitRadius)
-                        : GetInfantryCreatePoint(baseBornPoint, forward, i, creatableCount, unitRadius);
+                        : GetInfantryCreatePoint(baseBornPoint, forward, i, creatableCount, unitRadius, infantrySpawnSegment);
             bornPoint = RvoManager.Instance.ClampPositionInsideBorder(bornPoint, unitRadius);
 
             UnitLogicBase unitLogic = UnitFactory.GetUnitCatch(cfgId, bornPoint, forward, campType, isReinforcement, ownerPlayer);
@@ -543,7 +545,8 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         Vector3 forward,
         int unitIndex,
         int totalCount,
-        float unitRadius)
+        float unitRadius,
+        int segmentIndex)
     {
         float spacing = Mathf.Max(0.1f, unitRadius * 2f + BattleDefine.SpawnUnitPadding);
         int columns = BattleDefine.InfantrySpawnVerticalCount;
@@ -554,7 +557,8 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         float centeredColumn = columnIndex - (unitsInRow - 1) * 0.5f;
         Vector3 columnOffset = right * centeredColumn * spacing;
         Vector3 rowOffset = -forward * rowIndex * spacing;
-        return bornPoint + columnOffset + rowOffset;
+        float segmentOffset = (segmentIndex - 1) * BattleDefine.InfantrySpawnSegmentOffset;
+        return bornPoint + right * segmentOffset + columnOffset + rowOffset;
     }
 
     /// <summary>

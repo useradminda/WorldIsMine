@@ -6,7 +6,8 @@ using UnityEngine;
 public class BattleSoldierCallPanel : MonoBehaviour
 {
     /// <summary>单条士兵召唤提示的展示时长，单位为秒。</summary>
-    float soldierDisplayDuration = 2f;
+    [SerializeField] private float soldierDisplayDuration = 1.5f;
+    private const float HardDisplayDuration = 0.5f;
     [SerializeField] private BattleSoldierCallInfoItem redSoldierCallItem;
     [SerializeField] private BattleSoldierCallInfoItem blueSoldierCallItem;
 
@@ -65,12 +66,27 @@ public class BattleSoldierCallPanel : MonoBehaviour
             SoldierCallQueueData data = queue.Dequeue();
             if (item == null) continue;
             ShowItem(item, data);
-            yield return new WaitForSeconds(Mathf.Max(0f, soldierDisplayDuration));
+            yield return WaitForDisplayOrNextEvent(queue, Mathf.Max(0f, soldierDisplayDuration));
             HideItem(item);
         }
 
         if (campType == ECampType.Red) redDisplayCoroutine = null;
         else blueDisplayCoroutine = null;
+    }
+
+    /// <summary>保证士兵召唤提示至少展示硬性时长；硬性时长后有新事件则立即切换。</summary>
+    private IEnumerator WaitForDisplayOrNextEvent(Queue<SoldierCallQueueData> queue, float duration)
+    {
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            if (elapsed >= HardDisplayDuration && queue.Count > 0)
+            {
+                yield break;
+            }
+            yield return null;
+            elapsed += Time.unscaledDeltaTime;
+        }
     }
 
     /// <summary>设置当前提示内容、加载头像并重新播放挂载的 UI 动效。</summary>
