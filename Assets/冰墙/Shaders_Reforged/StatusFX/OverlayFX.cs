@@ -192,26 +192,26 @@ public class OverlayFX : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ClearRuntimeFlag() => s_RuntimeInjected.Clear();
+    //[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    //private static void ClearRuntimeFlag() => s_RuntimeInjected.Clear();
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    private static void StripRuntimeOverlaysBeforePlay()
-    {
-        foreach (var rend in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
-        {
-            var mats = rend.sharedMaterials;
-            bool changed = false;
-            for (int i = 0; i < mats.Length; i++)
-                if (mats[i] && mats[i].name.EndsWith("(Runtime)"))
-                {
-                    mats[i] = null;
-                    changed = true;
-                }
-            if (changed) rend.sharedMaterials = mats;
-        }
-        s_RuntimeInjected.Clear();
-    }
+    //[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    //private static void StripRuntimeOverlaysBeforePlay()
+    //{
+    //    foreach (var rend in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+    //    {
+    //        var mats = rend.sharedMaterials;
+    //        bool changed = false;
+    //        for (int i = 0; i < mats.Length; i++)
+    //            if (mats[i] && mats[i].name.EndsWith("(Runtime)"))
+    //            {
+    //                mats[i] = null;
+    //                changed = true;
+    //            }
+    //        if (changed) rend.sharedMaterials = mats;
+    //    }
+    //    s_RuntimeInjected.Clear();
+    //}
 #endif
 
     private void SyncParticleSystems()
