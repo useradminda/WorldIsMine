@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>《天下是我的》上线内容说明</title>
+  <style>
+    :root {color-scheme:light;--ink:#23322e;--muted:#515e57;--line:#dce2d9;--accent:#315b49;--tint:#edf4ef;--pending:#d00000;--paper:#f4f5ef}
+    * {box-sizing:border-box}
+    body {margin:0;background:var(--paper);color:var(--ink);font:16px/1.72 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+    main {max-width:960px;margin:28px auto;padding:clamp(20px,5vw,52px);background:white;border:1px solid var(--line);border-radius:14px}
+    h1,h2,h3 {line-height:1.35;break-after:avoid}
+    h1 {font-size:clamp(24px,4vw,38px);margin:0 0 12px}
+    h2 {font-size:clamp(20px,3vw,25px);margin:35px 0 12px}
+    p {margin:0 0 12px}
+    ul,ol {margin:0 0 14px;padding-left:1.5em}
+    li + li {margin-top:5px}
+    table {width:100%;border-collapse:collapse;margin:0 0 15px;font-size:15px}
+    th,td {padding:8px 11px;text-align:left;vertical-align:top;border:1px solid var(--line);overflow-wrap:anywhere}
+    th {background:var(--tint)}
+    tr,figure,.note {break-inside:avoid}
+    .wide {overflow-x:auto}
+    .wide table {min-width:550px}
+    .test-results th:first-child {min-width:7em}
+    .test-results td:last-child {white-space:nowrap}
+    .lead {color:var(--muted);font-size:17px}
+    .note {background:var(--tint);border-left:4px solid var(--accent);padding:11px 14px;border-radius:4px}
+    .pending {color:var(--pending);font-weight:650}
+    .flow {display:flex;flex-wrap:wrap;gap:8px 12px;padding:0;list-style:none}
+    .flow li {margin:0;padding:5px 11px;border:1px solid var(--line);border-radius:5px}
+    .gallery {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+    figure {max-width:270px;margin:0}
+    figure img {display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:7px;border:1px solid var(--line)}
+    figcaption {color:var(--muted);font-size:14px;margin-top:5px}
+    .red,.blue {font-weight:700}
+    .red {color:#952d39}.blue {color:#215886}
+    @media (max-width:640px) {main {margin:0;border:0;border-radius:0} th,td {padding:7px} .wide table {min-width:460px} .gallery {grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media print {body {background:white;font-size:11pt} main {margin:0;max-width:none;border:0;padding:0} .wide {overflow:visible} .wide table {min-width:0} .gallery {grid-template-columns:repeat(3,1fr)} figure {max-width:135px} th,.note {print-color-adjust:exact}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>《天下是我的》上线内容说明</h1>
+    <p class="lead">本次提审玩法为同一直播间内的红蓝城池攻防。本文记录版本范围、观众互动、运行界面和自测结果。</p>
+    <p class="note"><strong>填写方式</strong>　「【待你补充】」标记的是本项目的最终版本信息或实测证据。现有实现可用于填写设计栏，提审结果按实际测试记录填写。</p>
+    <h2>基础信息</h2>
+    <div class="wide"><table aria-label="提审基础信息"><tbody>
+      <tr><th scope="row">小玩法名称</th><td>天下是我的</td><th scope="row">玩法类型</th><td>弹幕互动 · 红蓝阵营攻防</td></tr>
+      <tr><th scope="row">开发者名称</th><td class="pending">【待你补充】抖音后台的主体全称</td><th scope="row">抖音 AppID</th><td class="pending">【待你补充】本玩法 AppID</td></tr>
+      <tr><th scope="row">提审包及版本号</th><td class="pending">【待你补充】Windows 提审包和版本号</td><th scope="row">是否接入移动端开播</th><td class="pending">【待你补充】是／否及已支持终端</td></tr>
+      <tr><th scope="row">提案评估文档链接</th><td class="pending">【待你补充】审核使用的正式提案链接</td><th scope="row">开播指引链接</th><td class="pending">【待你补充】后台配置的正式开播指引</td></tr>
+      <tr><th scope="row">授权证明</th><td class="pending">【待你补充】是否适用及授权附件</td><th scope="row">直播画面</th><td>现有战斗场景为竖屏，首发规格以提审包核对结果为准。</td></tr>
+    </tbody></table></div>
+  </header>
+
+  <section>
+    <h2>一、测试报告</h2>
+    <h3>网络兼容性</h3>
+    <p class="pending">【待你补充】实际覆盖的主播端网络和观众端 Wi‑Fi／4G／5G，分别记录测试日期、结果和证据。未覆盖或不适用时填写原因。</p>
+    <h3>测试机型</h3>
+    <p class="pending">【待你补充】Windows 主播端配置、系统和直播伴侣版本，Android 与 iOS 观众端实测机型及系统版本。移动端开播只填写已接入和实测的组合。</p>
+    <h3>功能验证</h3>
+    <p class="pending">【待你补充】逐行填写实际结果、使用的提审包版本和证据。失败项记录问题与复测结果。</p>
+    <div class="wide"><table class="test-results" aria-label="测试场景与结果"><thead><tr><th scope="col">模块</th><th scope="col">验证场景与预期</th><th scope="col">结果</th></tr></thead><tbody>
+      <tr><th scope="row">网络和设备</th><td>Windows 主播端完成挂载与采集。Android、iOS 观众端在 Wi‑Fi 及适用的 4G/5G 下验证观看与触发互动，记录实际型号和系统版本。</td><td class="pending">待实测</td></tr>
+      <tr><th scope="row">评论与阵营</th><td>从观众端发送正式评论词，验证双方入队及画面反馈。按配置验证重复输入、未入队、晚到和换队行为。</td><td class="pending">待实测</td></tr>
+      <tr><th scope="row">点赞助阵</th><td>验证在已选队、未选队状态下的点赞反馈、阵营归属和连续点赞处理与配置一致。</td><td class="pending">待实测</td></tr>
+      <tr><th scope="row">礼物支援</th><td>逐个校验配置的礼物和数量档位。联测礼物事件、出阵单位数量、归属、画面通知及连续送礼表现。</td><td class="pending">待实测</td></tr>
+      <tr><th scope="row">计时与胜负</th><td>验证红方和蓝方各自破门、超时、同血量比例，以及结果页胜方一致。确认重开后旧局单位、计时和排行正确复位。</td><td class="pending">待实测</td></tr>
+      <tr><th scope="row">直播异常与续局</th><td>验证短时断线、重进直播间、主播重新挂载和结算到下一局。记录场景、提示和能否恢复。</td><td class="pending">待实测</td></tr>
+      <tr><th scope="row">通知和榜单</th><td>逐个核对召唤、破门和胜方提示，以及本局统计字段、刷新和排序。周期榜单如随包开放，追加重置与奖励验证。</td><td class="pending">待实测</td></tr>
+    </tbody></table></div>
+    <h3>试玩录屏</h3>
+    <p class="note"><span class="pending">【待你补充】提审包的自测视频原文件和各操作时间点。</span>录到主播挂载、观众评论／点赞／礼物、实时反馈、结算和下一局，并标注版本与设备。</p>
+  </section>
+
+  <section>
+    <h2>二、玩法设计</h2>
+    <h3>基本信息</h3>
+    <p>主播挂载竖屏的红蓝城池攻防对局，观众选队，使用评论、点赞和可选的礼物互动支持己方。对局通过破门或超时结算产生胜方。</p>
+    <p class="pending">【待你补充】确认首发开放模式、地图、时长、超时同耐久判法，以及小摇杆、移动端等实际接入开关。</p>
+    <h3>玩法流程图</h3>
+    <ol class="flow" aria-label="玩法流程"><li>挂载与出画</li><li>选队或旁观</li><li>互动支援</li><li>城池攻防</li><li>结算与下一局</li></ol>
+    <h3>功能模块</h3>
+    <table aria-label="战斗与同步范围"><thead><tr><th scope="col">功能</th><th scope="col">当前实现及提审核对项</th></tr></thead><tbody>
+      <tr><th scope="row">主场景与规则</th><td>当前启用的 Unity 战斗场景为竖向 900 × 1600 参考布局，计时配置 40 分钟。破门后对方获胜，超时比较双方剩余城防比例，本地逻辑同率判红方。请用提审包确认开局入口、最终时长和线上结算口径。</td></tr>
+      <tr><th scope="row">联调与召唤</th><td>代码包含入房、选阵营、礼物同步和援军生成的联调入口，正式直播间触发及礼物映射待实测。当前基础场景的自动出兵和中线投石配置关闭。</td></tr>
+      <tr><th scope="row">对局与重开</th><td>对局显示城防和计时，局内设计包含兵团与武将入场通知。结算界面有胜方和本局排行逻辑，代码包含重置上一局入口。主播侧正式按钮及完整重开流程待实测。</td></tr>
+      <tr><th scope="row">榜单与成长</th><td>现有结算代码优先按充值数排序，再比较积分和击败数。提审前核对是否保留该显示方式，并验证拟上线榜单纳入点赞、对局表现等多项互动数据。周期榜单和成长资料尚待确认，本文暂以本场结算为提审范围草案。</td></tr>
+    </tbody></table>
+  </section>
+
+  <section>
+    <h2>三、功能界面和局内表现</h2>
+    <p>下列画面是项目美术组装预览。实际提审需附同版本实机截图，画面中出现的示例数值、名字、指令和排行榜文案仅用于展示版式。</p>
+    <h3>1. 直播间对局主界面</h3>
+    <p class="pending">【待你补充】首发包实际直播间全景，显示双方城防、计时、观众指令区和主播画面。</p>
+    <h3>2. 玩法功能界面及贴纸</h3>
+    <p class="pending">【待你补充】首发实际开放的开局／设置／玩法说明等界面，以及所有上播贴纸截图。未开放的页面注明首发范围。</p>
+    <h3>3. 局内通知</h3>
+    <p class="pending">【待你补充】入队、助阵、召唤、破门及胜负通知的实机截图。提示需与互动触发和阵营一致。</p>
+    <div class="gallery">
+      <figure><img loading="lazy" src="../../../Assets/UI/08_BattleHUD/Preview.png" width="1080" height="1920" alt="战斗主界面设计图"><figcaption>战斗主界面 · 城防、计时、战场</figcaption></figure>
+      <figure><img loading="lazy" src="../../../Assets/UI/07_LiveGuide/Preview.png" width="1080" height="1920" alt="直播互动贴纸设计图"><figcaption>直播贴纸 · 选队及支援引导</figcaption></figure>
+      <figure><img loading="lazy" src="../../../Assets/UI/09_HeroSummon/Preview.png" width="1080" height="1920" alt="武将召唤通知设计图"><figcaption>局内通知 · 武将入场</figcaption></figure>
+      <figure><img loading="lazy" src="../../../Assets/UI/10_TroopSummon/Preview.png" width="1080" height="1920" alt="兵团召唤通知设计图"><figcaption>局内通知 · 兵团援军</figcaption></figure>
+      <figure><img loading="lazy" src="../../../Assets/UI/11_BattleAnnouncements/Preview.png" width="1080" height="1920" alt="城池攻破通知设计图"><figcaption>局内通知 · 城门攻破</figcaption></figure>
+      <figure><img loading="lazy" src="../../../Assets/UI/12_Results/Preview.png" width="1080" height="1920" alt="本局结算与统计设计图"><figcaption>结算页面 · 胜方及本局数据</figcaption></figure>
+    </div>
+    <h3>4. 榜单</h3>
+    <p class="pending">【待你补充】确认本局、阵营及跨局榜单的首发开放范围。提供已开放榜单实机截图、排行指标、并列处理、统计有效期、更新与重置、奖励及发放方式。</p>
+  </section>
+
+  <section>
+    <h2>四、指令与礼物配置</h2>
+    <h3>5. 指令设计</h3>
+    <div class="wide"><table aria-label="首发配置回填表"><thead><tr><th scope="col">类型</th><th scope="col">实际配置</th><th scope="col">审核时核对</th></tr></thead><tbody>
+      <tr><th scope="row">评论指令</th><td class="pending">【待你补充】正式词、红蓝对应和效果，最多 10 个</td><td>逐条校验贴纸、主播指引、观众端和包内效果。</td></tr>
+      <tr><th scope="row">点赞</th><td class="pending">【待你补充】触发方式、归属、条件与效果</td><td>免费助阵规则和画面反馈一致。</td></tr>
+      <tr><th scope="row">平台礼物</th><td class="pending">【待你补充】逐项填礼物 ID、名称、数量档位和效果，最多 8 款</td><td>最小单位效果、阵营、生效条件、单位数量和画面反馈与后台配置一致。</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section>
+    <h2>五、美术资源与随包附件</h2>
+    <h3>6. 美术资源列表</h3>
+    <ul>
+      <li><strong>战场</strong>　红蓝城关、道路与地形、城门模型、兵团和武将。</li>
+      <li><strong>界面</strong>　城防与计时、直播贴纸、召唤提示、破门与胜利播报、结算和排行。</li>
+      <li><strong>效果</strong>　入场、技能、战斗及胜方结算表现。</li>
+    </ul>
+    <p class="pending">【待你补充】核对首发包实际使用的模型、插画、音效、音乐、字体和第三方资源，补适用的授权清单及文件。</p>
+    <h3>7. Figma 设计稿链接（如有）</h3>
+    <p class="pending">【待你补充】如有，填写可供评审查看的设计稿链接及对应版本。</p>
+  </section>
+</main>
+</body>
+</html>
