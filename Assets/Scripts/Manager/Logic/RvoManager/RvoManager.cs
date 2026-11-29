@@ -107,6 +107,17 @@ public class RvoManager : Singleton<RvoManager>, IManager
         return agent;
     }
 
+    /// <summary>将死亡或暂时离场的 Agent 从当前 RVO 模拟队列中移除。</summary>
+    public void RemoveAgentImmediately(Agent agent)
+    {
+        if (agent == null || !registeredAgents.Remove(agent))
+        {
+            return;
+        }
+
+        agents?.Remove(agent);
+    }
+
     public Obstacle AddDynamicObstacle(List<Vector3> vertices)
     {
         if (vertices == null || vertices.Count < 2)

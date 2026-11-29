@@ -160,12 +160,13 @@ public static class UnitFactory
             }
         }
         unit.CycleUse(cfgId, getUId(campType), moveForward, isReinforcement, ownerPlayer);
+        // 复用逻辑对象时先停用 Agent，避免 RVO 在出生位置重置过程中继续使用死亡位置。
+        unit.Agenter.navigationEnabled = false;
+        unit.Agenter.collisionEnabled = false;
         unit.Agenter.pos = bornPoint;
         unit.Agenter.DirtyPos = true;
         unit.Agenter.prefVelocity = moveForward;
-        unit.Agenter.velocity = moveForward;
-        unit.Agenter.navigationEnabled = true;
-        unit.Agenter.collisionEnabled = true;
+        unit.Agenter.velocity = Vector3.zero;
         unit.Agenter.radius = unit.Prop.Radius;
         unit.Agenter.radiusObst = unit.Prop.Radius;
         unit.Agenter.maxNeighbors = 20;
@@ -174,6 +175,9 @@ public static class UnitFactory
         unit.Agenter.saveMaxSpeed = unit.Prop.MaxSpeed;
         unit.Agenter.maxSpeed = unit.Prop.MaxSpeed;
         SetAgentLayers(unit.Agenter, unit.SoliderCfg.myLayer, unit.SoliderCfg.ignoreLayer);
+        unit.Agenter.DirtyPos = true;
+        unit.Agenter.navigationEnabled = true;
+        unit.Agenter.collisionEnabled = true;
         return unit;
     }
 

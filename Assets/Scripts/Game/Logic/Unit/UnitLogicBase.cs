@@ -604,6 +604,8 @@ public class UnitLogicBase
     {
         buffLogicMachine.Die();
         externalPullRemainTime = 0f;
+        // 死亡单位不再参与 RVO，避免死亡位置留在模拟队列中并被下一次复用继承。
+        RvoManager.Instance?.RemoveAgentImmediately(Agenter);
         Agenter.navigationEnabled = false;
         Agenter.collisionEnabled = false;
         Agenter.prefVelocity = Vector3.zero;

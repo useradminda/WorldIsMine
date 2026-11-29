@@ -437,7 +437,8 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         float unitRadius = soliderCfg != null ? soliderCfg.radius : 1.5f;
         bool isHeroConfig = UnitFactory.IsHero(cfgId);
         bool isKnightConfig = soliderCfg != null && soliderCfg.unitType == 3;
-        bool useInfantrySpawnSegments = !isReinforcement && !isHeroConfig && !isKnightConfig;
+        // 自动出兵和其他显式指定出生点的请求直接使用传入位置，不参与玩家召唤的三点循环。
+        bool useInfantrySpawnSegments = !hasSpawnPoint && !isReinforcement && !isHeroConfig && !isKnightConfig;
         int infantrySpawnSegment = useInfantrySpawnSegments ? GetNextInfantrySpawnSegment(campType) : 1;
        
         for (int i = 0; i < creatableCount; i++)
@@ -445,6 +446,8 @@ public class BattleEngine : MonoSingleton<BattleEngine>
             bool isHero = isHeroConfig;
             Vector3 bornPoint = isReinforcement
                 ? spawnPoints[i]
+                : hasSpawnPoint
+                    ? baseBornPoint
                 : isHero
                     ? GetHeroCreatePoint(campType, forward, unitRadius)
                     : isKnightConfig
@@ -477,6 +480,12 @@ public class BattleEngine : MonoSingleton<BattleEngine>
             UnitView unityView = UnitViewFactory.CreateUnitView(unitLogic.SoliderCfg.prefab, bornPoint, forward, unitLogic);
             UnitViewManager.Instance.AddUnitViewImmediately(unityView, true);
             unitLogic.BindUnitView(unityView);
+            // 出生流程最后再次写入位置，防止复用 Agent 在绑定 View 或加入 RVO 后恢复旧死亡位置。
+            unitLogic.Agenter.pos = bornPoint;
+            unitLogic.Agenter.DirtyPos = true;
+            unitLogic.Agenter.prefVelocity = Vector3.zero;
+            unitLogic.Agenter.velocity = Vector3.zero;
+            // 新单位绑定 View 后再次标记位置变更，确保 RVO 和 View 都使用本次出生点。
             collectingCreatedUnits?.Add(unitLogic);
             if (isHero)
             {

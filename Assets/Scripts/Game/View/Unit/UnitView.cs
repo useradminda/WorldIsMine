@@ -105,6 +105,7 @@ public class UnitView : IView
     {
         this.prefabName = prefabName;
         this.unitLogic = unit;
+        stateType = EStateTyep.Idle;
         if (unit != null && unit.Agenter != null)
         {
             // View 复用时必须清掉上一个单位死亡位置的插值缓存，避免首帧被拉回旧位置。
@@ -405,9 +406,10 @@ public class UnitView : IView
             return;
         if (unitLogic.Agenter.DirtyPos == true)
         {
-            tarPos = unitLogic.Agenter.pos;
+            // Agent 被传送或复用时直接同步位置，禁止从旧单位位置插值到新位置。
+            SnapToPosition(unitLogic.Agenter.pos);
             unitLogic.Agenter.DirtyPos = false;
-            transPos = transform.position;
+            return;
         }
         if (tarPos != transPos)
         {

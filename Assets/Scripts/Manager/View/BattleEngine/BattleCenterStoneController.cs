@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -123,7 +124,9 @@ public class BattleCenterStoneController : MonoBehaviour
         }
 
         unit.MarkCrossedBattleCenter();
-        NotifyCrossing(unit.CampType, unit.CurPos);
+        // 我方士兵越过中线时，由敌方阵营发射火球拦截，因此发射阵营取当前单位的对立阵营。
+        ECampType casterCamp = unit.CampType == ECampType.Red ? ECampType.Blue : ECampType.Red;
+        NotifyCrossing(casterCamp, unit.CurPos);
     }
 
     private void NotifyCrossing(ECampType campType, Vector3 position)
@@ -173,10 +176,11 @@ public class BattleCenterStoneController : MonoBehaviour
             return;
         }
 
+        Vector3 enemyPosition = FindNearestEnemyPosition(campType, targetPosition);
         bool castSuccess = ApplySingleGlobalStoneAtPosition(
             campType,
             config.skillId,
-            targetPosition);
+            enemyPosition);
         if (!castSuccess)
         {
             return;
@@ -191,6 +195,32 @@ public class BattleCenterStoneController : MonoBehaviour
         {
             blueRemainTime = interval;
         }
+    }
+
+    /// <summary>搜索发射阵营对面的存活士兵，并返回距离触发位置最近的敌人位置。</summary>
+    private Vector3 FindNearestEnemyPosition(ECampType casterCamp, Vector3 fallbackPosition)
+    {
+        ECampType targetCamp = casterCamp == ECampType.Red ? ECampType.Blue : ECampType.Red;
+        List<UnitLogicBase> enemyUnits = UnitManager.Instance.GetCampUnitList(targetCamp);
+        UnitLogicBase nearestEnemy = null;
+        float nearestDistance = float.MaxValue;
+        for (int i = 0; i < enemyUnits.Count; i++)
+        {
+            UnitLogicBase enemy = enemyUnits[i];
+            if (enemy == null || enemy.IsDead || enemy.UnitType != EUnitType.Solider)
+            {
+                continue;
+            }
+
+            float distance = (enemy.CurPos - fallbackPosition).sqrMagnitude;
+            if (distance < nearestDistance)
+            {
+                nearestDistance = distance;
+                nearestEnemy = enemy;
+            }
+        }
+
+        return nearestEnemy != null ? nearestEnemy.CurPos : fallbackPosition;
     }
 
     private bool ApplySingleGlobalStoneAtPosition(
