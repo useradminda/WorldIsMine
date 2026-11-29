@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>天下是我的｜抖音直播小玩法文档资料需求</title>
+  <style>
+    :root { color-scheme: light; --ink: #202d33; --muted: #4f626a; --accent: #0b5b57; --line: #d6e2e0; --wash: #eaf4f2; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f6f5; color: var(--ink); font: 16px/1.75 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    main { max-width: 1000px; margin: 32px auto; padding: clamp(20px, 5vw, 52px); background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+    h1, h2, h3 { line-height: 1.35; }
+    h1 { margin: 0 0 12px; font-size: clamp(24px, 4vw, 38px); }
+    h2 { margin: 38px 0 14px; font-size: clamp(21px, 3vw, 26px); }
+    h3 { margin: 0 0 6px; font-size: 17px; }
+    p { margin: 0 0 12px; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 18px; }
+    .intro, .note { color: var(--muted); }
+    .priority, .reply { margin: 22px 0 0; padding: 16px 20px; background: var(--wash); border-left: 4px solid var(--accent); border-radius: 4px; }
+    .priority p, .reply p, article p:last-child { margin-bottom: 0; }
+    .documents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    article { padding: 16px; border: 1px solid var(--line); border-radius: 10px; }
+    .audience { color: var(--accent); font-weight: 650; }
+    dl { margin: 0; }
+    dt { padding-top: 12px; border-top: 1px solid var(--line); font-weight: 700; }
+    dd { margin: 4px 0 12px; }
+    ul { margin: 0 0 12px; padding-left: 1.4em; }
+    li + li { margin-top: 5px; }
+    .reply { font-size: 15px; overflow-wrap: anywhere; }
+    .reply ul { list-style: none; padding: 0; margin-bottom: 0; }
+    @media (max-width: 700px) {
+      main { margin: 0; border: 0; border-radius: 0; }
+      .documents { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: white; font-size: 11pt; }
+      main { margin: 0; max-width: none; padding: 0; border: 0; }
+      nav { display: none; }
+      article, .priority, .reply { break-inside: avoid; }
+      h2, h3, dt { break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>抖音直播小玩法文档资料需求</h1>
+    <p class="intro">适用项目《天下是我的》（仓库内名称，平台展示名待确认）。这份清单用于收集提案评估、上线审核和主播开播三份文档所需的资料。</p>
+    <nav aria-label="页内导航">
+      <a href="#documents">文档用途</a>
+      <a href="#first">首批资料</a>
+      <a href="#extra">分文档补充</a>
+      <a href="#ready">项目已有资料</a>
+      <a href="#reply">回填模板</a>
+    </nav>
+  </header>
+
+  <section class="priority" aria-label="起稿所需资料">
+    <p><strong>首次上线按三个入口准备。</strong>先在提案管理提交飞书提案和 Demo 视频，再在玩法基础信息配置开播指引，最后提交包体、上线内容说明和自测视频。开播指引通过后，版本提审默认带入，内容有更新时再换链接。</p>
+  </section>
+
+  <section id="documents">
+    <h2>三份文档何时提交</h2>
+    <div class="documents">
+      <article>
+        <h3>提案评估文档</h3>
+        <p class="audience">提案管理 · 必交</p>
+        <p>介绍玩法题材、美术风格、核心玩法、主播／参与观众／旁观观众的体验流程、功能和指令设计。附 Demo，展示完整直播画面及评论、礼物的效果。涉及外部 IP 或版号游戏改编时补充适用资料。</p>
+      </article>
+      <article>
+        <h3>上线内容说明文档</h3>
+        <p class="audience">包体审核 · 必交</p>
+        <p>说明提审版本的实际功能及验证结果，附自测视频。测试明细、流程图、界面和资源清单可依照参考文档整理，具体栏目以后台模板为准。</p>
+      </article>
+      <article>
+        <h3>抖音开播文档</h3>
+        <p class="audience">基础信息 · 开播指引必填</p>
+        <p>说明开播前怎么配置、怎么开局和重开、怎么讲解玩法和引导互动。提供观众能直接照用的指令、礼物效果、首发资源与榜单规则，以及适用的赛季公告和支持入口。</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="first">
+    <h2>首批资料给这些就够起稿</h2>
+    <p>优先准备名称和开发者主体、首发规则、互动效果表，以及一段完整 Demo 视频。现成的表格、原图和视频可直接发路径，未定内容可标「待定」。</p>
+    <dl>
+      <dt>平台基础信息</dt>
+      <dd>正式展示名、开发者主体全称、首发版本或提审包标识。确认主播使用的开播入口、直播画面横竖屏，以及移动端接入范围。官方将 PC 玩法客户端（.exe）列为必选，移动端主播开播所用的弹幕云启动列为可选。若展示名仍待定，先给暂用名。</dd>
+      <dt>核心玩法和首发范围</dt>
+      <dd>给一句话玩法和最想展示的亮点。确认首发开放的模式、地图、阵营及名称，按「主播开局 → 观众加入或旁观 → 对局互动 → 胜负结算 → 下一局」描述流程。请标明每局时长、迟到进房或换阵营规则、破门与超时的判定、同血量如何处理，以及积分和胜点的用途。仓库已有规则的，可直接指出本次沿用哪些，补充与提审版本的差异。</dd>
+      <dt>评论、点赞和礼物对应表</dt>
+      <dd>现成的后台配置、表格或最终确认版均可。每项给出「触发类型｜观众输入或平台礼物名称（有 ID 时附上）｜生效条件及作用对象｜效果、数量或时长｜画面反馈」。如果有限频、连送叠加、未入阵营或局外触发等规则，一并列明。官方要求评论、点赞等免费参与有对应效果，版本提审最多配置 10 个评论词和 8 款平台礼物。</dd>
+      <dt>本项目实机视频和截图</dt>
+      <dd>先给一段 Demo 视频，尽量覆盖开局、加入阵营、评论、点赞、送礼反馈和结算。提案阶段可用本地模拟指令录制。请标明录制版本及是否使用模拟事件，版本提审再补提审版本的自测视频。已有原始截图可一并发路径，优先给对局主界面、直播贴纸、触发效果、结算和榜单。</dd>
+    </dl>
+  </section>
+
+  <section id="extra">
+    <h2>定稿前按文档补齐</h2>
+    <dl>
+      <dt>提案评估 · 题材、演示和授权</dt>
+      <dd>确认题材、场景、角色或物象、美术方向，以及首发玩法与 Demo 的差异。给可插入正式文档的视频源文件，参考提案明确要求视频随文档插入。涉及外部 IP、商标、版号游戏改编时，提供可用于提审的授权、商标或版号材料及其覆盖范围。若已有平台最新的模板或提案反馈，发给我以便对齐。</dd>
+      <dt>玩法上线提交 · 提审范围和实测记录</dt>
+      <dd>提供最终提审包和版本号、最终玩法和界面截图、自测视频。上线内容说明链接需设为互联网上持链接的人可阅读。截图覆盖上线的界面、直播贴纸、局内通知和榜单。测试记录按「版本｜系统和机型｜网络｜场景｜结果｜证据路径」提供。Wi‑Fi、4G/5G、Android/iOS 来自参考项目，按首发支持范围实测并注明未测及不适用项。功能验证覆盖开局、入阵营、评论、点赞、礼物、结算及已接入功能。榜单或养成若首发启用，请确认计分、周期、重置、奖励及发放方式。Figma 等补充链接按后台模板提供。</dd>
+      <dt>抖音开播 · 主播实际操作和运营口径</dt>
+      <dd>提供主播端工具和版本、设备与网络要求、画面采集方式、挂载入口、音量和贴纸设置，以及从入房、测试、开局到结束和重开的实际步骤。操作录屏可作写作素材。官方表单示例要求开播指引可公开阅读和创建副本，文档内禁放视频和跳转链接，可用文字步骤和截图说明。内测数据清理和榜单奖励按实际运营安排补充。</dd>
+    </dl>
+  </section>
+
+  <section id="ready">
+    <h2>项目仓库已有的素材与规则线索</h2>
+    <ul>
+      <li>仓库内已有项目名称和国风战旗方向，以及战斗主界面、直播贴纸、召唤、战报、结算和榜单等 UI 预览与切图，可用于提案配图和美术清单。上线截图以实机为准。<a href="../Assets/UI/UI_Art_README.md">UI 美术资源说明</a></li>
+      <li>战斗代码可用于整理红蓝阵营、城门被摧毁、超时按城池剩余血量比例结算的规则草稿。正式文档以提审版本确认的规则为准。<a href="../Assets/Scripts/Manager/View/BattleEngine/BattleEngine.cs">战斗结算逻辑</a></li>
+      <li>网络层已有入房、选阵营、送礼的协议测试入口，项目需求笔记里也有积分、胜点、周月榜和英雄养成的记录。首发开关、正式礼物配置和平台实测结果仍要确认。<a href="../Assets/Scripts/Net/Runtime/NetworkRuntime.cs">网络测试入口</a> · <a href="需求md">项目需求笔记</a></li>
+    </ul>
+  </section>
+
+  <section id="reply">
+    <h2>可直接复制回填</h2>
+    <div class="reply">
+      <ul>
+        <li>正式展示名／开发者主体／首发版本：</li>
+        <li>主播开播入口／画面横竖屏／移动端接入范围：</li>
+        <li>一句话玩法／首发模式／一局流程、时长与胜负：</li>
+        <li>首发评论、礼物、点赞或其他互动表路径：</li>
+        <li>实机录屏和原始截图路径（附版本、实测或模拟）：</li>
+        <li>已测设备及网络、测试记录路径：</li>
+        <li>开播步骤、主播话术及支持入口：</li>
+        <li>榜单、赛季、养成及奖励是否首发：</li>
+        <li>授权材料、现行模板或平台反馈（如适用）：</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="references">
+    <h2>参考资料</h2>
+    <p class="note">官方流程核对于 2026 年 11 月 29 日。三个提交入口以公开文档和官方界面示例为依据，实际字段以本项目控制台为准。</p>
+    <ul>
+      <li><a href="https://partner.open-douyin.com/docs/resource/zh-CN/interaction/introduction/live-play/creation">抖音开放平台 · 直播玩法准入规则</a></li>
+      <li><a href="https://partner.open-douyin.com/docs/resource/zh-CN/interaction/introduction/zn/toybox-start">抖音开放平台 · 创建直播玩法</a></li>
+      <li><a href="https://developer.open-douyin.com/docs/resource/zh-CN/interaction/introduction/zn/test%26arraignment">抖音开放平台 · 测试与提审</a></li>
+      <li><a href="https://p9-arcosite.byteimg.com/tos-cn-i-goo7wpa0wc/bee24b761c5046e8adae89bbbc869b39~tplv-goo7wpa0wc-quality%3Aq75.image">官方版本提审表单 · 开播指引必填示例</a></li>
+      <li><a href="https://partner.open-douyin.com/docs/resource/zh-CN/interaction/introduction/zn/FAQ">抖音开放平台 · 常见问题</a></li>
+    </ul>
+    <p class="note">三份参考项目的飞书快照保留了目录和部分正文，可用于参考栏目和内容组织。</p>
+    <ul>
+      <li><a href="dy/_______ ___________________________ _____________【提案评估】我有一剑仙 - 飞….html">《我有一剑仙》提案评估</a></li>
+      <li><a href="dy/《我有一剑仙》玩法上线提交文档ver2 - 飞书云文档 (2026_11_29 15：17：21).html">《我有一剑仙》玩法上线提交文档 ver2</a></li>
+      <li><a href="dy/【我有一剑仙】抖音开播文档 - 飞书云文档 (2026_11_29 15：13：15).html">《我有一剑仙》抖音开播文档</a></li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
