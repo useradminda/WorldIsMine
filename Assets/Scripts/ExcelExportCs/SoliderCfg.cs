@@ -71,6 +71,5 @@ public class SoliderCfg
 	public string lvUpEffect;
 	public string weekSpecialEffect;
 	public string monthSpecialEffect;
-	public string specialEffect;
 	
 }
