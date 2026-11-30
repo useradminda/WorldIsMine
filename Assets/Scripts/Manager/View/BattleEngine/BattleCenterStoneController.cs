@@ -31,6 +31,8 @@ public class BattleCenterStoneController : MonoBehaviour
     [SerializeField] private int globalStoneFlyObjectId = 1001;
     [SerializeField] private CampStoneConfig redStone = new CampStoneConfig();
     [SerializeField] private CampStoneConfig blueStone = new CampStoneConfig();
+    [Header("火球释放位置")]
+    [SerializeField, Min(0f)] private float globalStoneOriginBackwardOffset = 10f;
 
     [Header("中线判定")]
     [SerializeField, Min(0f)] private float centerCrossPadding = 0.5f;
@@ -251,7 +253,8 @@ public class BattleCenterStoneController : MonoBehaviour
         int actualDamage = attacker.GetAttackDamage(skillCfg.skillDamageRate);
 
         Vector3 forward = battleEngine.BornConfigIns.GetForward(casterCamp).normalized;
-        Vector3 origin = targetPosition - forward * GlobalStoneFlightDistance;
+        float originDistance = GlobalStoneFlightDistance + Mathf.Max(0f, globalStoneOriginBackwardOffset);
+        Vector3 origin = targetPosition - forward * originDistance;
         origin.y = targetPosition.y + GlobalStoneOriginHeight;
         SkillLogicBase skillLogic = new SkillLogicBase(attacker, skillCfg);
         GlobalStoneFlyObject stoneFlyObject = FlyObjectFactory.CreateFlyObjectLogic(

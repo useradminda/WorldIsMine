@@ -55,7 +55,7 @@ public class GlobalStoneFlyObject : FlyObjectLogicBase
         launched = launchDelay <= 0f;
         if (launched)
         {
-            RefreshTargetForLaunch();
+            // 目标在创建飞行器时已经确定，延迟发射期间不再重新搜索或改写落点。
         }
         if (mFlyObjectGob != null)
         {
@@ -90,7 +90,6 @@ public class GlobalStoneFlyObject : FlyObjectLogicBase
                 return;
             }
 
-            RefreshTargetForLaunch();
             launched = true;
             mFlyObjectGob.SetActive(true);
         }
@@ -120,16 +119,20 @@ public class GlobalStoneFlyObject : FlyObjectLogicBase
         ECampType enemyCamp = mAtkUnitLogic.CampType == ECampType.Red ? ECampType.Blue : ECampType.Red;
         List<UnitLogicBase> enemyList = UnitManager.Instance.GetCampUnitList(enemyCamp);
         UnitLogicBase selectedTarget = null;
+        float nearestDistance = float.MaxValue;
         if (enemyList != null && enemyList.Count > 0)
         {
-            int startIndex = Random.Range(0, enemyList.Count);
             for (int i = 0; i < enemyList.Count; i++)
             {
-                UnitLogicBase candidate = enemyList[(startIndex + i) % enemyList.Count];
-                if (candidate != null && !candidate.IsDead)
+                UnitLogicBase candidate = enemyList[i];
+                if (candidate != null && !candidate.IsDead && candidate.UnitType == EUnitType.Solider)
                 {
-                    selectedTarget = candidate;
-                    break;
+                    float candidateDistance = (candidate.CurPos - mTarPos).sqrMagnitude;
+                    if (candidateDistance < nearestDistance)
+                    {
+                        nearestDistance = candidateDistance;
+                        selectedTarget = candidate;
+                    }
                 }
             }
         }
