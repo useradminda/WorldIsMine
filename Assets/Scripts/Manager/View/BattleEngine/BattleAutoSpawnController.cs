@@ -94,7 +94,9 @@ public class BattleAutoSpawnController : MonoBehaviour
             runtimeEntries.Add(new RuntimeEntry
             {
                 Config = config,
-                NextWaveTime = Mathf.Max(0f, config.firstSpawnDelay),
+                // 不同配置条目默认错开，避免所有首波在同一帧生成；仍可通过首次延迟覆盖。
+                NextWaveTime = Mathf.Max(0f, config.firstSpawnDelay)
+                    + i * Mathf.Max(0.1f, config.unitInterval),
                 NextUnitTime = 0f,
                 SpawnedInWave = 0,
                 WaveCount = 0,
@@ -133,7 +135,7 @@ public class BattleAutoSpawnController : MonoBehaviour
             runtimeEntry.SpawnedInWave = 0;
             runtimeEntry.WaveCount = Mathf.Max(1, Mathf.CeilToInt(
                 config.countPerWave * GetCurrentCountMultiplier()));
-            runtimeEntry.NextUnitTime = battleElapsedTime;
+            runtimeEntry.NextUnitTime = Mathf.Max(runtimeEntry.NextWaveTime, battleElapsedTime);
         }
 
         if (battleElapsedTime < runtimeEntry.NextUnitTime)
@@ -150,7 +152,7 @@ public class BattleAutoSpawnController : MonoBehaviour
             return;
         }
 
-        runtimeEntry.NextUnitTime = battleElapsedTime + Mathf.Max(0f, config.unitInterval);
+        runtimeEntry.NextUnitTime += Mathf.Max(0.1f, config.unitInterval);
     }
 
     private void SpawnUnitPair(AutoSpawnEntry config)
@@ -225,7 +227,7 @@ public class BattleAutoSpawnController : MonoBehaviour
 
             config.countPerWave = Mathf.Max(1, config.countPerWave);
             config.waveInterval = Mathf.Max(0.1f, config.waveInterval);
-            config.unitInterval = Mathf.Max(0f, config.unitInterval);
+            config.unitInterval = Mathf.Max(0.1f, config.unitInterval);
             config.firstSpawnDelay = Mathf.Max(0f, config.firstSpawnDelay);
         }
 

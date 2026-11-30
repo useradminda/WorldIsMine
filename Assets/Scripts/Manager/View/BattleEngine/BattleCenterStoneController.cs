@@ -18,6 +18,10 @@ public class BattleCenterStoneController : MonoBehaviour
         public int skillId;
         [InspectorName("触发间隔（秒）"), Min(0.1f)]
         public float triggerInterval = 60f;
+        [InspectorName("每次释放火球数量"), Min(1)]
+        public int projectileCount = 1;
+        [InspectorName("同批次火球间隔（秒）"), Min(0f)]
+        public float projectileInterval = 0.5f;
     }
 
     public static BattleCenterStoneController Instance { get; private set; }
@@ -177,11 +181,17 @@ public class BattleCenterStoneController : MonoBehaviour
         }
 
         Vector3 enemyPosition = FindNearestEnemyPosition(campType, targetPosition);
-        bool castSuccess = ApplySingleGlobalStoneAtPosition(
-            campType,
-            config.skillId,
-            enemyPosition);
-        if (!castSuccess)
+        int projectileCount = Mathf.Max(1, config.projectileCount);
+        int createdCount = 0;
+        for (int i = 0; i < projectileCount; i++)
+        {
+            if (ApplySingleGlobalStoneAtPosition(campType, config.skillId, enemyPosition, i * Mathf.Max(0f, config.projectileInterval)))
+            {
+                createdCount++;
+            }
+        }
+
+        if (createdCount <= 0)
         {
             return;
         }
@@ -226,7 +236,8 @@ public class BattleCenterStoneController : MonoBehaviour
     private bool ApplySingleGlobalStoneAtPosition(
         ECampType casterCamp,
         int skillId,
-        Vector3 targetPosition)
+        Vector3 targetPosition,
+        float launchDelay)
     {
         FlyObjectCfg flyObjectCfg = FlyObjectCfgConfig.Ins.SearchById(globalStoneFlyObjectId);
         SkillCfg skillCfg = SkillCfgConfig.Ins.SearchById(skillId);
@@ -252,7 +263,13 @@ public class BattleCenterStoneController : MonoBehaviour
             null,
             skillLogic,
             actualDamage) as GlobalStoneFlyObject;
-        return stoneFlyObject != null;
+        if (stoneFlyObject == null)
+        {
+            return false;
+        }
+
+        stoneFlyObject.SetLaunchDelay(launchDelay);
+        return true;
     }
 
     private void OnBattleFinished(ECampType winnerCamp)

@@ -56,6 +56,8 @@ public static class FlyObjectFactory
                 return new JumpArrowFlyObject();
             case "globalStone":
                 return new GlobalStoneFlyObject();
+            case "globalWood":
+                return new GlobalWoodFlyObject();
             case "globalArrow":
                 return new GlobalArrowFlyObject();
             case "areaRandom":

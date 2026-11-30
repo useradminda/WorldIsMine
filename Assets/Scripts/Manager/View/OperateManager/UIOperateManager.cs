@@ -15,6 +15,10 @@ public class UIOperateManager : MonoBehaviour
     private const int GlobalArrowBlueSkillCfgId = 1002;
     private const int GlobalArrowRedFlyObjectCfgId = 1003;
     private const int GlobalArrowRedSkillCfgId = 1003;
+    private const int GlobalWoodRedFlyObjectCfgId = 1005;
+    private const int GlobalWoodRedSkillCfgId = 1005;
+    private const int GlobalWoodBlueFlyObjectCfgId = 1006;
+    private const int GlobalWoodBlueSkillCfgId = 1006;
     private const int GlobalAttackBuffId = 2;
     private const float ReferenceScreenWidth = 1280f;
     private const float ReferenceScreenHeight = 720f;
@@ -266,6 +270,16 @@ public class UIOperateManager : MonoBehaviour
             CastGlobalArrow(ECampType.Blue);
         }
         GUILayout.EndHorizontal();
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("红方释放滚木奇袭", GUILayout.Height(32f)))
+        {
+            CastGlobalWood(ECampType.Red);
+        }
+        if (GUILayout.Button("蓝方释放滚木奇袭", GUILayout.Height(32f)))
+        {
+            CastGlobalWood(ECampType.Blue);
+        }
+        GUILayout.EndHorizontal();
        
         GUILayout.BeginHorizontal();
         if (GUILayout.Button("红方全军攻击强化", GUILayout.Height(32f)))
@@ -297,6 +311,18 @@ public class UIOperateManager : MonoBehaviour
         operationTip = castSuccess
             ? $"{campName}已释放全局火球，单发基础伤害：{damage}。"
             : $"{campName}全局火球释放失败。";
+    }
+
+    /// <summary>
+    /// 释放指定阵营的全局滚木奇袭。
+    /// </summary>
+    private void CastGlobalWood(ECampType campType)
+    {
+        int flyObjectCfgId = campType == ECampType.Red ? GlobalWoodRedFlyObjectCfgId : GlobalWoodBlueFlyObjectCfgId;
+        int skillCfgId = campType == ECampType.Red ? GlobalWoodRedSkillCfgId : GlobalWoodBlueSkillCfgId;
+        bool castSuccess = GlobalSkillManager.Instance.ApplyGlobalWood(campType, flyObjectCfgId, skillCfgId);
+        string campName = campType == ECampType.Red ? "红方" : "蓝方";
+        operationTip = castSuccess ? $"{campName}已释放滚木奇袭。" : $"{campName}滚木奇袭释放失败。";
     }
 
     /// <summary>

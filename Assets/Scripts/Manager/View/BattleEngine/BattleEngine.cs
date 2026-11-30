@@ -17,6 +17,8 @@ public class BattleEngine : MonoSingleton<BattleEngine>
     public BattleAutoSpawnController AutoSpawnController;
     // 战场中线投石控制器
     public BattleCenterStoneController CenterStoneController;
+    // 战场自动滚木控制器
+    public BattleAutoGlobalWoodController AutoGlobalWoodController;
 
     [Header("交战示意特效")]
     public BattleClashEffectSettings ClashEffects = new BattleClashEffectSettings();
@@ -298,6 +300,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
 
         AutoSpawnController?.Initialize(this);
         CenterStoneController?.Initialize(this);
+        AutoGlobalWoodController?.Initialize(this);
         battleStarted = false;
         battleFinished = false;
         redInfantrySpawnSegment = 0;
@@ -638,6 +641,15 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         if (CenterStoneController != null)
         {
             CenterStoneController.Initialize(this);
+        }
+
+        if (AutoGlobalWoodController == null)
+        {
+            AutoGlobalWoodController = GetComponent<BattleAutoGlobalWoodController>();
+        }
+        if (AutoGlobalWoodController != null)
+        {
+            AutoGlobalWoodController.Initialize(this);
         }
 
         return true;

@@ -14,6 +14,16 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
     private const float GlobalArrowRandomDistance = 20f;
     public const int GlobalDragonBreathFlyObjectCfgId = 1004;
     public const int GlobalDragonBreathSkillCfgId = 1004;
+    /// <summary>全局滚木默认发射数量。</summary>
+    public const int GlobalWoodProjectileCount = 5;
+    /// <summary>全局滚木同批次发射的最大随机间隔。</summary>
+    public const float GlobalWoodLaunchRandomInterval = 1f;
+    /// <summary>全局滚木落点距离敌方城门的默认前移距离。</summary>
+    public const float GlobalWoodGateDistance = 8f;
+    /// <summary>全局滚木起始点相对己方城门的后移距离。</summary>
+    public const float GlobalWoodOriginBackwardDistance = 12f;
+    /// <summary>全局滚木起始点高度。</summary>
+    public const float GlobalWoodOriginHeight = 2f;
 
     private readonly List<CampBuffState> campBuffStateList = new List<CampBuffState>();
 
@@ -158,6 +168,117 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         }
 
         return createdCount > 0;
+    }
+
+    /// <summary>
+    /// 消耗胜点并释放一批全局滚木奇袭。
+    /// </summary>
+    public bool TryCastGlobalWood(ECampType casterCamp, int flyObjectCfgId, int skillCfgId, int victoryPointCost)
+    {
+        return BattleScoreManager.Instance.TryCastGlobalSkill(
+            victoryPointCost,
+            () => ApplyGlobalWood(casterCamp, flyObjectCfgId, skillCfgId));
+    }
+
+    /// <summary>
+    /// 按默认配置从己方城门方向向敌方城门前发射一批滚木。
+    /// </summary>
+    public bool ApplyGlobalWood(ECampType casterCamp, int flyObjectCfgId, int skillCfgId)
+    {
+        return ApplyGlobalWood(
+            casterCamp,
+            flyObjectCfgId,
+            skillCfgId,
+            GlobalWoodProjectileCount,
+            GlobalWoodGateDistance,
+            GlobalWoodOriginBackwardDistance,
+            GlobalWoodOriginHeight,
+            GlobalWoodLaunchRandomInterval);
+    }
+
+    /// <summary>
+    /// 使用指定数量、城门距离和随机间隔创建滚木飞行器批次。
+    /// </summary>
+    public bool ApplyGlobalWood(
+        ECampType casterCamp,
+        int flyObjectCfgId,
+        int skillCfgId,
+        int projectileCount,
+        float gateDistance,
+        float originBackwardDistance,
+        float originHeight,
+        float launchRandomInterval)
+    {
+        if (bornConfig == null)
+        {
+            return false;
+        }
+
+        FlyObjectCfg flyObjectCfg = FlyObjectCfgConfig.Ins.SearchById(flyObjectCfgId);
+        SkillCfg skillCfg = SkillCfgConfig.Ins.SearchById(skillCfgId);
+        UnitLogicBase attacker = UnitManager.Instance.GetPlayerLogic(casterCamp);
+        if (flyObjectCfg == null || flyObjectCfg.flyType != "globalWood" || skillCfg == null || attacker == null)
+        {
+            Debug.LogError($"全局滚木配置不存在或缺少攻击者，FlyObjectCfgId={flyObjectCfgId}，SkillCfgId={skillCfgId}");
+            return false;
+        }
+
+        int actualDamage = attacker.GetAttackDamage(skillCfg.skillDamageRate);
+        if (actualDamage <= 0)
+        {
+            return false;
+        }
+
+        ECampType enemyCamp = casterCamp == ECampType.Red ? ECampType.Blue : ECampType.Red;
+        Vector3 casterForward = bornConfig.GetForward(casterCamp);
+        casterForward.y = 0f;
+        casterForward = casterForward.sqrMagnitude > 0.0001f ? casterForward.normalized : Vector3.forward;
+        Vector3 enemyForward = bornConfig.GetForward(enemyCamp);
+        enemyForward.y = 0f;
+        enemyForward = enemyForward.sqrMagnitude > 0.0001f ? enemyForward.normalized : -casterForward;
+        Vector3 right = Vector3.Cross(Vector3.up, casterForward).normalized;
+        Vector3 casterGate = bornConfig.GetCityLogicPoint(casterCamp);
+        Vector3 enemyGate = bornConfig.GetCityLogicPoint(enemyCamp);
+        Vector3 targetBase = enemyGate + enemyForward * Mathf.Max(0f, gateDistance);
+        Vector3 originBase = casterGate - casterForward * Mathf.Max(0f, originBackwardDistance);
+        SkillLogicBase skillLogic = new SkillLogicBase(attacker, skillCfg);
+        int count = Mathf.Max(1, projectileCount);
+        int createdCount = 0;
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 origin = AddRandomLateralOffset(originBase, right);
+            Vector3 target = AddRandomLateralOffset(targetBase, right);
+            origin.y += Mathf.Max(0f, originHeight);
+            GlobalWoodFlyObject woodFlyObject = FlyObjectFactory.CreateFlyObjectLogic(
+                flyObjectCfgId,
+                origin,
+                target,
+                attacker,
+                null,
+                null,
+                skillLogic,
+                actualDamage) as GlobalWoodFlyObject;
+            if (woodFlyObject != null)
+            {
+                woodFlyObject.SetLaunchDelay(UnityEngine.Random.Range(0f, Mathf.Max(0f, launchRandomInterval)));
+                createdCount++;
+            }
+        }
+
+        return createdCount > 0;
+    }
+
+    /// <summary>
+    /// 在战场合法横向范围内为滚木起点或落点添加随机偏移。
+    /// </summary>
+    private Vector3 AddRandomLateralOffset(Vector3 position, Vector3 right)
+    {
+        float halfWidth = Mathf.Max(0f, BattleDefine.AreaTotalWith - BattleDefine.SpawnUnitPadding);
+        float coordinate = Vector3.Dot(position, right);
+        float minOffset = -halfWidth - coordinate;
+        float maxOffset = halfWidth - coordinate;
+        float offset = minOffset <= maxOffset ? UnityEngine.Random.Range(minOffset, maxOffset) : 0f;
+        return position + right * offset;
     }
 
     public bool TryCastGlobalArrow(ECampType casterCamp, int flyObjectCfgId, int skillCfgId, int victoryPointCost)
