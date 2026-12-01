@@ -32,6 +32,8 @@ public static class BuffLogicFactory
                 return new LastStandBuffLogic(unitLogic, buffLogicMachine, buffCfgId);
             case BuffDefine.EBuffType.CounterSpiral:
                 return new CounterSpiralBuffLogic(unitLogic, buffLogicMachine, buffCfgId);
+            case BuffDefine.EBuffType.CallSoldier:
+                return new CallSoldierBuffLogic(unitLogic, buffLogicMachine, buffCfgId);
             default:
                 Debug.LogError($"未实现的Buff类型，BuffId={buffCfgId}，Type={buffCfg.tyep}");
                 return null;

@@ -97,6 +97,11 @@ public class MoveState : StateBase
     /// </summary>
     private UnitLogicBase FindReachableUnitTarget()
     {
+        if (IsStoneThrowerUnit())
+        {
+            return FindStoneThrowerTarget();
+        }
+
         UnitLogicBase nearestTarget = nearestIndex >= 0 && nearestIndex < UnitManager.Instance.UnitList.Count
             ? UnitManager.Instance.UnitList[nearestIndex]
             : null;
@@ -107,6 +112,51 @@ public class MoveState : StateBase
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// 判断当前单位是否为需要独立远距离索敌规则的投石车。
+    /// </summary>
+    private bool IsStoneThrowerUnit()
+    {
+        int configId = UnitLogic.SoliderCfg != null ? UnitLogic.SoliderCfg.id : 0;
+        return configId == 107 || configId == 207;
+    }
+
+    /// <summary>
+    /// 为投石车筛选距离自身至少三米的敌方单位，近距离没有合适目标时返回空以沿用城门目标规则。
+    /// </summary>
+    private UnitLogicBase FindStoneThrowerTarget()
+    {
+        const float minimumTargetDistance = 3f;
+        UnitLogicBase target = null;
+        float nearestDistance = float.MaxValue;
+        for (int i = 0; i < searchResultList.Count; i++)
+        {
+            int unitIndex = searchResultList[i];
+            if (unitIndex < 0 || unitIndex >= UnitManager.Instance.UnitList.Count)
+            {
+                continue;
+            }
+
+            UnitLogicBase candidate = UnitManager.Instance.UnitList[unitIndex];
+            if (candidate == null || candidate.IsDead || candidate.CampType == UnitLogic.CampType
+                || UnitLogic.IsTargetBlockedByEnemyWall(candidate))
+            {
+                continue;
+            }
+
+            float distance = (candidate.CurPos - UnitLogic.CurPos).sqrMagnitude;
+            if (distance < minimumTargetDistance * minimumTargetDistance || distance >= nearestDistance)
+            {
+                continue;
+            }
+
+            nearestDistance = distance;
+            target = candidate;
+        }
+
+        return target;
     }
 
     public override void ExitState()
