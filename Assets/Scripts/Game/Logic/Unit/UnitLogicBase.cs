@@ -310,7 +310,7 @@ public class UnitLogicBase
             Prop.SetMaxHp(levelHp, false);
             if (UnitView != null && !string.IsNullOrWhiteSpace(SoliderCfg.lvUpEffect))
             {
-                UnitView.PlayEffect(SoliderCfg.lvUpEffect, CurPos, HeroLevelUpEffectDuration);
+                UnitView.PlayHeroLevelUpEffect(SoliderCfg.lvUpEffect, HeroLevelUpEffectDuration);
             }
 
             BattlePanel.Instance?.EnqueueHeroLevelUp(CampType, SoliderCfg.id, PlayerInfo, heroLevel);

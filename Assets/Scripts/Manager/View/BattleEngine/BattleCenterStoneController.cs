@@ -71,8 +71,9 @@ public class BattleCenterStoneController : MonoBehaviour
         }
 
         battleEngine.BattleFinishedFunction += OnBattleFinished;
-        Vector3 redPoint = battleEngine.BornConfigIns.GetBornPoint(ECampType.Red);
-        Vector3 bluePoint = battleEngine.BornConfigIns.GetBornPoint(ECampType.Blue);
+        // 中线使用双方城门逻辑点的中点，避免出生点与城门逻辑点不一致时提前触发。
+        Vector3 redPoint = battleEngine.BornConfigIns.GetCityLogicPoint(ECampType.Red);
+        Vector3 bluePoint = battleEngine.BornConfigIns.GetCityLogicPoint(ECampType.Blue);
         centerPoint = (redPoint + bluePoint) * 0.5f;
         redForward = battleEngine.BornConfigIns.GetForward(ECampType.Red);
         blueForward = battleEngine.BornConfigIns.GetForward(ECampType.Blue);
@@ -182,7 +183,9 @@ public class BattleCenterStoneController : MonoBehaviour
             return;
         }
 
-        Vector3 enemyPosition = FindNearestEnemyPosition(campType, targetPosition);
+        // 以发射阵营城门逻辑点为基准搜索最近敌人，触发越线位置只作为无目标时的备用落点。
+        Vector3 searchCenter = battleEngine.BornConfigIns.GetCityLogicPoint(campType);
+        Vector3 enemyPosition = FindNearestEnemyPosition(campType, searchCenter, targetPosition);
         int projectileCount = Mathf.Max(1, config.projectileCount);
         int createdCount = 0;
         for (int i = 0; i < projectileCount; i++)
@@ -209,8 +212,8 @@ public class BattleCenterStoneController : MonoBehaviour
         }
     }
 
-    /// <summary>搜索发射阵营对面的存活士兵，并返回距离触发位置最近的敌人位置。</summary>
-    private Vector3 FindNearestEnemyPosition(ECampType casterCamp, Vector3 fallbackPosition)
+    /// <summary>以发射阵营城门逻辑点为基准搜索最近敌人，并返回敌人当前位置。</summary>
+    private Vector3 FindNearestEnemyPosition(ECampType casterCamp, Vector3 searchCenter, Vector3 fallbackPosition)
     {
         ECampType targetCamp = casterCamp == ECampType.Red ? ECampType.Blue : ECampType.Red;
         List<UnitLogicBase> enemyUnits = UnitManager.Instance.GetCampUnitList(targetCamp);
@@ -224,7 +227,7 @@ public class BattleCenterStoneController : MonoBehaviour
                 continue;
             }
 
-            float distance = (enemy.CurPos - fallbackPosition).sqrMagnitude;
+            float distance = (enemy.CurPos - searchCenter).sqrMagnitude;
             if (distance < nearestDistance)
             {
                 nearestDistance = distance;

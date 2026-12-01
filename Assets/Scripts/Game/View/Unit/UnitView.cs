@@ -357,6 +357,12 @@ public class UnitView : IView
         go.GetOrAddComponent<RecycleGobComponent>().SetRecycleGobTime(time, prefabName);
     }
 
+    /// <summary>播放跟随当前角色移动的英雄升级特效。</summary>
+    public void PlayHeroLevelUpEffect(string prefabName, float time)
+    {
+        PlayAttachEffect(prefabName, time, Vector3.zero);
+    }
+
     public void PlayNoAttachEffect(string prefabName, float time)
     {
         if (string.IsNullOrWhiteSpace(prefabName))

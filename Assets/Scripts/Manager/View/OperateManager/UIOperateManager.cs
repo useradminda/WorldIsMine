@@ -62,25 +62,29 @@ public class UIOperateManager : MonoBehaviour
         bool rightCtrl = Input.GetKey(KeyCode.RightControl);
         bool rightShift = Input.GetKey(KeyCode.RightShift);
 
-        if (leftCtrl && TryGetShortcutIndex(out int soldierIndex))
+        if (leftCtrl && !leftShift && !rightCtrl && !rightShift
+            && TryGetShortcutIndex(out int soldierIndex))
         {
             SpawnShortcutUnit(redSoldiers, ECampType.Red, false, soldierIndex);
             return;
         }
 
-        if (leftShift && TryGetShortcutIndex(out int heroIndex))
+        if (leftShift && !leftCtrl && !rightCtrl && !rightShift
+            && TryGetShortcutIndex(out int heroIndex))
         {
             SpawnShortcutUnit(redHeroes, ECampType.Red, true, heroIndex);
             return;
         }
 
-        if (rightCtrl && TryGetShortcutIndex(out int weiSoldierIndex))
+        if (rightCtrl && !rightShift && !leftCtrl && !leftShift
+            && TryGetShortcutIndex(out int weiSoldierIndex))
         {
             SpawnShortcutUnit(blueSoldiers, ECampType.Blue, false, weiSoldierIndex);
             return;
         }
 
-        if (rightShift && TryGetShortcutIndex(out int weiHeroIndex))
+        if (rightShift && !rightCtrl && !leftCtrl && !leftShift
+            && TryGetShortcutIndex(out int weiHeroIndex))
         {
             SpawnShortcutUnit(blueHeroes, ECampType.Blue, true, weiHeroIndex);
         }
