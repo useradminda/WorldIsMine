@@ -285,8 +285,16 @@ public class UnitLogicBase
     /// <summary>闁荤姳鐒﹀妯肩礊瀹ュ鍤愰梺顒€绉电喊鍌炴煕閹寸姷甯涙繛鐓庡暟缁辨帟绠涘☉姘煑闂佹寧绋戦惌渚€骞撻鍫濈濞寸厧鐡ㄩ～宀勬煕婵犲倸鎮戞俊鐐插€块獮鎾诲箛椤掆偓绾惧磭绱掑☉姗嗘Ш濡ょ姴娲悰顕€鎳滈崹顐㈠晩闂佽　鍋撻柟顖嗗啰锛撶紓浣哄珡閸涱収妫楅梺杞扮閻楀嫰鍩€?/summary>
     public void AddHeroKillExperience()
     {
-        if (SoliderCfg == null || !UnitFactory.IsHero(SoliderCfg.id) || IsDead || heroLevel >= HeroMaxLevel)
+        if (SoliderCfg == null || !UnitFactory.IsHero(SoliderCfg.id) || IsDead)
         {
+            return;
+        }
+
+        if (heroLevel >= HeroMaxLevel)
+        {
+            // 满级英雄经验条保持满格，后续击杀经验直接忽略。
+            heroExperience = HeroExperiencePerLevel;
+            BattleHUDPanel.Instance?.SetHeroExperience(this, HeroMaxLevel, heroExperience, HeroExperiencePerLevel, 1);
             return;
         }
 
@@ -301,7 +309,8 @@ public class UnitLogicBase
 
         if (heroLevel >= HeroMaxLevel)
         {
-            heroExperience = 0;
+            // 达到等级上限后保留满经验值，让 HUD 经验条保持满格。
+            heroExperience = HeroExperiencePerLevel;
         }
 
         if (leveledUp)

@@ -32,12 +32,10 @@ public static class BattleLogicDamageTools
             }
             if (wasAlive && beAtkedUnit.IsDead)
             {
-                BattleScoreManager.Instance.AddVictoryPoint(1);
                 if (atkUnit != null && atkUnit.PlayerInfo != null)
                 {
                     atkUnit.AddHeroKillExperience();
                     atkUnit.PlayerInfo.AddKillCount();
-                    atkUnit.PlayerInfo.AddVictoryPoint(1);
                 }
             }
 
