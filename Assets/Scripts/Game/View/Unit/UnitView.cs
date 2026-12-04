@@ -12,6 +12,8 @@ public class UnitView : IView
         public GameObject EffectObject;
     }
     private UnitLogicBase unitLogic;
+    /// <summary>获取当前 View 绑定的单位逻辑对象，供死亡表现读取单位类型。</summary>
+    public UnitLogicBase UnitLogic => unitLogic;
 
     private string prefabName;
     public string PrefabName => prefabName;
@@ -264,7 +266,7 @@ public class UnitView : IView
         {
             if (unitLogic.UnitType == EUnitType.Wall)
             {
-                SlachComp.SetSlash(Color.white, 0.1f, 0.3f);
+                SlachComp.SetSlash(Color.white, 0.1f, 0.2f);
                 ShakeComp.SetShake(0.2f);
             }
             else
@@ -466,6 +468,20 @@ public class UnitView : IView
     private void enterDie(string dieType, Vector3 beHitPoint, bool wasFrozen = false)
     {
         DieBaseComponent dieComp;
+        bool isSiegeVehicle = unitLogic != null
+            && unitLogic.SoliderCfg != null
+            && (unitLogic.SoliderCfg.id == 107
+                || unitLogic.SoliderCfg.id == 108
+                || unitLogic.SoliderCfg.id == 207
+                || unitLogic.SoliderCfg.id == 208);
+        if (isSiegeVehicle && dieType != "Tornado")
+        {
+            // 投石车和冲车死亡时统一使用碎裂表现，避免进入普通倒地动画。
+            dieComp = gameObject.GetOrAddComponent<SplitDieComponent>();
+            dieComp.SetUnitView(this);
+            return;
+        }
+
         // 旧逻辑：进入死亡表现后再查询 Buff；此时 Buff 可能已经被 TriggerDie 清理。
         // bool isFrozen = unitLogic != null
         //     && unitLogic.BuffLogicMachine.HasBuffType(BuffDefine.EBuffType.Freeze);

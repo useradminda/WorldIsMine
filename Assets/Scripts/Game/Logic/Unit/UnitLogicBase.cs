@@ -122,6 +122,9 @@ public class UnitLogicBase
 
     public UnitLogicBase SearchTarget => searchTarget != null && searchTarget.IsDead == false && searchTarget.UId == searchTargetUId ? searchTarget : null;
 
+    /// <summary>获取当前锁定的原始目标，供已经进入攻击动作的投石技能读取目标位置快照。</summary>
+    public UnitLogicBase RawSearchTarget => searchTarget != null && searchTarget.UId == searchTargetUId ? searchTarget : null;
+
     private int uid;
     public int UId => uid;
 

@@ -25,7 +25,7 @@ TextureImporter:
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
-  ignoreMipmapLimit: 0
+  ignoreMasterTextureLimit: 0
   grayScaleToAlpha: 0
   generateCubemap: 6
   cubemapConvolution: 0
@@ -77,7 +77,6 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -90,7 +89,30 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Server
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
@@ -485,25 +507,25 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      pub_avatar_back01: 1018143163
-      pub_back: -1211885252
-      pub_backmask: -205121229
-      pub_badge_02: 491197457
       pub_badge_03: 551498655
-      pub_box_01: 1226266704
-      pub_box_04: 1419633995
-      pub_box_11: 1191035081
-      pub_box_14: -150923267
       pub_box_20: -1707969289
-      pub_box_21: -840625967
-      result_rating_01: 820008271
-      result_rating_02: 767881437
-      result_rating_03: 513453172
-      result_rating_04: -276875733
-      result_rating_05: 340295613
       result_rating_06: -220656739
+      pub_box_14: -150923267
       result_rating_07: -161619347
-  mipmapLimitGroupName: 
+      result_rating_04: -276875733
+      pub_avatar_back01: 1018143163
+      result_rating_05: 340295613
+      pub_box_11: 1191035081
+      pub_box_01: 1226266704
+      pub_backmask: -205121229
+      result_rating_02: 767881437
+      result_rating_01: 820008271
+      pub_badge_02: 491197457
+      pub_box_04: 1419633995
+      result_rating_03: 513453172
+      pub_back: -1211885252
+      pub_box_21: -840625967
+  spritePackingTag: 
   pSDRemoveMatte: 0
   userData: 
   assetBundleName: 

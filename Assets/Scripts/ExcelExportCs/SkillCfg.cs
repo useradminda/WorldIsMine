@@ -69,5 +69,6 @@ public class SkillCfg
 	public int[] buffId;
 	public string dieType;
 	public string skillParam;
+	public string moviePath;
 	
 }

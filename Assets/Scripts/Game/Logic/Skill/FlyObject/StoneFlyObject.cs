@@ -13,7 +13,9 @@ public class StoneFlyObject : FlyObjectLogicBase
     {
         base.SetFlyObjectInfo(flyObjectCfg, oriPos, tarPos, atkUnitLogic, targetLogicList, searchTargetUnit, skillLogic, attackDamage, flyUIndex);
         mFlyObjectGob = UnitViewFactory.CreateGob(flyObjectCfg.prefab, tarPos, Vector3.zero);
-        ProjectileJobManager.Instance.SpawnProjectile(atkUnitLogic.Index, searchTargetUnit.Index, oriPos, tarPos, mFlyObjectCfg.speed, searchTargetUnit.UId, attackDamage, flyUIndex, mFlyObjectGob.transform, flyObjectCfg.flyType);
+        int targetIndex = searchTargetUnit != null ? searchTargetUnit.Index : -1;
+        int targetUid = searchTargetUnit != null ? searchTargetUnit.UId : -1;
+        ProjectileJobManager.Instance.SpawnProjectile(atkUnitLogic.Index, targetIndex, oriPos, tarPos, mFlyObjectCfg.speed, targetUid, attackDamage, flyUIndex, mFlyObjectGob.transform, flyObjectCfg.flyType);
     }
 
     public override void FlyObjectUpdate(float dt)
@@ -71,6 +73,25 @@ public class StoneFlyObject : FlyObjectLogicBase
                 BattleLogicDamageTools.DoDamage(mAtkUnitLogic, tarUnitLogic, GetFinalDamage(tarUnitLogic), resultUnitUidList[i], mSkillLogic.SkillCfg.dieType, mTarPos);
                 mSkillLogic.ApplyBuffs(tarUnitLogic);
             }
+        }
+
+        if (mSearchTargetUnitLogic != null
+            && !mSearchTargetUnitLogic.IsDead
+            && mSearchTargetUnitLogic.UnitType == EUnitType.Wall)
+        {
+            // 普攻锁定城门时直接对锁定的城门结算，避免范围搜索遗漏城门逻辑对象。
+            BattleLogicDamageTools.DoDamage(
+                mAtkUnitLogic,
+                mSearchTargetUnitLogic,
+                GetFinalDamage(mSearchTargetUnitLogic),
+                mSearchTargetUnitLogic.UId,
+                mSkillLogic.SkillCfg.dieType,
+                mTarPos);
+        }
+        else
+        {
+            // 投石落点可能只有城门逻辑点，范围搜索不会返回城门，因此单独结算城门伤害。
+            DamageEnemyWallInArea(mTarPos, mSkillLogic.SkillCfg.skillArea);
         }
     }
 

@@ -21,6 +21,8 @@ public class AttackState : StateBase
     private int nearestIndex = -1;
     private int randomIndex = -1;
     private Vector3 attackDirection;
+    private Vector3 attackTargetPosition;
+    private bool hasAttackTargetPosition;
     private readonly List<int> resultUnitIndexList = new List<int>();
     private readonly List<int> targetSearchResultList = new List<int>();
 
@@ -342,12 +344,14 @@ public class AttackState : StateBase
         {
             UnitLogic.UnitView.AttackStopComp.BeginAttackAnimation(UnitLogic, attackAnimationLength);
         }
-        attackEffectTime = attackTime * 0.5f;
+        attackEffectTime = attackTime * (IsStoneNormalSkill() ? 0.3f : 0.5f);
         attackEffectTriggered = false;
         attackEffectPending = false;
         effectSearchReqIndex = -1;
         resultUnitIndexList.Clear();
         attackDirection = UnitLogic.SearchTarget.GetClosestPoint(UnitLogic.CurPos) - UnitLogic.CurPos;
+        attackTargetPosition = UnitLogic.SearchTarget.GetClosestPoint(UnitLogic.CurPos);
+        hasAttackTargetPosition = IsStoneNormalSkill();
         attackDirection.y = 0f;
         if (attackDirection.sqrMagnitude <= 0.0001f)
         {
@@ -356,7 +360,7 @@ public class AttackState : StateBase
         }
         attackDirection.Normalize();
         UnitLogic.UnitView.SetForwardForce(attackDirection);
-        if (attackTime <= 0f)
+        if (attackTime <= 0f && !attackEffectTriggered)
         {
             RequestNormalAttackEffect();
         }
@@ -366,7 +370,20 @@ public class AttackState : StateBase
     private void RequestNormalAttackEffect()
     {
         attackEffectTriggered = true;
-        if (UnitLogic.SearchTarget == null || UnitLogic.SearchTarget.IsDead)
+        UnitLogicBase effectTarget = UnitLogic.SearchTarget;
+        if (effectTarget == null && IsStoneNormalSkill() && hasAttackTargetPosition)
+        {
+            effectTarget = UnitLogic.RawSearchTarget;
+        }
+
+        if (effectTarget == null)
+        { 
+            attackEffectPending = false;
+            return;
+        }
+
+        // 投石技能已经进入攻击动作后，即使目标在出手点死亡，也必须继续创建飞行器。
+        if (effectTarget.IsDead && !IsStoneNormalSkill())
         {
             attackEffectPending = false;
             return;
@@ -376,7 +393,7 @@ public class AttackState : StateBase
         if (normalSkill.SkillCfg.skillArea > 0)
         {
             effectSearchReqIndex = MapCellManager.Instance.RequestSearch(
-                UnitLogic.SearchTarget.CurPos,
+                IsStoneNormalSkill() && hasAttackTargetPosition ? attackTargetPosition : effectTarget.CurPos,
                 normalSkill.SkillCfg.skillArea,
                 UnitLogic.OtherCampTypeInt);
         }
@@ -384,9 +401,16 @@ public class AttackState : StateBase
 
     private void ExecuteNormalAttackEffect()
     {
-        if (UnitLogic.SearchTarget != null && !UnitLogic.SearchTarget.IsDead)
+        UnitLogicBase effectTarget = UnitLogic.SearchTarget;
+        if (effectTarget == null && IsStoneNormalSkill() && hasAttackTargetPosition)
         {
-            normalSkill.SkillDoEffect(UnitLogic.SearchTarget, resultUnitIndexList);
+            effectTarget = UnitLogic.RawSearchTarget;
+        }
+
+        if (effectTarget != null
+            && (!effectTarget.IsDead || IsStoneNormalSkill()))
+        {
+            normalSkill.SkillDoEffect(effectTarget, resultUnitIndexList);
             if (!UnitLogic.IsDead && UnitLogic.UnitView != null
                 && UnitLogic.SoliderCfg != null
                 && UnitFactory.IsHero(UnitLogic.SoliderCfg.id))
@@ -394,7 +418,23 @@ public class AttackState : StateBase
                 UnitLogic.UnitView.AttackStopComp.TryStart(UnitLogic);
             }
         }
+        else if (IsStoneNormalSkill() && hasAttackTargetPosition && normalSkill is SkillRemoteSkill stoneSkill)
+        {
+            stoneSkill.CreateStoneFlyObjectAtPosition(attackTargetPosition);
+        }
         attackEffectPending = false;
+    }
+
+    /// <summary>判断当前普通攻击是否使用投石飞行器，供目标死亡后的出手流程继续创建投石。</summary>
+    private bool IsStoneNormalSkill()
+    {
+        if (normalSkill == null || normalSkill.SkillCfg == null)
+        {
+            return false;
+        }
+
+        FlyObjectCfg flyObjectCfg = FlyObjectCfgConfig.Ins.SearchById(normalSkill.SkillCfg.flyObjectId);
+        return flyObjectCfg != null && flyObjectCfg.flyType == "stone";
     }
 
     private bool HasReadySkillInRange()

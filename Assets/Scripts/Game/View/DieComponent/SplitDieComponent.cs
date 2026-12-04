@@ -30,6 +30,12 @@ public class SplitDieComponent : DieBaseComponent
     {
         groundedStayElapsed = 0f;
         playing = true;
+        bool isSiegeVehicle = mUnitView.UnitLogic != null
+            && mUnitView.UnitLogic.SoliderCfg != null
+            && (mUnitView.UnitLogic.SoliderCfg.id == 107
+                || mUnitView.UnitLogic.SoliderCfg.id == 108
+                || mUnitView.UnitLogic.SoliderCfg.id == 207
+                || mUnitView.UnitLogic.SoliderCfg.id == 208);
         Shader shardShader = Shader.Find(SplitShaderName);
         if (shardShader == null)
         {
@@ -45,6 +51,12 @@ public class SplitDieComponent : DieBaseComponent
             pieceCount,
             shardShader,
             Random.Range(1, int.MaxValue));
+        if (pieces.Count == 0)
+        {
+            // 碎片生成失败时保留原模型，避免机械单位死亡后直接消失。
+            return;
+        }
+
         HideOriginalRenderers();
 
         Vector3 origin = transform.position;
@@ -64,7 +76,7 @@ public class SplitDieComponent : DieBaseComponent
                 Random.Range(-180f, 180f),
                 Random.Range(-180f, 180f),
                 Random.Range(-180f, 180f));
-            SetShardMaterial(piece.Renderer);
+            SetShardMaterial(piece.Renderer, isSiegeVehicle);
             shardMotions.Add(new ShardMotion(piece, direction * speed, angularVelocity));
         }
     }
@@ -146,7 +158,7 @@ public class SplitDieComponent : DieBaseComponent
     /// <summary>
     /// 设置碎片的冰晶颜色、切割面颜色和初始不透明度。
     /// </summary>
-    private void SetShardMaterial(Renderer renderer)
+    private void SetShardMaterial(Renderer renderer, bool isSiegeVehicle)
     {
         MaterialPropertyBlock propertyBlock = new MaterialPropertyBlock();
         propertyBlock.SetColor("_IceTint", new Color(0.42f, 0.82f, 1f, 1f));
@@ -155,8 +167,8 @@ public class SplitDieComponent : DieBaseComponent
         // propertyBlock.SetFloat("_IceStrength", 0.72f);
         // propertyBlock.SetFloat("_IceStrength", 1f);
         // 新参数：碎裂效果与角色冰冻表现统一使用 0.5 的冰冻叠加强度。
-        propertyBlock.SetFloat("_ICEState", 0.7f);
-        propertyBlock.SetFloat("_CutStrength", 0.95f);
+        propertyBlock.SetFloat("_ICEState", isSiegeVehicle ? 0f : 0.7f);
+        propertyBlock.SetFloat("_CutStrength", isSiegeVehicle ? 0f : 0.95f);
         renderer.SetPropertyBlock(propertyBlock);
     }
 

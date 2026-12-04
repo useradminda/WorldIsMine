@@ -25,7 +25,7 @@ TextureImporter:
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
-  ignoreMipmapLimit: 0
+  ignoreMasterTextureLimit: 0
   grayScaleToAlpha: 0
   generateCubemap: 6
   cubemapConvolution: 0
@@ -77,7 +77,6 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -90,7 +89,30 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Server
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
@@ -653,33 +675,33 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      Soldier1_1_avatar_q: -2143448630
-      Soldier1_2_qin_avatar_q: 459834463
-      Soldier2_2_qin_avatar_q: -1526558738
-      blue_health_fill: 746531597
-      blue_points_fill: 1771013569
-      castle_health_bar_left_simple_a_v2: -214542649
-      castle_health_bar_simple_red_reference_v1: -1598238415
-      invitation_panel_redblue_gold_simple_v1: -1414607439
-      pub_back: 1155710956
-      ranking_icon_neutral_hd_v1: -1146469100
-      red_health_fill: -299692466
-      red_points_background_blue_simple_v2: -1338858300
-      red_points_background_simple_v2: -1286463901
       red_points_fill: 702748800
-      score_pool_background_simple_v1: 2016529570
-      settings_icon_neutral_hd_v1: -1447699298
-      soldier_count_bar_background_blue_knight_v1: 697407767
-      soldier_count_bar_background_red_knight_v1: -1613706494
+      red_points_background_blue_simple_v2: -1338858300
       soldier_count_bar_fill_blue_v3: 937126539
-      soldier_count_bar_fill_blue_v4: -402996085
+      waiting_panel_background_hd_simple_v3: 1194546977
+      Soldier1_1_avatar_q: -2143448630
+      Soldier2_2_qin_avatar_q: -1526558738
+      castle_health_bar_simple_red_reference_v1: -1598238415
+      castle_health_bar_left_simple_a_v2: -214542649
       soldier_count_bar_fill_v1: 597134246
-      soldier_count_bar_fill_v2: -146168105
+      score_pool_background_simple_v1: 2016529570
+      red_points_background_simple_v2: -1286463901
+      soldier_count_bar_background_blue_knight_v1: 697407767
+      invitation_panel_redblue_gold_simple_v1: -1414607439
+      Soldier1_2_qin_avatar_q: 459834463
+      settings_icon_neutral_hd_v1: -1447699298
+      soldier_count_bar_fill_blue_v4: -402996085
+      blue_points_fill: 1771013569
       timer_background: -59368537
+      blue_health_fill: 746531597
+      red_health_fill: -299692466
       waiting_panel_background: -64638374
       waiting_panel_background_hd_simple_v2: 33519534
-      waiting_panel_background_hd_simple_v3: 1194546977
-  mipmapLimitGroupName: 
+      soldier_count_bar_background_red_knight_v1: -1613706494
+      pub_back: 1155710956
+      ranking_icon_neutral_hd_v1: -1146469100
+      soldier_count_bar_fill_v2: -146168105
+  spritePackingTag: 
   pSDRemoveMatte: 0
   userData: 
   assetBundleName: 

@@ -612,7 +612,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2794478532327243035
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2637,6 +2637,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: RanlButton
+      objectReference: {fileID: 0}
+    - target: {fileID: 9031017701911470882, guid: 39ecc95ddaa41cf438ecae402f728032,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_AddedGameObjects: []

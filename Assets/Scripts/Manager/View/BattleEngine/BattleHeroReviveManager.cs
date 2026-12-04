@@ -7,7 +7,7 @@ public sealed class BattleHeroReviveManager : MonoBehaviour
     /// <summary>当前场景中的英雄重生管理器实例。</summary>
     public static BattleHeroReviveManager Instance { get; private set; }
     /// <summary>全局英雄重生时间，单位为秒。</summary>
-    private const float HeroReviveSeconds = 40f;
+    private const float HeroReviveSeconds = 60f;
     // 死亡英雄不再参与战场效果，Agent 坐标移到场景外的安全点，避免黑洞等持续效果牵引重生对象。
     private static readonly Vector3 DeadHeroSafePosition = new Vector3(0f, -1000f, 0f);
 

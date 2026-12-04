@@ -52,6 +52,7 @@ public class GlobalEvent
 	public int id;
 	public int eventId;
 	public string eventName;
+	public string des;
 	public string heroIds;
 	public int[] buffId;
 	public float buffDuration;

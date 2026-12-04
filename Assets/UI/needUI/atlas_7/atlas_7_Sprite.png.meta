@@ -25,7 +25,7 @@ TextureImporter:
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
-  ignoreMipmapLimit: 0
+  ignoreMasterTextureLimit: 0
   grayScaleToAlpha: 0
   generateCubemap: 6
   cubemapConvolution: 0
@@ -77,7 +77,6 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -90,7 +89,30 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Server
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
@@ -359,19 +381,19 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      01_battle_notification_blue: -773775079
-      01_battle_notification_blue_ends_blue_v1: -1138116485
-      01_battle_notification_red: 589102977
-      01_summon_panel_blue: -1120779065
-      01_summon_panel_red: -49885836
       02_avatar_frame_blue: -1478169680
-      02_avatar_frame_red: -784542688
-      02_battle_notification_blue: 385585985
-      03_summon_text_strip_blue: 685406020
-      03_summon_text_strip_red_v3: 1542103370
-      hero_name_ink_blue_v1: -1533283638
       hero_name_ink_red_v1: -545580798
-  mipmapLimitGroupName: 
+      01_summon_panel_blue: -1120779065
+      01_battle_notification_blue_ends_blue_v1: -1138116485
+      01_summon_panel_red: -49885836
+      hero_name_ink_blue_v1: -1533283638
+      02_battle_notification_blue: 385585985
+      01_battle_notification_blue: -773775079
+      01_battle_notification_red: 589102977
+      03_summon_text_strip_red_v3: 1542103370
+      02_avatar_frame_red: -784542688
+      03_summon_text_strip_blue: 685406020
+  spritePackingTag: 
   pSDRemoveMatte: 0
   userData: 
   assetBundleName: 

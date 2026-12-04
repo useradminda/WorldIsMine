@@ -19,6 +19,26 @@ public class SkillRemoteSkill : SkillLogicBase
         return target != null && (BNormalSkill || target.UnitType != EUnitType.Wall);
     }
 
+    /// <summary>使用攻击动作中锁定的目标位置创建投石飞行器，目标回收后仍可完成投石流程。</summary>
+    public void CreateStoneFlyObjectAtPosition(Vector3 targetPosition)
+    {
+        FlyObjectCfg flyObjectCfg = FlyObjectCfgConfig.Ins.SearchById(SkillCfg.flyObjectId);
+        if (flyObjectCfg == null || flyObjectCfg.flyType != "stone" || UnitLogic == null || UnitLogic.IsDead)
+        {
+            return;
+        }
+
+        FlyObjectFactory.CreateFlyObjectLogic(
+            SkillCfg.flyObjectId,
+            UnitLogic.CurPos,
+            targetPosition,
+            UnitLogic,
+            null,
+            null,
+            this,
+            GetAttackDamageSnapshot());
+    }
+
     /// <summary>
     /// 执行远程技能的实际效果，延迟由技能基类统一处理。
     /// </summary>
@@ -38,9 +58,10 @@ public class SkillRemoteSkill : SkillLogicBase
                 || flyObjectCfg.flyType == "blackHall"
                 || flyObjectCfg.flyType == "translateArea");
         bool isLineFlyObject = flyObjectCfg != null && flyObjectCfg.flyType == "line";
+        bool isStoneFlyObject = flyObjectCfg != null && flyObjectCfg.flyType == "stone";
         // 区域/直线飞行器只需要释放位置，主目标在延迟期间死亡时仍应创建飞行器。
         // 普通单目标飞行器仍必须验证目标有效，避免把飞行器发给已经回收的对象。
-        if ((!isAreaFlyObject && !isLineFlyObject && (target == null || target.IsDead))
+        if ((!isAreaFlyObject && !isLineFlyObject && !isStoneFlyObject && (target == null || target.IsDead))
             || (target != null && !BNormalSkill && target.UnitType == EUnitType.Wall))
         {
             return;
@@ -49,7 +70,7 @@ public class SkillRemoteSkill : SkillLogicBase
         List<UnitLogicBase> targetLogicList = BuildTargetLogicList(resultUnitIndexList, target);
         Vector3 oriPos = UnitLogic.CurPos;
         Vector3 tarPos = target != null
-            ? GetFlyTargetPosition(flyCfgId, target, targetLogicList)
+            ? (target.IsDead ? target.CurPos : GetFlyTargetPosition(flyCfgId, target, targetLogicList))
             : DelayedTargetPosition;
         Vector3 attackDirection = tarPos - oriPos;
         attackDirection.y = 0f;

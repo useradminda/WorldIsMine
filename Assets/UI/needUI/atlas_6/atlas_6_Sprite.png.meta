@@ -25,7 +25,7 @@ TextureImporter:
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
-  ignoreMipmapLimit: 0
+  ignoreMasterTextureLimit: 0
   grayScaleToAlpha: 0
   generateCubemap: 6
   cubemapConvolution: 0
@@ -77,7 +77,6 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -90,7 +89,30 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Server
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
@@ -758,38 +780,38 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      02_player_info_bar: 559543315
-      02_player_info_bar_blue: 703538510
-      02_player_info_bar_hp_exp_star_background_empty_thin_v4_blue_clean: -751577429
-      02_player_info_bar_hp_exp_star_background_empty_thin_v4_red_clean: 478065867
-      02_player_info_bar_hp_exp_star_empty_compact_v1: 593176192
-      02_player_info_bar_hp_exp_star_empty_v1: -1554722780
-      02_player_info_bar_hp_exp_star_equal_v1: -315110337
-      02_player_info_bar_hp_exp_star_equal_v2: -89822262
-      02_player_info_bar_hp_exp_star_equal_v3: -761545273
-      02_player_info_bar_hp_star_exp_level_v10: -1988348624
-      02_player_info_bar_hp_star_exp_v2: 1317988908
-      03_score_status_bar_simple_blue_exact_v1: 1380577501
-      03_score_status_bar_simple_blue_v3: 1896490399
       03_score_status_bar_simple_cloud_blue_v2: -766729541
+      02_player_info_bar_hp_exp_star_equal_v2: -89822262
+      02_player_info_bar_hp_star_exp_v2: 1317988908
       03_score_status_bar_simple_cloud_v2: -140356808
-      03_score_status_bar_simple_v3: 213256253
-      04_unit_nameplate_blue: -1172157207
-      05_unit_nameplate_red: -993643484
-      06_victory_point_pool_bar: 380008165
-      06_victory_point_pool_bar_simple_blue_exact_v1: 510686624
-      06_victory_point_pool_bar_simple_blue_v3: -88247140
+      02_player_info_bar: 559543315
       06_victory_point_pool_bar_simple_v3: 842444188
-      07_player_name_status_strip: 484257613
-      07_player_name_status_strip_blue: 29498868
-      07_player_name_status_strip_simple_v2: -724732402
-      07_player_name_status_strip_simple_v3: -319674145
       progress_bar_blue_v2: 375076454
-      progress_bar_green_v2: 1206879695
-      progress_bar_red_v2: 1248545442
+      03_score_status_bar_simple_blue_exact_v1: 1380577501
       progress_bar_yellow_v2: -1801544712
+      06_victory_point_pool_bar: 380008165
+      03_score_status_bar_simple_v3: 213256253
+      02_player_info_bar_hp_exp_star_empty_compact_v1: 593176192
+      02_player_info_bar_hp_exp_star_equal_v3: -761545273
+      progress_bar_green_v2: 1206879695
+      05_unit_nameplate_red: -993643484
+      02_player_info_bar_blue: 703538510
+      02_player_info_bar_hp_star_exp_level_v10: -1988348624
+      04_unit_nameplate_blue: -1172157207
+      07_player_name_status_strip_blue: 29498868
+      06_victory_point_pool_bar_simple_blue_exact_v1: 510686624
+      02_player_info_bar_hp_exp_star_background_empty_thin_v4_blue_clean: -751577429
+      02_player_info_bar_hp_exp_star_empty_v1: -1554722780
+      progress_bar_red_v2: 1248545442
+      07_player_name_status_strip: 484257613
+      02_player_info_bar_hp_exp_star_equal_v1: -315110337
+      07_player_name_status_strip_simple_v3: -319674145
+      02_player_info_bar_hp_exp_star_background_empty_thin_v4_red_clean: 478065867
       progress_bars_red_yellow_green_v2: -813774380
-  mipmapLimitGroupName: 
+      06_victory_point_pool_bar_simple_blue_v3: -88247140
+      07_player_name_status_strip_simple_v2: -724732402
+      03_score_status_bar_simple_blue_v3: 1896490399
+  spritePackingTag: 
   pSDRemoveMatte: 0
   userData: 
   assetBundleName: 

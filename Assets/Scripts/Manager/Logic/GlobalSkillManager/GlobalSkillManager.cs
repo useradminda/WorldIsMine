@@ -9,19 +9,19 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
     private const float GlobalStoneOriginHeight = 25f;
     private const float GlobalStoneOriginBackwardDistance = 8f;
     private const float GlobalStoneLaunchInterval = 1f;
-    public const int GlobalArrowMaxArrowCount = 100;
+    public const int GlobalArrowMaxArrowCount = 30;
     private const float GlobalArrowOriginDistance = 50f;
     private const float GlobalArrowRandomDistance = 20f;
     public const int GlobalDragonBreathFlyObjectCfgId = 1004;
     public const int GlobalDragonBreathSkillCfgId = 1004;
     /// <summary>全局滚木默认发射数量。</summary>
-    public const int GlobalWoodProjectileCount = 5;
+    public const int GlobalWoodProjectileCount = 15;
     /// <summary>全局滚木同批次发射的最大随机间隔。</summary>
     public const float GlobalWoodLaunchRandomInterval = 1f;
     /// <summary>全局滚木落点距离敌方城门的默认前移距离。</summary>
     public const float GlobalWoodGateDistance = 8f;
     /// <summary>全局滚木起始点相对己方城门的后移距离。</summary>
-    public const float GlobalWoodOriginBackwardDistance = 12f;
+    public const float GlobalWoodOriginBackwardDistance = 25f;
     /// <summary>全局滚木起始点高度。</summary>
     public const float GlobalWoodOriginHeight = 2f;
 
@@ -273,7 +273,7 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
     /// </summary>
     private Vector3 AddRandomLateralOffset(Vector3 position, Vector3 right)
     {
-        float halfWidth = Mathf.Max(0f, BattleDefine.AreaTotalWith - BattleDefine.SpawnUnitPadding);
+        float halfWidth = Mathf.Max(0f, BattleDefine.AreaTotalWith - 10);
         float coordinate = Vector3.Dot(position, right);
         float minOffset = -halfWidth - coordinate;
         float maxOffset = halfWidth - coordinate;

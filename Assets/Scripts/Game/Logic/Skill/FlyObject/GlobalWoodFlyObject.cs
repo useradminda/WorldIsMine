@@ -23,6 +23,7 @@ public class GlobalWoodFlyObject : FlyObjectLogicBase
     private bool launched;
     private bool arrived;
     private bool damagePending;
+    private Transform child;
 
     /// <summary>
     /// 初始化滚木飞行器、飞行时间和表现对象。
@@ -47,6 +48,7 @@ public class GlobalWoodFlyObject : FlyObjectLogicBase
         ParseSummonSoldierIds(mSkillLogic?.SkillCfg?.skillParam);
 
         mFlyObjectGob = UnitViewFactory.CreateGob(mFlyObjectCfg.prefab, oriPos, tarPos - oriPos);
+        child = mFlyObjectGob == null ? null : mFlyObjectGob.transform.GetChild(0);
         UpdateFlyTransform(oriPos, tarPos - oriPos);
     }
 
@@ -242,6 +244,11 @@ public class GlobalWoodFlyObject : FlyObjectLogicBase
         if (direction.sqrMagnitude > 0.0001f)
         {
             mFlyObjectGob.transform.rotation = Quaternion.LookRotation(direction);
+        }
+        if (child != null)
+        {
+            child.Rotate(child.up, 2, Space.Self);
+            //child.transform.localEulerAngles = new Vector3(child.transform.localEulerAngles.x + 0.5f, 0, 0);
         }
     }
 

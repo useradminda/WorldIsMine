@@ -78,7 +78,7 @@ public static class MeshSplitUtility
 
         System.Random random = new System.Random(randomSeed);
         bool hasPrimarySource = false;
-        MeshFilter[] meshFilters = sourceRoot.GetComponentsInChildren<MeshFilter>(false);
+        MeshFilter[] meshFilters = sourceRoot.GetComponentsInChildren<MeshFilter>(true);
         for (int i = 0; i < meshFilters.Length; i++)
         {
             MeshFilter meshFilter = meshFilters[i];
@@ -100,7 +100,7 @@ public static class MeshSplitUtility
             hasPrimarySource = true;
         }
 
-        SkinnedMeshRenderer[] skinnedRenderers = sourceRoot.GetComponentsInChildren<SkinnedMeshRenderer>(false);
+        SkinnedMeshRenderer[] skinnedRenderers = sourceRoot.GetComponentsInChildren<SkinnedMeshRenderer>(true);
         for (int i = 0; i < skinnedRenderers.Length; i++)
         {
             SkinnedMeshRenderer skinnedRenderer = skinnedRenderers[i];

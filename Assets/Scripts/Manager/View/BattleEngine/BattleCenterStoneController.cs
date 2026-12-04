@@ -183,9 +183,12 @@ public class BattleCenterStoneController : MonoBehaviour
             return;
         }
 
-        // 以发射阵营城门逻辑点为基准搜索最近敌人，触发越线位置只作为无目标时的备用落点。
+        // 以发射阵营城门逻辑点为圆心，在城门到中线的范围内搜索越过中线的最近敌人。
         Vector3 searchCenter = battleEngine.BornConfigIns.GetCityLogicPoint(campType);
-        Vector3 enemyPosition = FindNearestEnemyPosition(campType, searchCenter, targetPosition);
+        if (!TryFindNearestEnemyPosition(campType, searchCenter, out Vector3 enemyPosition))
+        {
+            return;
+        }
         int projectileCount = Mathf.Max(1, config.projectileCount);
         int createdCount = 0;
         for (int i = 0; i < projectileCount; i++)
@@ -213,12 +216,16 @@ public class BattleCenterStoneController : MonoBehaviour
     }
 
     /// <summary>以发射阵营城门逻辑点为基准搜索最近敌人，并返回敌人当前位置。</summary>
-    private Vector3 FindNearestEnemyPosition(ECampType casterCamp, Vector3 searchCenter, Vector3 fallbackPosition)
+    private bool TryFindNearestEnemyPosition(ECampType casterCamp, Vector3 searchCenter, out Vector3 enemyPosition)
     {
+        enemyPosition = Vector3.zero;
         ECampType targetCamp = casterCamp == ECampType.Red ? ECampType.Blue : ECampType.Red;
         List<UnitLogicBase> enemyUnits = UnitManager.Instance.GetCampUnitList(targetCamp);
         UnitLogicBase nearestEnemy = null;
         float nearestDistance = float.MaxValue;
+        Vector3 campForward = casterCamp == ECampType.Red ? redForward : blueForward;
+        float searchRadius = Vector3.Distance(searchCenter, centerPoint);
+        float searchRadiusSqr = searchRadius * searchRadius;
         for (int i = 0; i < enemyUnits.Count; i++)
         {
             UnitLogicBase enemy = enemyUnits[i];
@@ -227,7 +234,21 @@ public class BattleCenterStoneController : MonoBehaviour
                 continue;
             }
 
-            float distance = (enemy.CurPos - searchCenter).sqrMagnitude;
+            Vector3 centerOffset = enemy.CurPos - centerPoint;
+            centerOffset.y = 0f;
+            if (Vector3.Dot(centerOffset, campForward) < centerCrossPadding)
+            {
+                continue;
+            }
+
+            Vector3 searchOffset = enemy.CurPos - searchCenter;
+            searchOffset.y = 0f;
+            float distance = searchOffset.sqrMagnitude;
+            if (distance > searchRadiusSqr)
+            {
+                continue;
+            }
+
             if (distance < nearestDistance)
             {
                 nearestDistance = distance;
@@ -235,7 +256,13 @@ public class BattleCenterStoneController : MonoBehaviour
             }
         }
 
-        return nearestEnemy != null ? nearestEnemy.CurPos : fallbackPosition;
+        if (nearestEnemy == null)
+        {
+            return false;
+        }
+
+        enemyPosition = nearestEnemy.CurPos;
+        return true;
     }
 
     private bool ApplySingleGlobalStoneAtPosition(
