@@ -26,14 +26,14 @@
     .pending {color:var(--pending);font-weight:650}
     .flow {display:flex;flex-wrap:wrap;gap:8px 12px;padding:0;list-style:none}
     .flow li {margin:0;padding:5px 11px;border:1px solid var(--line);border-radius:5px}
-    .gallery {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+    .gallery {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;gap:12px;margin:14px 0}
     figure {max-width:270px;margin:0}
     figure img {display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:7px;border:1px solid var(--line)}
     figcaption {color:var(--muted);font-size:14px;margin-top:5px}
     .red,.blue {font-weight:700}
     .red {color:#952d39}.blue {color:#215886}
-    @media (max-width:640px) {main {margin:0;border:0;border-radius:0} th,td {padding:7px} .wide table {min-width:460px} .gallery {grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media print {body {background:white;font-size:11pt} main {margin:0;max-width:none;border:0;padding:0} .wide {overflow:visible} .wide table {min-width:0} .gallery {grid-template-columns:repeat(3,1fr)} figure {max-width:135px} th,.note {print-color-adjust:exact}}
+    @media (max-width:640px) {main {margin:0;border:0;border-radius:0} th,td {padding:7px} .wide table {min-width:460px}}
+    @media print {body {background:white;font-size:11pt} main {margin:0;max-width:none;border:0;padding:0} .wide {overflow:visible} .wide table {min-width:0} figure {max-width:135px} th,.note {print-color-adjust:exact}}
   </style>
 </head>
 <body>
@@ -43,17 +43,19 @@
     <p class="lead">一款国风城池攻防直播小玩法。主播带局，观众选择红蓝阵营，评论选队、点赞助阵，并可按互动表支援所在阵营，协助本方先攻破对面城门。</p>
     <div class="wide"><table aria-label="提案基础信息"><tbody>
       <tr><th scope="row">玩法名称</th><td>天下是我的</td><th scope="row">玩法类型</th><td>弹幕互动 · 同一直播间红蓝阵营攻防</td></tr>
-      <tr><th scope="row">开发者名称</th><td class="pending">【待你补充】抖音后台登记的主体全称</td><th scope="row">提案版本</th><td>V0.2 · 2026-11-29</td></tr>
+      <tr><th scope="row">开发者名称</th><td colspan="3">长沙触乐科技有限公司</td></tr>
+      <tr><th scope="row">提案版本</th><td>V0.5 · 2026-12-06</td><th scope="row">AppID</th><td>ttcbeabd575592da2110</td></tr>
     </tbody></table></div>
   </header>
 
   <section>
     <h2>文档使用说明</h2>
     <ol>
-      <li>提案必填范围为「一 玩法题材」「二 玩法 Demo 演示」「三 系统设计」。界面图和方案可补充在 3.3，适用的资质材料列在第四部分。</li>
+      <li>在飞书创建提案模板副本，填写「一 玩法 Demo 演示」和「二 系统设计」。本项目将题材、同类差异和设计图一并放在系统设计内。适用的资质材料列在第四部分。</li>
       <li>正式飞书提案须把核心内容写在同一文档里，并直接插入 Demo 视频。提案提交时会留存副本，提交后修改原文档时应按后台流程处理。</li>
       <li>提案里的题材、核心机制、参与方式和关键互动效果须与后续上线版一致。重大变更先确认提案或变更流程，再按实际版本更新文档。</li>
       <li>送审前逐项核对下表，并确认外部评审可以打开正文、播放视频及创建副本。</li>
+      <li>开发者名称须与开放平台入驻主体一致，便于平台对接及反馈。可选加入开发者交流大群，申请备注按模板填写「主体名称-职位-姓名」。</li>
     </ol>
   </section>
 
@@ -62,11 +64,12 @@
     <div class="wide"><table aria-label="提案提交自查表"><thead><tr><th scope="col">必要信息项目</th><th scope="col">自查</th><th scope="col">注意事项</th></tr></thead><tbody>
       <tr><th scope="row">文档内容</th><td>□</td><td>完整玩法说明放在同一份提案，Demo 视频直接插入正文。</td></tr>
       <tr><th scope="row">文档权限</th><td>□</td><td>正式飞书设为互联网持链接者可阅读，开放阅读者创建副本。提交前用外部访问方式验证。</td></tr>
-      <tr><th scope="row">玩法规范</th><td>□</td><td>按后台自查表核对题材、互动、榜单、礼物效果、数据有效期和适用资质。</td></tr>
+      <tr><th scope="row">玩法规范</th><td>□</td><td>按后台自查表核对题材、同类玩法差异、互动、榜单、礼物效果、数据有效期和适用资质。</td></tr>
       <tr><th scope="row">玩法题材</th><td>□</td><td>核对界面、场景、主要物象和美术风格，确认与实际演示一致。</td></tr>
-      <tr><th scope="row">玩法 Demo 视频</th><td>□</td><td>核对完整直播间画面及评论、点赞和礼物互动效果。</td></tr>
+      <tr><th scope="row">玩法 Demo 视频</th><td>□</td><td>核对正式美术、完整直播间画面、基本玩法和评论、点赞、礼物互动效果。</td></tr>
       <tr><th scope="row">系统设计</th><td>□</td><td>核对主播、参与观众、旁观观众三方流程和各功能模块。</td></tr>
       <tr><th scope="row">指令设计</th><td>□</td><td>逐项核对正式评论词、点赞条件、礼物档位、发放对象和画面反馈。</td></tr>
+      <tr><th scope="row">瞩目计划第 5 期</th><td>不适用</td><td>模板中的第 5 期活动已结束，本次按普通提案提交。</td></tr>
     </tbody></table></div>
   </section>
 
@@ -75,23 +78,15 @@
     <table aria-label="方案修改记录表"><thead><tr><th scope="col">版本</th><th scope="col">日期</th><th scope="col">修改内容</th></tr></thead><tbody>
       <tr><td>V0.1</td><td>2026-11-29</td><td>形成题材、红蓝阵营攻防、对局流程和互动设计初稿。</td></tr>
       <tr><td>V0.2</td><td>2026-11-29</td><td>补齐送审自查、完整目录、三方流程、指令表、设计图和资质栏。</td></tr>
+      <tr><td>V0.3</td><td>2026-11-29</td><td>补充同类差异、本局贡献规则和 Demo 美术核对项。</td></tr>
+      <tr><td>V0.4</td><td>2026-11-29</td><td>对齐 22:47 导出模板的必填章节、自查项及主体填写说明。</td></tr>
+      <tr><td>V0.5</td><td>2026-12-06</td><td>核对场景和首发规则，补充积分、武将成长、商标及资质确认项。</td></tr>
     </tbody></table>
   </section>
 
   <section>
-    <h2>一、玩法题材</h2>
-    <p>以国风城关、旌旗、武将和兵团构成战场。直播画面用红蓝配色区分阵营，同时显示双方城防和对局剩余时间。兵团援军从己方出阵，结算前可一直观察战线的推进或回撤。</p>
-    <p>观众进房立刻能判断两方态势。评论帮助观众选边，点赞提供免费助阵，礼物可按指定映射带来定量的援军或召唤。主播根据城防变化和场上援军讲解，本局目标始终是保住己方城门并攻破对方城门。</p>
-    <ul>
-      <li><strong>场景和物象</strong>　双方城门、城前进军通道、兵团和武将构成主要可见对象。准备区、对线区和城门攻防的关系用镜头和色彩表现。</li>
-      <li><strong>直播界面</strong>　采用竖屏构图。上方显示双方城防和计时，中部保留战斗及援军出场画面，底部提供选队和互动提示。</li>
-      <li><strong>美术与动态表现</strong>　采用国风战旗、城关与兵团的视觉方向。召唤、破门和胜利使用明显的阵营标识和画面提示。</li>
-    </ul>
-  </section>
-
-  <section>
-    <h2>二、玩法 Demo 演示</h2>
-    <p class="note"><span class="pending">【待你补充】本项目 Demo 视频原文件及录制版本。</span>将视频插入正式飞书提案本节。模拟评论、点赞或礼物时，在片头标注「本地模拟」。</p>
+    <h2>一、玩法 Demo 演示【必填】</h2>
+    <p class="note">已收到本项目 Demo 视频文件 txswd_mv.mp4。正式提交时，将视频直接插入飞书提案本节。使用拟上线的正式美术，展示完整的基本玩法和直播画面。模拟评论、点赞或礼物时，在片头标注「本地模拟」。</p>
     <ol>
       <li>先给完整竖屏画面，展示主播如何介绍目标、双方城防和倒计时。</li>
       <li>从观众视角演示评论选队，再用点赞展示免费助阵的画面反馈。</li>
@@ -101,8 +96,18 @@
   </section>
 
   <section>
-    <h2>三、系统设计</h2>
-    <h3>3.1 玩法框架</h3>
+    <h2>二、系统设计【必填】</h2>
+    <h3>2.1 玩法题材</h3>
+    <p>以国风城关、旌旗、武将和兵团构成战场。直播画面用红蓝配色区分阵营，同时显示双方城防和对局剩余时间。兵团援军从己方出阵，结算前可一直观察战线的推进或回撤。</p>
+    <p>观众进房立刻能判断两方态势。评论帮助观众选边，点赞提供免费助阵，礼物可按指定映射带来定量的援军或召唤。主播根据城防变化和场上援军讲解，本局目标始终是保住己方城门并攻破对方城门。</p>
+    <ul>
+      <li><strong>场景和物象</strong>　双方城门、城前进军通道、兵团和武将构成主要可见对象。准备区、对线区和城门攻防的关系用镜头和色彩表现。</li>
+      <li><strong>直播界面</strong>　采用竖屏构图。上方显示双方城防和计时，中部保留战斗及援军出场画面，底部提供选队和互动提示。</li>
+      <li><strong>美术与动态表现</strong>　采用国风战旗、城关与兵团的视觉方向。召唤、破门和胜利使用明显的阵营标识和画面提示。</li>
+    </ul>
+    <p><strong>与同类玩法的差异</strong></p>
+    <p>本项目的局内机制之一是三国武将典故。同一观众的刘备、关羽、张飞同时在场时，触发「桃园结义」，为己方当前在场的存活士兵提供 10 秒移速提升。当前场景另有中线拦截机制，单位越过战场中线后，另一方可自动向已越线的敌方单位发射拦截投射物，每方触发间隔为 30 秒。</p>
+    <h3>2.2 玩法框架</h3>
     <ol class="flow" aria-label="对局流程"><li>主播挂载玩法</li><li>开局与选队</li><li>观众支援</li><li>城池攻防</li><li>结算与下一局</li></ol>
     <table aria-label="不同角色的参与流程"><thead><tr><th scope="col">视角</th><th scope="col">参与流程</th></tr></thead><tbody>
       <tr><th scope="row">主播</th><td>挂载玩法并展示对局画面，解释红蓝选队和免费参与方式，播报援军、城防变化及最终胜方，随后组织下一局。</td></tr>
@@ -111,34 +116,38 @@
     </tbody></table>
     <p><strong>功能模块与胜负规则</strong></p>
     <ul>
-      <li><strong>开局与入队</strong>　对局开启后给出阵营和可用互动提示。参与观众选队后进入对应阵营，未选队观众可继续旁观。</li>
-      <li><strong>城防与对局</strong>　当前 Unity 战斗场景单局配置为 40 分钟，摧毁一方城门时由对方获胜。超时按双方城池剩余耐久占各自上限的比例判胜，当前本地逻辑比例相同时判红方胜。</li>
+      <li><strong>开局与入队</strong>　参与观众按提示选队，未选队观众可旁观。当前场景开局后双方按固定波次各自派出刀盾兵、弓兵和枪兵。</li>
+      <li><strong>城防与对局</strong>　当前场景单局 40 分钟，两侧城门耐久上限各 30,000。先攻破对方城门的一方获胜。超时按双方剩余耐久比例判胜，当前客户端在同率时判红方胜。</li>
       <li><strong>观众支援</strong>　阵营支援设计包括兵团或武将入场。引导贴纸先解释免费参与，再展示各项支援的具体效果。</li>
-      <li><strong>结算与贡献</strong>　显示胜方及本局贡献。提案以本局结算为核心，跨局榜单、奖励周期和成长规则须另行确认后才纳入首发说明。</li>
+      <li><strong>结算与贡献</strong>　本局积分池以红方城门耐久上限初始化。每造成 1 点有效伤害，对士兵或武将计 10 分，对城门计 1 分。伤害记入积分池，有归属的伤害同时计入对应观众的本局贡献。</li>
+      <li><strong>局内武将成长</strong>　当前客户端中，武将每次击败目标记 1 经验，每 100 经验升一级，最高 100 级。升级可提升生命上限并显示等级和升级提示。</li>
     </ul>
-    <p class="pending">【待你补充】确认首发开放的模式和地图、单局时长、同耐久比例判法，以及晚入局、换队、未选队互动和断线重进规则。若首发开放跨局榜单或成长，请提供实际规则及有效期。</p>
-    <h3>3.2 指令设计</h3>
-    <div class="wide"><table aria-label="拟提交互动指令"><thead><tr><th scope="col">触发</th><th scope="col">输入或配置</th><th scope="col">效果与反馈</th></tr></thead><tbody>
-      <tr><th scope="row">评论选队</th><td>贴纸样例「1」蓝方、「2」红方</td><td>为新参与者选择阵营并反馈结果。<span class="pending">【待你补充】正式评论词和对应效果，注明重复输入及已选队时的处理。</span></td></tr>
-      <tr><th scope="row">免费点赞</th><td>贴纸设计为步兵助阵</td><td><span class="pending">【待你补充】实际触发条件、归属阵营、数量、连点合并或限频规则，以及画面反馈。</span></td></tr>
-      <tr><th scope="row">礼物支援</th><td>设计效果包括援军与武将召唤</td><td><span class="pending">【待你补充】逐款提供礼物名称及 ID、最小单位和各档效果、作用对象、数量或时长、连送处理及画面反馈。</span></td></tr>
+    <p>提案暂用红方、蓝方作为阵营名称，采用 Demo 展示的双城战场。由主播开局，观众可在对局中选队加入，入队后本局锁定阵营，重进沿用原阵营。双方按波次出兵，观众援军通过入场提示与常规部队区分。</p>
+    <p>Demo 实时显示双方城防、倒计时和积分池。提案暂定结算展示胜方与本局贡献，贡献按上文的有效伤害口径记录。周榜、月榜和胜方积分池分配留作后续设计。</p>
+    <p>Demo 中武将入场时有阵营横幅，战斗中显示武将等级与技能特效。本次提案暂以局内武将成长为主，胜点技能和跨局升阶留作后续设计。</p>
+    <h3>2.3 指令设计</h3>
+    <div class="wide"><table aria-label="拟提交互动指令"><thead><tr><th scope="col">触发</th><th scope="col">输入或配置（提案暂定）</th><th scope="col">效果与反馈</th></tr></thead><tbody>
+      <tr><th scope="row">评论选队</th><td>发送「1」加入蓝方，发送「2」加入红方。</td><td>首次有效评论绑定本局阵营，画面显示入队提示。已入队后重复发送指令或发送另一方指令，阵营保持不变。</td></tr>
+      <tr><th scope="row">免费点赞</th><td>对局中已入队观众免费点赞，暂按每累计 10 次有效点赞出 1 名步兵。</td><td>连续点赞合并计数，援军分批加入观众所在阵营，画面显示阵营和入场数量。未入队时提示先选队。</td></tr>
+      <tr><th scope="row">礼物支援</th><td>暂设兵团支援和武将召唤两档。礼物名称和 ID 以上线后台配置为准。</td><td>暂按每份兵团支援召唤 100 名弓兵，每份武将召唤对应 1 名武将。连送按有效数量合并派入本方，显示阵营及入场提示。未选队或结算中时提示参与条件，出兵队列满时提示排队。</td></tr>
     </tbody></table></div>
-    <h3>3.3 玩法设计图（如有）</h3>
+    <h3>2.4 玩法设计图（如有）</h3>
     <div class="gallery">
       <figure><img loading="lazy" src="../../../Assets/UI/08_BattleHUD/Preview.png" width="1080" height="1920" alt="红蓝城防与战场直播界面设计图"><figcaption>战斗主界面设计稿 · 数值为示例</figcaption></figure>
       <figure><img loading="lazy" src="../../../Assets/UI/07_LiveGuide/Preview.png" width="1080" height="1920" alt="显示阵营和兵种互动提示的竖屏界面设计图"><figcaption>直播互动贴纸设计稿 · 指令以最终配置为准</figcaption></figure>
-      <figure><img loading="lazy" src="../../../Assets/UI/12_Results/Preview.png" width="1080" height="1920" alt="蓝方胜利及本局统计界面设计图"><figcaption>本局结算设计稿 · 统计字段以提审包为准</figcaption></figure>
     </div>
+    <p>结算界面以首发版本的实机画面为准。</p>
   </section>
 
   <section>
     <h2>四、补充内容（按适用情况填写）</h2>
     <h3>4.1 IP 授权书和原始商标证书</h3>
-    <p class="pending">【待你补充】确认是否涉及外部 IP、商标、授权美术、音乐或字体。涉及时附审查所需原件和授权链，并标明授权主体、范围和有效期。</p>
+    <p>本次提案暂无 IP 授权书、原始商标证书及第三方素材授权材料可附。</p>
     <h3>4.2 游戏 IP 改编原游戏版号</h3>
-    <p class="pending">【待你补充】确认是否属于游戏 IP 改编。属于时附原游戏版号文件和适用的授权证明，原创新玩法请确认后填写不适用。</p>
+    <p>本次提案暂无原游戏版号文件及游戏 IP 改编授权材料可附。</p>
     <h3>4.3 其他补充信息</h3>
-    <p class="pending">【待你补充】如有平台前序评审反馈、要求补充的材料或与参考不同的后台模板，请附正文或截图。</p>
+    <p>本次提案暂无软件著作权登记材料可附。</p>
+    <p>如已收到平台前序评审反馈或补件通知，可在本节附上。</p>
   </section>
 </main>
 </body>
