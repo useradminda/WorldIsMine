@@ -15,8 +15,10 @@ public class BattleHeroLivePanel : MonoBehaviour
     [SerializeField] private HeroLiveItem redHeroLiveItem;
     [SerializeField] private HeroLiveItem blueHeroLiveItem;
 
-    private readonly Queue<HeroLiveEventData> eventQueue = new Queue<HeroLiveEventData>();
-    private Coroutine displayCoroutine;
+    private readonly Queue<HeroLiveEventData> redQueue = new Queue<HeroLiveEventData>();
+    private readonly Queue<HeroLiveEventData> blueQueue = new Queue<HeroLiveEventData>();
+    private Coroutine redCoroutine;
+    private Coroutine blueCoroutine;
 
     /// <summary>英雄死亡或重生提示事件数据。</summary>
     private sealed class HeroLiveEventData
@@ -55,31 +57,31 @@ public class BattleHeroLivePanel : MonoBehaviour
     /// <summary>销毁面板时停止尚未完成的事件展示协程。</summary>
     private void OnDestroy()
     {
-        if (displayCoroutine != null)
-        {
-            StopCoroutine(displayCoroutine);
-            displayCoroutine = null;
-        }
-
-        eventQueue.Clear();
+        ClearBattle();
     }
 
     /// <summary>将英雄死亡或重生事件加入全局 FIFO 队列。</summary>
     public void EnqueueHeroLive(ECampType campType, int heroCfgId, BattlePlayer player, bool isRevive, float reviveSeconds)
     {
-        eventQueue.Enqueue(new HeroLiveEventData(campType, heroCfgId, player, isRevive, reviveSeconds));
-        if (displayCoroutine == null)
+        Queue<HeroLiveEventData> queue = campType == ECampType.Red ? redQueue : blueQueue;
+        queue.Enqueue(new HeroLiveEventData(campType, heroCfgId, player, isRevive, reviveSeconds));
+        if (campType == ECampType.Red && redCoroutine == null)
         {
-            displayCoroutine = StartCoroutine(DisplayQueue());
+            redCoroutine = StartCoroutine(DisplayQueue(campType));
+        }
+        else if (campType == ECampType.Blue && blueCoroutine == null)
+        {
+            blueCoroutine = StartCoroutine(DisplayQueue(campType));
         }
     }
 
     /// <summary>按先进先出顺序展示英雄死亡和重生提示。</summary>
-    private IEnumerator DisplayQueue()
+    private IEnumerator DisplayQueue(ECampType campType)
     {
-        while (eventQueue.Count > 0)
+        Queue<HeroLiveEventData> queue = campType == ECampType.Red ? redQueue : blueQueue;
+        while (queue.Count > 0)
         {
-            HeroLiveEventData eventData = eventQueue.Dequeue();
+            HeroLiveEventData eventData = queue.Dequeue();
             HeroLiveItem displayItem = eventData.CampType == ECampType.Red ? redHeroLiveItem : blueHeroLiveItem;
             if (displayItem == null)
             {
@@ -88,27 +90,41 @@ public class BattleHeroLivePanel : MonoBehaviour
 
             displayItem.gameObject.SetActive(true);
             displayItem.SetData(eventData.HeroCfgId, eventData.Player, eventData.IsRevive, eventData.ReviveSeconds);
-            yield return WaitForDisplayOrNextEvent(DisplayDuration);
+            yield return WaitForDisplayOrNextEvent(queue, DisplayDuration);
             displayItem.ClearData();
             displayItem.gameObject.SetActive(false);
         }
 
-        displayCoroutine = null;
+        if (campType == ECampType.Red) redCoroutine = null;
+        else blueCoroutine = null;
     }
 
     /// <summary>保证提示至少展示硬性时长；硬性时长后有新事件则立即切换，否则展示至完整时长。</summary>
-    private IEnumerator WaitForDisplayOrNextEvent(float duration)
+    private IEnumerator WaitForDisplayOrNextEvent(Queue<HeroLiveEventData> queue, float duration)
     {
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            if (elapsed >= HardDisplayDuration && eventQueue.Count > 0)
+            if (elapsed >= HardDisplayDuration && queue.Count > 0)
             {
                 yield break;
             }
             yield return null;
             elapsed += Time.unscaledDeltaTime;
         }
+    }
+
+    /// <summary>清理双方死亡和复活提示队列及正在展示的内容。</summary>
+    public void ClearBattle()
+    {
+        if (redCoroutine != null) StopCoroutine(redCoroutine);
+        if (blueCoroutine != null) StopCoroutine(blueCoroutine);
+        redCoroutine = null;
+        blueCoroutine = null;
+        redQueue.Clear();
+        blueQueue.Clear();
+        if (redHeroLiveItem != null) { redHeroLiveItem.ClearData(); redHeroLiveItem.gameObject.SetActive(false); }
+        if (blueHeroLiveItem != null) { blueHeroLiveItem.ClearData(); blueHeroLiveItem.gameObject.SetActive(false); }
     }
 
 }

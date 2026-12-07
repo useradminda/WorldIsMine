@@ -33,6 +33,7 @@ public class UnitLogicBase
         prop?.SetMaxHp(0, false);
         heroLevel = 1;
         heroExperience = 0;
+        heroKillCount = 0;
         for (int i = 0; i < skillList.Count; i++)
         {
             skillList[i]?.ClearBattleRuntime();
@@ -148,8 +149,11 @@ public class UnitLogicBase
     /// <summary>闂佺厧顭锋禍璺衡枖閻旀眹浜归柟鎯у暱椤ゅ懐绱掑☉姗嗘Ш濡ょ姴娲弫宥囦沪閻愵剛褰梻渚囧亝閼归箖鏁嶇€ｎ喖绀傞柛蹇撴憸閻熸繂霉閿濆牊纭堕柡浣靛€楅幏鐘诲Ψ閵壯勬喕濠电偛鐗忛崑锝夊焵?/summary>
     private int heroLevel = 1;
 
-    /// <summary>闂佺厧顭锋禍璺衡枖閻旀眹浜归柟鎯у暱椤ゅ懐绱掑☉姗嗘Ш濡ょ姴娲畷姗€宕ㄩ娑氭殸闂佸憡鍨圭划顖氼焽閸愵亞纾奸煫鍥ㄧ〒瀹曪綁鏌ㄥ☉妯肩劮闁规椿浜畷?100 闂佺粯鍔楅幊鎾诲箖濡ゅ懎纭€闁搞儮鏅犻悰鎾绘煏?/summary>
+    /// <summary>英雄当前等级内已累计的击杀经验。</summary>
     private int heroExperience;
+
+    /// <summary>英雄本场战斗的击杀数量，升级提示读取该值。</summary>
+    private int heroKillCount;
 
     /// <summary>闂佺厧顭锋禍璺衡枖閻旂厧纭€闁搞儮鏅犻悰鎾绘煙绾版ê浜鹃梻鍌氭礌閸嬫捇鏌ｉ妸銉ヮ仼婵炲瓨鍔楅埀顒冾潐閼归箖宕甸鈧鍫曞焵椤掑倻纾奸煫鍥ㄧ〒瀹曪綁鏌?/summary>
     private const int HeroExperiencePerLevel = 100;
@@ -163,8 +167,11 @@ public class UnitLogicBase
     /// <summary>闂佺厧顭锋禍璺衡枖閻旀眹浜归柟鎯у暱椤ゅ懐绱掑☉姗嗘Ш濡ょ姴娲俊?/summary>
     public int HeroLevel => heroLevel;
 
-    /// <summary>闂佺厧顭锋禍璺衡枖閻旀眹浜归柟鎯у暱椤ゅ懐绱掑☉姗嗘Ш濡ょ姴娲畷姗€宕ㄩ娑氭殸缂傚倷绀佺换姗€鎮板▎鎾澄?/summary>
+    /// <summary>英雄当前等级内已累计的击杀经验。</summary>
     public int HeroExperience => heroExperience;
+
+    /// <summary>英雄本场战斗的击杀数量。</summary>
+    public int HeroKillCount => heroKillCount;
 
     /// <summary>闂佺厧顭锋禍璺衡枖閻旀哺鎺曠疀閺囥垻宕滈梺鍛婎殔濞层劍顨ラ崶顒€绠ラ柍褜鍓熷Λ渚€鍩€椤掑嫭鍎嶉柛鏇ㄥ幘閻ュ懎螖閻樿尪顫﹂柍?/summary>
     public int HeroMaxExperience => HeroExperiencePerLevel;
@@ -293,6 +300,7 @@ public class UnitLogicBase
             return;
         }
 
+        heroKillCount++;
         if (heroLevel >= HeroMaxLevel)
         {
             // 满级英雄经验条保持满格，后续击杀经验直接忽略。
@@ -325,7 +333,7 @@ public class UnitLogicBase
                 UnitView.PlayHeroLevelUpEffect(SoliderCfg.lvUpEffect, HeroLevelUpEffectDuration);
             }
 
-            BattlePanel.Instance?.EnqueueHeroLevelUp(CampType, SoliderCfg.id, PlayerInfo, heroLevel);
+            BattlePanel.Instance?.EnqueueHeroLevelUp(CampType, SoliderCfg.id, PlayerInfo, heroLevel, heroKillCount);
         }
 
         BattleHUDPanel.Instance?.SetHeroExperience(this, heroLevel, heroExperience, HeroExperiencePerLevel, 1);

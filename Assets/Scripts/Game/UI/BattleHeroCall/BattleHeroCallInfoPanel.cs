@@ -36,8 +36,18 @@ public class BattleHeroCallInfoPanel : MonoBehaviour
     /// <summary>销毁面板时停止展示协程。</summary>
     private void OnDestroy()
     {
+        ClearBattle();
+    }
+
+    /// <summary>清理双方英雄召唤队列与当前展示。</summary>
+    public void ClearBattle()
+    {
         StopDisplayCoroutine(ref redDisplayCoroutine);
         StopDisplayCoroutine(ref blueDisplayCoroutine);
+        redQueue.Clear();
+        blueQueue.Clear();
+        if (redHeroCallItem != null) HideHeroCallItem(redHeroCallItem);
+        if (blueHeroCallItem != null) HideHeroCallItem(blueHeroCallItem);
     }
 
     /// <summary>将一次英雄召唤加入对应阵营的 FIFO 队列。</summary>

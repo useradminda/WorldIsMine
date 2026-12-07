@@ -16,6 +16,16 @@ public class BattlePanel : BasePanel
     /// <summary>当前战斗 UI 面板实例。</summary>
     public static BattlePanel Instance { get; private set; }
 
+    /// <summary>清理战斗提示队列和正在播放的展示。</summary>
+    public void ClearBattle()
+    {
+        heroInfoPanel?.ClearBattle();
+        heroOperateSkillPanel?.ClearBattle();
+        soldierCallPanel?.ClearBattle();
+        heroLivePanel?.ClearBattle();
+        skillUpLvlPanel?.ClearAll();
+    }
+
     /// <summary>注册战斗 UI 面板并订阅全局 UI 数据变化。</summary>
     private void Awake()
     {
@@ -151,11 +161,11 @@ public class BattlePanel : BasePanel
     }
 
     /// <summary>将一次英雄升级提示加入对应阵营的队列。</summary>
-    public void EnqueueHeroLevelUp(ECampType campType, int heroCfgId, BattlePlayer player, int level)
+    public void EnqueueHeroLevelUp(ECampType campType, int heroCfgId, BattlePlayer player, int level, int killCount)
     {
         if (skillUpLvlPanel != null)
         {
-            skillUpLvlPanel.EnqueueLevelUp(campType, heroCfgId, player, level);
+            skillUpLvlPanel.EnqueueLevelUp(campType, heroCfgId, player, level, killCount);
         }
     }
 }

@@ -240,6 +240,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
 
         battleStarted = false;
         battleFinished = true;
+        BattlePanel.Instance?.ClearBattle();
         redInfantrySpawnSegment = 0;
         blueInfantrySpawnSegment = 0;
         GlobalEventManager.Instance?.ClearBattle();

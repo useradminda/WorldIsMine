@@ -23,20 +23,25 @@ public class SkillUpLvlPanel : MonoBehaviour
         public readonly int HeroCfgId;
         public readonly BattlePlayer Player;
         public readonly int Level;
+        public readonly int KillCount;
+        public readonly string AvatarAddress;
 
         /// <summary>创建一条英雄升级提示数据。</summary>
-        public HeroLevelUpQueueData(int heroCfgId, BattlePlayer player, int level)
+        public HeroLevelUpQueueData(int heroCfgId, BattlePlayer player, int level, int killCount, string avatarAddress)
         {
             HeroCfgId = heroCfgId;
             Player = player;
             Level = level;
+            KillCount = killCount;
+            AvatarAddress = avatarAddress ?? string.Empty;
         }
     }
 
     /// <summary>将一次英雄升级事件加入对应阵营的先进先出队列。</summary>
-    public void EnqueueLevelUp(ECampType campType, int heroCfgId, BattlePlayer player, int level)
+    public void EnqueueLevelUp(ECampType campType, int heroCfgId, BattlePlayer player, int level, int killCount)
     {
-        HeroLevelUpQueueData data = new HeroLevelUpQueueData(heroCfgId, player, level);
+        string avatarAddress = player != null ? player.AvatarAddress : string.Empty;
+        HeroLevelUpQueueData data = new HeroLevelUpQueueData(heroCfgId, player, level, killCount, avatarAddress);
         Queue<HeroLevelUpQueueData> queue = campType == ECampType.Red ? redQueue : blueQueue;
         queue.Enqueue(data);
 
@@ -64,7 +69,7 @@ public class SkillUpLvlPanel : MonoBehaviour
             SoliderCfg heroCfg = SoliderCfgConfig.Ins.SearchById(data.HeroCfgId);
             string playerName = data.Player != null ? data.Player.Name : string.Empty;
             displayItem.ClearData();
-            displayItem.SetData(heroCfg, playerName, data.Level);
+            displayItem.SetData(heroCfg, playerName, data.Level, data.KillCount, data.AvatarAddress);
             displayItem.transform.SetAsLastSibling();
             displayItem.gameObject.SetActive(false);
             displayItem.gameObject.SetActive(true);

@@ -25,7 +25,7 @@ TextureImporter:
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
-  ignoreMipmapLimit: 0
+  ignoreMasterTextureLimit: 0
   grayScaleToAlpha: 0
   generateCubemap: 6
   cubemapConvolution: 0
@@ -77,7 +77,6 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -90,7 +89,30 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Server
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
@@ -142,8 +164,8 @@ TextureImporter:
       name: 02_avatar_frame
       rect:
         serializedVersion: 2
-        x: 1026
-        y: 0
+        x: 2052
+        y: 774
         width: 512
         height: 512
       alignment: 0
@@ -163,8 +185,8 @@ TextureImporter:
       name: 02_avatar_frame_blue
       rect:
         serializedVersion: 2
-        x: 0
-        y: 1028
+        x: 2052
+        y: 1288
         width: 512
         height: 512
       alignment: 0
@@ -184,8 +206,8 @@ TextureImporter:
       name: 03_lightning_flourish_diagonal
       rect:
         serializedVersion: 2
-        x: 0
-        y: 1542
+        x: 3078
+        y: 0
         width: 512
         height: 256
       alignment: 0
@@ -205,8 +227,8 @@ TextureImporter:
       name: 03_lightning_flourish_diagonal_blue
       rect:
         serializedVersion: 2
-        x: 1026
-        y: 514
+        x: 3078
+        y: 258
         width: 512
         height: 256
       alignment: 0
@@ -222,6 +244,237 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: hero_levelup_bg_blue
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1028
+        width: 1024
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce65a77366d6f494b8ceb3ce4af9ae99
+      internalID: -1742346847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hero_levelup_bg_red
+      rect:
+        serializedVersion: 2
+        x: 1026
+        y: 0
+        width: 1024
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f4fe433fa160754ab1ff07e9ca8156b
+      internalID: 476796817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hero_levelup_ink_blue
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1542
+        width: 1024
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 873b3baead717e54eb24a7d9eecdd334
+      internalID: -1586499590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hero_levelup_ink_red
+      rect:
+        serializedVersion: 2
+        x: 1026
+        y: 514
+        width: 1024
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d92e00ebed145a4f9f83ec54b6f7bd0
+      internalID: 1828847681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hero_levelup_plate_blue
+      rect:
+        serializedVersion: 2
+        x: 1026
+        y: 772
+        width: 1024
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de59e1d6a5a71184caee557ef8be82f1
+      internalID: 251031760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hero_levelup_plate_blue_glow
+      rect:
+        serializedVersion: 2
+        x: 1026
+        y: 1030
+        width: 1024
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2732a1e974c7ece419910c395c91f9ae
+      internalID: -1568465123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hero_levelup_plate_blue_sides_v2
+      rect:
+        serializedVersion: 2
+        x: 1026
+        y: 1288
+        width: 1024
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b259fb741d5921540a291540a9765914
+      internalID: 2118024596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hero_levelup_plate_red
+      rect:
+        serializedVersion: 2
+        x: 1026
+        y: 1546
+        width: 1024
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e19d70a43c634d4abd798b361f4b13f
+      internalID: 2015675112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hero_levelup_plate_red_sides_v2
+      rect:
+        serializedVersion: 2
+        x: 2052
+        y: 0
+        width: 1024
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a3b15f2276f2944c847acf36ff6e938
+      internalID: -1341706974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hero_levelup_simple_blue
+      rect:
+        serializedVersion: 2
+        x: 2052
+        y: 258
+        width: 1024
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7427356893bd524fb60897a5c0636ad
+      internalID: 275931002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hero_levelup_simple_red
+      rect:
+        serializedVersion: 2
+        x: 2052
+        y: 516
+        width: 1024
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 412ef0b3c8548404387f25eb4cc81bec
+      internalID: -1592322517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -233,13 +486,24 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      01_summon_panel_diagonal: -456505154
-      01_summon_panel_diagonal_blue: -947942668
-      02_avatar_frame: -1086256666
       02_avatar_frame_blue: -1608837981
-      03_lightning_flourish_diagonal: 476544553
+      hero_levelup_ink_red: 1828847681
+      hero_levelup_plate_red_sides_v2: -1341706974
       03_lightning_flourish_diagonal_blue: 740869723
-  mipmapLimitGroupName: 
+      hero_levelup_simple_blue: 275931002
+      01_summon_panel_diagonal: -456505154
+      02_avatar_frame: -1086256666
+      03_lightning_flourish_diagonal: 476544553
+      hero_levelup_bg_red: 476796817
+      hero_levelup_plate_blue: 251031760
+      hero_levelup_plate_blue_sides_v2: 2118024596
+      hero_levelup_bg_blue: -1742346847
+      01_summon_panel_diagonal_blue: -947942668
+      hero_levelup_plate_blue_glow: -1568465123
+      hero_levelup_plate_red: 2015675112
+      hero_levelup_ink_blue: -1586499590
+      hero_levelup_simple_red: -1592322517
+  spritePackingTag: 
   pSDRemoveMatte: 0
   userData: 
   assetBundleName: 

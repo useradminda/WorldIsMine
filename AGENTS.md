@@ -10,3 +10,4 @@
 7.涉及到UI文本text的使用using TMPro程序集，类对象TextMeshProUGUI
 8.UI界面涉及到的组件一般都有开发者去挂载，不要自行去遍历代码，除非开发者自己要求。
 9.只要读这个agent.md的项目都是WorldIsMine工程
+10.你不要自己提交git

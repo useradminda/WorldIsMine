@@ -3,13 +3,24 @@
 #
 :format=40300
 :texture=atlas_5_Sprite.png
-:size=2048x2048
+:size=4096x2048
 :pivotpoints=enabled
 :borders=disabled
 :alphahandling=ClearTransparentPixels
 01_summon_panel_diagonal;0;0;1024;512; 0.5;0.5; 0;0;0;0
 01_summon_panel_diagonal_blue;0;514;1024;512; 0.5;0.5; 0;0;0;0
-02_avatar_frame;1026;0;512;512; 0.5;0.5; 0;0;0;0
-02_avatar_frame_blue;0;1028;512;512; 0.5;0.5; 0;0;0;0
-03_lightning_flourish_diagonal;0;1542;512;256; 0.5;0.5; 0;0;0;0
-03_lightning_flourish_diagonal_blue;1026;514;512;256; 0.5;0.5; 0;0;0;0
+02_avatar_frame;2052;774;512;512; 0.5;0.5; 0;0;0;0
+02_avatar_frame_blue;2052;1288;512;512; 0.5;0.5; 0;0;0;0
+03_lightning_flourish_diagonal;3078;0;512;256; 0.5;0.5; 0;0;0;0
+03_lightning_flourish_diagonal_blue;3078;258;512;256; 0.5;0.5; 0;0;0;0
+hero_levelup_bg_blue;0;1028;1024;512; 0.5;0.5; 0;0;0;0
+hero_levelup_bg_red;1026;0;1024;512; 0.5;0.5; 0;0;0;0
+hero_levelup_ink_blue;0;1542;1024;256; 0.5;0.5; 0;0;0;0
+hero_levelup_ink_red;1026;514;1024;256; 0.5;0.5; 0;0;0;0
+hero_levelup_plate_blue;1026;772;1024;256; 0.5;0.5; 0;0;0;0
+hero_levelup_plate_blue_glow;1026;1030;1024;256; 0.5;0.5; 0;0;0;0
+hero_levelup_plate_blue_sides_v2;1026;1288;1024;256; 0.5;0.5; 0;0;0;0
+hero_levelup_plate_red;1026;1546;1024;256; 0.5;0.5; 0;0;0;0
+hero_levelup_plate_red_sides_v2;2052;0;1024;256; 0.5;0.5; 0;0;0;0
+hero_levelup_simple_blue;2052;258;1024;256; 0.5;0.5; 0;0;0;0
+hero_levelup_simple_red;2052;516;1024;256; 0.5;0.5; 0;0;0;0

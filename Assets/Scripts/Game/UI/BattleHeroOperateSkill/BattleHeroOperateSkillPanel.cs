@@ -111,9 +111,19 @@ public class BattleHeroOperateSkillPanel : MonoBehaviour
     /// <summary>销毁面板时停止未完成的红蓝展示协程。</summary>
     private void OnDestroy()
     {
+        ClearBattle();
+    }
+
+    /// <summary>清理双方技能提示队列与当前展示。</summary>
+    public void ClearBattle()
+    {
         if (redDisplayCoroutine != null) StopCoroutine(redDisplayCoroutine);
         if (blueDisplayCoroutine != null) StopCoroutine(blueDisplayCoroutine);
         redDisplayCoroutine = null;
         blueDisplayCoroutine = null;
+        redQueue.Clear();
+        blueQueue.Clear();
+        if (redSkillItem != null) HideSkillItem(redSkillItem);
+        if (blueSkillItem != null) HideSkillItem(blueSkillItem);
     }
 }

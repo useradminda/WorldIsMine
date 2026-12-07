@@ -37,8 +37,18 @@ public class BattleSoldierCallPanel : MonoBehaviour
     /// <summary>销毁面板时停止红蓝双方的展示协程。</summary>
     private void OnDestroy()
     {
+        ClearBattle();
+    }
+
+    /// <summary>清理双方士兵召唤队列与当前展示。</summary>
+    public void ClearBattle()
+    {
         StopDisplayCoroutine(ref redDisplayCoroutine);
         StopDisplayCoroutine(ref blueDisplayCoroutine);
+        redQueue.Clear();
+        blueQueue.Clear();
+        if (redSoldierCallItem != null) HideItem(redSoldierCallItem);
+        if (blueSoldierCallItem != null) HideItem(blueSoldierCallItem);
     }
 
     /// <summary>将一次士兵召唤提示加入指定阵营的先进先出队列。</summary>
