@@ -21,6 +21,9 @@ public sealed class BattlePlayer
     /// <summary>本场战斗的充值金额统计。</summary>
     public int RechargeCount { get; private set; }
 
+    /// <summary>本场战斗玩家送礼累计额度。</summary>
+    public int GiftValue { get; private set; }
+
     /// <summary>本场战斗分配给该玩家的积分。</summary>
     public int SharedScore { get; private set; }
 
@@ -41,6 +44,9 @@ public sealed class BattlePlayer
 
     /// <summary>本场战斗是否已经加入过阵营并触发过入场提示。</summary>
     private bool campEntered;
+
+    /// <summary>玩家本场是否已经加入阵营。</summary>
+    public bool HasEnteredCamp => campEntered;
 
     /// <summary>玩家当前队形信息，红方默认左侧，蓝方默认右侧。</summary>
     public BattleFormationInfo FormationInfo { get; private set; }
@@ -77,6 +83,12 @@ public sealed class BattlePlayer
         RechargeCount = System.Math.Max(0, RechargeCount + value);
     }
 
+    /// <summary>增加本场战斗送礼额度。</summary>
+    public void AddGiftValue(int value)
+    {
+        GiftValue = System.Math.Max(0, GiftValue + value);
+    }
+
     /// <summary>增加本场战斗分配积分。</summary>
     public void AddSharedScore(int value)
     {
@@ -93,6 +105,7 @@ public sealed class BattlePlayer
     public void ResetBattleStats()
     {
         RechargeCount = 0;
+        GiftValue = 0;
         SharedScore = 0;
         VictoryPoint = 0;
         KillCount = 0;

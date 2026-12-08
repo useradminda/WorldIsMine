@@ -9,8 +9,9 @@ using UnityEngine;
 public class BattleHeroOperateSkillPanel : MonoBehaviour
 {
     /// <summary>单条英雄技能提示的展示时长，单位为秒。</summary>
-    private const float SkillDisplayDuration = 1.2f;
-    private const float HardDisplayDuration = 0.5f;
+    [SerializeField] private float skillDisplayDuration = 1.2f;
+    /// <summary>队列里还有下一条时，当前提示至少展示的时长，单位为秒。</summary>
+    [SerializeField] private float hardDisplayDuration = 0.5f;
 
     [SerializeField] private UseSkillItem redSkillItem;
     [SerializeField] private UseSkillItem blueSkillItem;
@@ -65,7 +66,7 @@ public class BattleHeroOperateSkillPanel : MonoBehaviour
             if (displayItem == null) continue;
 
             ShowSkillItem(displayItem, queueData);
-            yield return WaitForDisplayOrNextEvent(queue, SkillDisplayDuration);
+            yield return WaitForDisplayOrNextEvent(queue, Mathf.Max(0f, skillDisplayDuration));
             HideSkillItem(displayItem);
         }
 
@@ -79,7 +80,7 @@ public class BattleHeroOperateSkillPanel : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            if (elapsed >= HardDisplayDuration && queue.Count > 0)
+            if (elapsed >= Mathf.Max(0f, hardDisplayDuration) && queue.Count > 0)
             {
                 yield break;
             }

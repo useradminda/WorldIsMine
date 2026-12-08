@@ -39,7 +39,7 @@ public class UpLvlItem : MonoBehaviour
 
         if (killCountText != null)
         {
-            killCountText.text = killCount.ToString();
+            killCountText.text = $"击杀{killCount}！";
         }
     }
 
@@ -47,5 +47,9 @@ public class UpLvlItem : MonoBehaviour
     public void ClearData()
     {
         SetData(null, string.Empty, 0, 0, string.Empty);
+        if (killCountText != null)
+        {
+            killCountText.text = string.Empty;
+        }
     }
 }

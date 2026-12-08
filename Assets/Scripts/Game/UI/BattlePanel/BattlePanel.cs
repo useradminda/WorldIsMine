@@ -13,6 +13,7 @@ public class BattlePanel : BasePanel
     [SerializeField] private BattleHeroLivePanel heroLivePanel;
     [SerializeField] private SkillUpLvlPanel skillUpLvlPanel;
     [SerializeField] private BattlePlayerEnterPanel playerEnterPanel;
+    [SerializeField] private BattlePlayerGiftSortPanel playerGiftSortPanel;
 
     /// <summary>当前战斗 UI 面板实例。</summary>
     public static BattlePanel Instance { get; private set; }
@@ -26,6 +27,7 @@ public class BattlePanel : BasePanel
         heroLivePanel?.ClearBattle();
         skillUpLvlPanel?.ClearAll();
         playerEnterPanel?.ClearBattle();
+        playerGiftSortPanel?.ClearBattle();
         cityHpPanel?.ClearBattle();
         BattleMoviePanel.Instance?.Close();
     }
@@ -167,6 +169,15 @@ public class BattlePanel : BasePanel
         if (heroLivePanel != null)
         {
             heroLivePanel.EnqueueHeroLive(campType, heroCfgId, player, isRevive, reviveSeconds);
+        }
+    }
+
+    /// <summary>按最新充值和榜单名次重绘本场玩家送礼排行。</summary>
+    public void RefreshPlayerGiftSort()
+    {
+        if (playerGiftSortPanel != null)
+        {
+            playerGiftSortPanel.Refresh();
         }
     }
 

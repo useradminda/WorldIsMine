@@ -9,7 +9,7 @@ using UnityEngine;
 public class BattleHeroCallInfoPanel : MonoBehaviour
 {
     /// <summary>英雄召唤提示单次展示时长，单位为秒。</summary>
-    private const float HeroDisplayDuration = 1.9f;
+    [SerializeField] private float heroDisplayDuration = 1.9f;
 
     [SerializeField] private BattleHeroCallInfoItem redHeroCallItem;
     [SerializeField] private BattleHeroCallInfoItem blueHeroCallItem;
@@ -86,7 +86,7 @@ public class BattleHeroCallInfoPanel : MonoBehaviour
             }
 
             ShowHeroCallItem(displayItem, queueData);
-            yield return new WaitForSecondsRealtime(HeroDisplayDuration);
+            yield return new WaitForSecondsRealtime(Mathf.Max(0f, heroDisplayDuration));
             HideHeroCallItem(displayItem);
         }
 

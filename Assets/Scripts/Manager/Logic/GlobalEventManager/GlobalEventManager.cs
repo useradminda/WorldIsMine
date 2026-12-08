@@ -124,7 +124,7 @@ public sealed class GlobalEventManager : MonoBehaviour
             return;
         }
 
-        BattleMoviePanel.Instance.Enqueue(cfg.moviePath, cfg.des, player);
+        BattleMoviePanel.Instance.EnqueueEvent(cfg.moviePath, cfg.des, player);
     }
 
     /// <summary>将典故配置的增益 Buff 应用到当前战场所有存活士兵。</summary>

@@ -113,7 +113,7 @@ public class SkillLogicBase
         }
     }
 
-    /// <summary>技能表配置了视频时，把视频加入普通事件播放队列。</summary>
+    /// <summary>技能表配置了视频时，把视频加入技能播放队列。</summary>
     private void PlaySkillMovie()
     {
         if (skillCfg == null || string.IsNullOrEmpty(skillCfg.moviePath) || unitLogic.PlayerInfo == null
@@ -128,7 +128,7 @@ public class SkillLogicBase
             eventName = skillCfg.name;
         }
 
-        BattleMoviePanel.Instance.Enqueue(skillCfg.moviePath, eventName, unitLogic.PlayerInfo);
+        BattleMoviePanel.Instance.EnqueueSkill(skillCfg.moviePath, eventName, unitLogic.PlayerInfo);
     }
 
     /// <summary>

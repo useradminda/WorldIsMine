@@ -503,7 +503,7 @@ public class UIOperateManager : MonoBehaviour
         }
 
         string eventName = string.IsNullOrEmpty(soldierCfg.des) ? soldierCfg.name : soldierCfg.des;
-        BattleMoviePanel.Instance.Enqueue(soldierCfg.moviePath, eventName, BattlePlayerManager.Instance.GetCampPlayer(campType));
+        BattleMoviePanel.Instance.EnqueueSoldier(soldierCfg.moviePath, eventName, BattlePlayerManager.Instance.GetCampPlayer(campType));
     }
 
     /// <summary>

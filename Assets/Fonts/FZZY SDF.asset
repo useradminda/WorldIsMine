@@ -137,8 +137,7 @@ Texture2D:
   m_MipCount: 1
   m_IsReadable: 0
   m_IsPreProcessed: 0
-  m_IgnoreMipmapLimit: 0
-  m_MipmapLimitGroupName: 
+  m_IgnoreMasterTextureLimit: 0
   m_StreamingMipmaps: 0
   m_StreamingMipmapsPriority: 0
   m_VTOnly: 0
@@ -190,7 +189,6 @@ MonoBehaviour:
     m_StyleName: Regular
     m_PointSize: 30
     m_Scale: 1
-    m_UnitsPerEM: 256
     m_LineHeight: 34.453125
     m_AscentLine: 26.835936
     m_CapLine: 22
@@ -158849,9 +158847,7 @@ MonoBehaviour:
   m_FontFeatureTable:
     m_GlyphPairAdjustmentRecords: []
   fallbackFontAssets: []
-  m_FallbackFontAssetTable:
-  - {fileID: 11400000, guid: dbaf3e4130eb669499a687a7b3259b9b, type: 2}
-  - {fileID: 11400000, guid: 242fd94c8b9630d428f7670bcbcab3e9, type: 2}
+  m_FallbackFontAssetTable: []
   m_CreationSettings:
     sourceFontFileName: 
     sourceFontFileGUID: 654b82a702691ed42ae57e1d7749e4b6

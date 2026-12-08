@@ -122,10 +122,10 @@ TextureImporter:
       name: 02_tab_selected_gold
       rect:
         serializedVersion: 2
-        x: 3076
-        y: 386
-        width: 384
-        height: 96
+        x: 2308
+        y: 2170
+        width: 288
+        height: 72
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -140,76 +140,13 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 04_ranking_panel_background
-      rect:
-        serializedVersion: 2
-        x: 3076
-        y: 0
-        width: 384
-        height: 384
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 601845255405afe42861921c47ade7c8
-      internalID: -1136486947
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 04_ranking_panel_background_blue
-      rect:
-        serializedVersion: 2
-        x: 3462
-        y: 0
-        width: 384
-        height: 384
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 46c1fe2cfc10eea4ba50a14455a26e24
-      internalID: -2061398287
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 04_ranking_panel_background_neutral
-      rect:
-        serializedVersion: 2
-        x: 3076
-        y: 770
-        width: 384
-        height: 384
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 7b78c8131f050af4da855123137fe417
-      internalID: 625627490
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: 05_ranking_row_blue
       rect:
         serializedVersion: 2
-        x: 3076
-        y: 484
-        width: 384
-        height: 96
+        x: 2886
+        y: 2024
+        width: 288
+        height: 72
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -227,10 +164,10 @@ TextureImporter:
       name: 05_ranking_row_red
       rect:
         serializedVersion: 2
-        x: 3076
-        y: 582
-        width: 384
-        height: 96
+        x: 2886
+        y: 2098
+        width: 288
+        height: 72
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -248,10 +185,10 @@ TextureImporter:
       name: 06_continue_button_gold
       rect:
         serializedVersion: 2
-        x: 3462
-        y: 386
-        width: 384
-        height: 96
+        x: 2886
+        y: 2172
+        width: 288
+        height: 72
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -269,10 +206,10 @@ TextureImporter:
       name: 01_victory_banner_shu_team
       rect:
         serializedVersion: 2
-        x: 1538
-        y: 0
-        width: 1536
-        height: 768
+        x: 0
+        y: 2884
+        width: 1152
+        height: 576
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -291,9 +228,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 0
-        width: 1536
-        height: 768
+        y: 2306
+        width: 1152
+        height: 576
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -311,10 +248,10 @@ TextureImporter:
       name: 01_victory_banner_wei_team
       rect:
         serializedVersion: 2
-        x: 0
-        y: 1540
-        width: 1536
-        height: 768
+        x: 2308
+        y: 0
+        width: 1152
+        height: 576
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -333,9 +270,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 770
-        width: 1536
-        height: 768
+        y: 3462
+        width: 1152
+        height: 576
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -353,10 +290,10 @@ TextureImporter:
       name: 01_victory_shu_ribbon
       rect:
         serializedVersion: 2
-        x: 1538
-        y: 1156
-        width: 1536
-        height: 384
+        x: 1154
+        y: 2306
+        width: 1152
+        height: 288
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -374,10 +311,10 @@ TextureImporter:
       name: 01_victory_shuguo_text_v2
       rect:
         serializedVersion: 2
-        x: 1538
-        y: 770
-        width: 1536
-        height: 384
+        x: 2308
+        y: 1734
+        width: 1152
+        height: 288
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -395,10 +332,10 @@ TextureImporter:
       name: 01_victory_shuguo_weapon_wings_v2
       rect:
         serializedVersion: 2
-        x: 0
-        y: 2310
-        width: 1536
-        height: 768
+        x: 2308
+        y: 578
+        width: 1152
+        height: 576
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -416,10 +353,10 @@ TextureImporter:
       name: 01_victory_wei_ribbon
       rect:
         serializedVersion: 2
-        x: 1538
-        y: 1928
-        width: 1536
-        height: 384
+        x: 1154
+        y: 2886
+        width: 1152
+        height: 288
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -437,10 +374,10 @@ TextureImporter:
       name: 01_victory_wei_text
       rect:
         serializedVersion: 2
-        x: 1538
-        y: 2314
-        width: 1536
-        height: 384
+        x: 1154
+        y: 3176
+        width: 1152
+        height: 288
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -458,10 +395,10 @@ TextureImporter:
       name: 01_victory_wei_weapon_wings
       rect:
         serializedVersion: 2
-        x: 0
-        y: 3080
-        width: 1536
-        height: 768
+        x: 2308
+        y: 1156
+        width: 1152
+        height: 576
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -479,10 +416,10 @@ TextureImporter:
       name: 01_victory_shu_text
       rect:
         serializedVersion: 2
-        x: 1538
-        y: 1542
-        width: 1536
-        height: 384
+        x: 1154
+        y: 2596
+        width: 1152
+        height: 288
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -492,6 +429,321 @@ TextureImporter:
       bones: []
       spriteID: 1f39bb9174e93af4d867bd73333088d7
       internalID: 1296196480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 08_ranking_header_neutral
+      rect:
+        serializedVersion: 2
+        x: 3462
+        y: 1734
+        width: 576
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 689b0eb98d564f5488db5960c65bd815
+      internalID: -1797965838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 08_ranking_panel_neutral_v2
+      rect:
+        serializedVersion: 2
+        x: 3462
+        y: 0
+        width: 576
+        height: 576
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 197f6c620d77b18489e52321b83b81dd
+      internalID: -573281290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 08_ranking_panel_neutral_v4
+      rect:
+        serializedVersion: 2
+        x: 3462
+        y: 578
+        width: 576
+        height: 576
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a779da461b771141b5d40bfa09c6e7a
+      internalID: -739973166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 08_ranking_row_gold
+      rect:
+        serializedVersion: 2
+        x: 2308
+        y: 2024
+        width: 576
+        height: 144
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb8cd928d18245d4da143967ac46af1c
+      internalID: -1865077855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 08_ranking_row_neutral
+      rect:
+        serializedVersion: 2
+        x: 3462
+        y: 2024
+        width: 576
+        height: 144
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88371e2adac3810438557d41d61073af
+      internalID: 106881015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 08_ranking_panel_neutral_v5
+      rect:
+        serializedVersion: 2
+        x: 3462
+        y: 1156
+        width: 576
+        height: 576
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be2b982585a63e341a671f199698d6ab
+      internalID: -1497908085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 08_ranking_panel_neutral_v6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1152
+        height: 2304
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64c82f6af7ac5af4a882761e72abe11a
+      internalID: 361638508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 08_ranking_panel_neutral_v7
+      rect:
+        serializedVersion: 2
+        x: 1154
+        y: 0
+        width: 1152
+        height: 2304
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c2e6c308938ef748ab8f8939824c6f2
+      internalID: -1084929820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 09_continue_button_cloud
+      rect:
+        serializedVersion: 2
+        x: 1154
+        y: 3756
+        width: 1152
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 972768d7f1ed4fe45b7ce26ff251e956
+      internalID: 335993268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 09_continue_button_gem
+      rect:
+        serializedVersion: 2
+        x: 2308
+        y: 2306
+        width: 1152
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ff61ea91655b6c439f9b9822c95b8a0
+      internalID: -282595847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 09_continue_button_plain
+      rect:
+        serializedVersion: 2
+        x: 2308
+        y: 2886
+        width: 1152
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1a86ddfe5f76ab459f452a68920bc42
+      internalID: -967840940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 09_continue_button_blue
+      rect:
+        serializedVersion: 2
+        x: 1154
+        y: 3466
+        width: 1152
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 846c5e05a31440b429b9d54a9867f1db
+      internalID: 1731823377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 09_continue_button_green
+      rect:
+        serializedVersion: 2
+        x: 2308
+        y: 2596
+        width: 1152
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 138dbca24323b6a45aa1f38e79ba549d
+      internalID: -2139814585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 09_continue_button_purple
+      rect:
+        serializedVersion: 2
+        x: 2308
+        y: 3176
+        width: 1152
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 059f01c3be3fcc14dafc43d1c409c2ae
+      internalID: -1212984794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 09_continue_button_red
+      rect:
+        serializedVersion: 2
+        x: 2308
+        y: 3466
+        width: 1152
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8aec568f6fb5d21408a9e216f8411cfa
+      internalID: 1754518049
       vertices: []
       indices: 
       edges: []
@@ -507,21 +759,33 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
+      08_ranking_panel_neutral_v2: -573281290
+      08_ranking_header_neutral: -1797965838
+      09_continue_button_blue: 1731823377
       01_victory_wei_text: -1969394738
-      04_ranking_panel_background_blue: -2061398287
+      09_continue_button_gem: -282595847
       01_victory_banner_shuguo_team: 727609110
-      04_ranking_panel_background_neutral: 625627490
+      08_ranking_panel_neutral_v5: -1497908085
       01_victory_wei_ribbon: 490213708
       06_continue_button_gold: 966934454
-      04_ranking_panel_background: -1136486947
+      08_ranking_panel_neutral_v7: -1084929820
       01_victory_banner_shu_team: -2136179507
+      08_ranking_panel_neutral_v6: 361638508
+      09_continue_button_red: 1754518049
       01_victory_shuguo_text_v2: -1056555466
       01_victory_banner_weiguo_sword_v1: 358037023
+      08_ranking_panel_neutral_v4: -739973166
+      09_continue_button_cloud: 335993268
+      08_ranking_row_neutral: 106881015
       01_victory_shu_text: 1296196480
       05_ranking_row_blue: 1692128965
+      09_continue_button_plain: -967840940
       05_ranking_row_red: -238015491
+      08_ranking_row_gold: -1865077855
+      09_continue_button_green: -2139814585
       01_victory_wei_weapon_wings: 1316148751
       01_victory_shuguo_weapon_wings_v2: 2065722291
+      09_continue_button_purple: -1212984794
       01_victory_shu_ribbon: -1987298909
       01_victory_banner_wei_team: 667515060
       02_tab_selected_gold: -1181027255

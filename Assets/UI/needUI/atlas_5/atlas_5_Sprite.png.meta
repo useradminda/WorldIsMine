@@ -122,7 +122,7 @@ TextureImporter:
       name: 01_summon_panel_diagonal
       rect:
         serializedVersion: 2
-        x: 0
+        x: 2052
         y: 0
         width: 1024
         height: 512
@@ -144,7 +144,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 514
+        y: 1026
         width: 1024
         height: 512
       alignment: 0
@@ -164,8 +164,8 @@ TextureImporter:
       name: 02_avatar_frame
       rect:
         serializedVersion: 2
-        x: 2052
-        y: 774
+        x: 3078
+        y: 0
         width: 512
         height: 512
       alignment: 0
@@ -185,8 +185,8 @@ TextureImporter:
       name: 02_avatar_frame_blue
       rect:
         serializedVersion: 2
-        x: 2052
-        y: 1288
+        x: 3078
+        y: 1026
         width: 512
         height: 512
       alignment: 0
@@ -207,7 +207,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 3078
-        y: 0
+        y: 514
         width: 512
         height: 256
       alignment: 0
@@ -228,7 +228,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 3078
-        y: 258
+        y: 1540
         width: 512
         height: 256
       alignment: 0
@@ -248,8 +248,8 @@ TextureImporter:
       name: hero_levelup_bg_blue
       rect:
         serializedVersion: 2
-        x: 0
-        y: 1028
+        x: 1026
+        y: 1026
         width: 1024
         height: 512
       alignment: 0
@@ -269,8 +269,8 @@ TextureImporter:
       name: hero_levelup_bg_red
       rect:
         serializedVersion: 2
-        x: 1026
-        y: 0
+        x: 2052
+        y: 1026
         width: 1024
         height: 512
       alignment: 0
@@ -290,8 +290,8 @@ TextureImporter:
       name: hero_levelup_ink_blue
       rect:
         serializedVersion: 2
-        x: 0
-        y: 1542
+        x: 2052
+        y: 514
         width: 1024
         height: 256
       alignment: 0
@@ -311,8 +311,8 @@ TextureImporter:
       name: hero_levelup_ink_red
       rect:
         serializedVersion: 2
-        x: 1026
-        y: 514
+        x: 0
+        y: 3596
         width: 1024
         height: 256
       alignment: 0
@@ -333,7 +333,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1026
-        y: 772
+        y: 1540
         width: 1024
         height: 256
       alignment: 0
@@ -353,8 +353,8 @@ TextureImporter:
       name: hero_levelup_plate_blue_glow
       rect:
         serializedVersion: 2
-        x: 1026
-        y: 1030
+        x: 2052
+        y: 1540
         width: 1024
         height: 256
       alignment: 0
@@ -375,7 +375,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1026
-        y: 1288
+        y: 1798
         width: 1024
         height: 256
       alignment: 0
@@ -396,7 +396,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1026
-        y: 1546
+        y: 2056
         width: 1024
         height: 256
       alignment: 0
@@ -416,8 +416,8 @@ TextureImporter:
       name: hero_levelup_plate_red_sides_v2
       rect:
         serializedVersion: 2
-        x: 2052
-        y: 0
+        x: 1026
+        y: 2314
         width: 1024
         height: 256
       alignment: 0
@@ -437,8 +437,8 @@ TextureImporter:
       name: hero_levelup_simple_blue
       rect:
         serializedVersion: 2
-        x: 2052
-        y: 258
+        x: 1026
+        y: 2572
         width: 1024
         height: 256
       alignment: 0
@@ -458,8 +458,8 @@ TextureImporter:
       name: hero_levelup_simple_red
       rect:
         serializedVersion: 2
-        x: 2052
-        y: 516
+        x: 1026
+        y: 2830
         width: 1024
         height: 256
       alignment: 0
@@ -475,6 +475,132 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: hero_advance_bg_blue
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1024
+        height: 1024
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e654607172ea1ba468795edb33faafa1
+      internalID: 1887524364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hero_advance_bg_red
+      rect:
+        serializedVersion: 2
+        x: 1026
+        y: 0
+        width: 1024
+        height: 1024
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f499f1c0f11c88949b04db1ff174d7d1
+      internalID: 100428238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hero_advance_ink_blue
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1540
+        width: 1024
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa37a108b2f451642b899d91c918837f
+      internalID: 2141833223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hero_advance_ink_red
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2054
+        width: 1024
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25c859732b6f0f745a5817710ccf2a35
+      internalID: 1595118905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hero_advance_ribbon_blue
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2568
+        width: 1024
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e68d5337860d164dae43f03410b8696
+      internalID: 1867060943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hero_advance_ribbon_red
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 3082
+        width: 1024
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43f7ac6b1240fa6478d1fca22a379be3
+      internalID: 1733944492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -486,10 +612,12 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
+      hero_advance_ribbon_blue: 1867060943
       02_avatar_frame_blue: -1608837981
       hero_levelup_ink_red: 1828847681
       hero_levelup_plate_red_sides_v2: -1341706974
       03_lightning_flourish_diagonal_blue: 740869723
+      hero_advance_bg_blue: 1887524364
       hero_levelup_simple_blue: 275931002
       01_summon_panel_diagonal: -456505154
       02_avatar_frame: -1086256666
@@ -502,6 +630,10 @@ TextureImporter:
       hero_levelup_plate_blue_glow: -1568465123
       hero_levelup_plate_red: 2015675112
       hero_levelup_ink_blue: -1586499590
+      hero_advance_ink_blue: 2141833223
+      hero_advance_ink_red: 1595118905
+      hero_advance_bg_red: 100428238
+      hero_advance_ribbon_red: 1733944492
       hero_levelup_simple_red: -1592322517
   spritePackingTag: 
   pSDRemoveMatte: 0

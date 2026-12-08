@@ -7,7 +7,8 @@ public class BattleSoldierCallPanel : MonoBehaviour
 {
     /// <summary>单条士兵召唤提示的展示时长，单位为秒。</summary>
     [SerializeField] private float soldierDisplayDuration = 1.5f;
-    private const float HardDisplayDuration = 0.5f;
+    /// <summary>队列里还有下一条时，当前提示至少展示的时长，单位为秒。</summary>
+    [SerializeField] private float hardDisplayDuration = 0.5f;
     [SerializeField] private BattleSoldierCallInfoItem redSoldierCallItem;
     [SerializeField] private BattleSoldierCallInfoItem blueSoldierCallItem;
 
@@ -90,7 +91,7 @@ public class BattleSoldierCallPanel : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            if (elapsed >= HardDisplayDuration && queue.Count > 0)
+            if (elapsed >= Mathf.Max(0f, hardDisplayDuration) && queue.Count > 0)
             {
                 yield break;
             }

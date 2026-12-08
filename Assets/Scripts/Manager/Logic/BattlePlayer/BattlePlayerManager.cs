@@ -55,6 +55,7 @@ public sealed class BattlePlayerManager : Singleton<BattlePlayerManager>
         }
 
         BattlePanel.Instance?.EnqueuePlayerEnter(campType, player);
+        BattlePanel.Instance?.RefreshPlayerGiftSort();
         return player;
     }
 
@@ -87,6 +88,8 @@ public sealed class BattlePlayerManager : Singleton<BattlePlayerManager>
             player.ResetCampEntered();
         }
 
+        BattlePlayerGiftManager.Instance.Reset();
+
         playerMap.Clear();
         redPlayer = null;
         bluePlayer = null;
@@ -108,6 +111,7 @@ public sealed class BattlePlayerManager : Singleton<BattlePlayerManager>
 
         player.AddRechargeCount(amount);
         BattleScoreManager.Instance.AddRechargeScore(amount);
+        BattlePanel.Instance?.RefreshPlayerGiftSort();
     }
 
     /// <summary>创建阵营默认玩家。</summary>

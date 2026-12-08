@@ -9,8 +9,9 @@ using UnityEngine;
 public class BattleHeroLivePanel : MonoBehaviour
 {
     /// <summary>单条英雄生存状态提示的展示时长，单位为秒。</summary>
-    private const float DisplayDuration = 2f;
-    private const float HardDisplayDuration = 0.5f;
+    [SerializeField] private float displayDuration = 2f;
+    /// <summary>队列里还有下一条时，当前提示至少展示的时长，单位为秒。</summary>
+    [SerializeField] private float hardDisplayDuration = 0.5f;
 
     [SerializeField] private HeroLiveItem redHeroLiveItem;
     [SerializeField] private HeroLiveItem blueHeroLiveItem;
@@ -90,7 +91,7 @@ public class BattleHeroLivePanel : MonoBehaviour
 
             displayItem.gameObject.SetActive(true);
             displayItem.SetData(eventData.HeroCfgId, eventData.Player, eventData.IsRevive, eventData.ReviveSeconds);
-            yield return WaitForDisplayOrNextEvent(queue, DisplayDuration);
+            yield return WaitForDisplayOrNextEvent(queue, Mathf.Max(0f, displayDuration));
             displayItem.ClearData();
             displayItem.gameObject.SetActive(false);
         }
@@ -105,7 +106,7 @@ public class BattleHeroLivePanel : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            if (elapsed >= HardDisplayDuration && queue.Count > 0)
+            if (elapsed >= Mathf.Max(0f, hardDisplayDuration) && queue.Count > 0)
             {
                 yield break;
             }

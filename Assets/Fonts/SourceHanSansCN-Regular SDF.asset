@@ -105,8 +105,7 @@ Texture2D:
   m_MipCount: 1
   m_IsReadable: 0
   m_IsPreProcessed: 0
-  m_IgnoreMipmapLimit: 0
-  m_MipmapLimitGroupName: 
+  m_IgnoreMasterTextureLimit: 0
   m_StreamingMipmaps: 0
   m_StreamingMipmapsPriority: 0
   m_VTOnly: 0
@@ -148,7 +147,8 @@ MonoBehaviour:
   materialHashCode: 947144286
   m_Version: 1.1.0
   m_SourceFontFileGUID: bbd353c7a36753940887700588fb8b78
-  m_SourceFontFile_EditorRef: {fileID: 12800000, guid: bbd353c7a36753940887700588fb8b78, type: 3}
+  m_SourceFontFile_EditorRef: {fileID: 12800000, guid: bbd353c7a36753940887700588fb8b78,
+    type: 3}
   m_SourceFontFile: {fileID: 0}
   m_AtlasPopulationMode: 0
   m_FaceInfo:
@@ -157,7 +157,6 @@ MonoBehaviour:
     m_StyleName: Regular
     m_PointSize: 25
     m_Scale: 1
-    m_UnitsPerEM: 1000
     m_LineHeight: 37.5
     m_AscentLine: 22
     m_CapLine: 19
@@ -165141,9 +165140,7 @@ MonoBehaviour:
   m_FontFeatureTable:
     m_GlyphPairAdjustmentRecords: []
   fallbackFontAssets: []
-  m_FallbackFontAssetTable:
-  - {fileID: 11400000, guid: 3a5e62534d0b8ae4f8eaf22c5447e5c4, type: 2}
-  - {fileID: 11400000, guid: 56c45c2342622cf4fb03294a19e582e5, type: 2}
+  m_FallbackFontAssetTable: []
   m_CreationSettings:
     sourceFontFileName: 
     sourceFontFileGUID: bbd353c7a36753940887700588fb8b78
