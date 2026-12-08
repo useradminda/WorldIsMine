@@ -19,7 +19,7 @@ public class UIOperateManager : MonoBehaviour
     private const int GlobalWoodRedSkillCfgId = 1005;
     private const int GlobalWoodBlueFlyObjectCfgId = 1006;
     private const int GlobalWoodBlueSkillCfgId = 1006;
-    private const int GlobalAttackBuffId = 2;
+    private const int GlobalSoldierBuffId = 4;
     private const float ReferenceScreenWidth = 1280f;
     private const float ReferenceScreenHeight = 720f;
     private const float MinGuiScale = 1.25f;
@@ -311,6 +311,10 @@ public class UIOperateManager : MonoBehaviour
 
         int damage = playerLogic.SoliderCfg.atk;
         bool castSuccess = GlobalSkillManager.Instance.ApplyGlobalStone(campType, GlobalStoneFlyObjectCfgId, GlobalStoneSkillCfgId, damage);
+        if (castSuccess)
+        {
+            PlayRankEntranceMovie(campType);
+        }
         string campName = campType == ECampType.Red ? "红方" : "蓝方";
         operationTip = castSuccess
             ? $"{campName}已释放全局火球，单发基础伤害：{damage}。"
@@ -325,6 +329,10 @@ public class UIOperateManager : MonoBehaviour
         int flyObjectCfgId = campType == ECampType.Red ? GlobalWoodRedFlyObjectCfgId : GlobalWoodBlueFlyObjectCfgId;
         int skillCfgId = campType == ECampType.Red ? GlobalWoodRedSkillCfgId : GlobalWoodBlueSkillCfgId;
         bool castSuccess = GlobalSkillManager.Instance.ApplyGlobalWood(campType, flyObjectCfgId, skillCfgId);
+        if (castSuccess)
+        {
+            PlayRankEntranceMovie(campType);
+        }
         string campName = campType == ECampType.Red ? "红方" : "蓝方";
         operationTip = castSuccess ? $"{campName}已释放滚木奇袭。" : $"{campName}滚木奇袭释放失败。";
     }
@@ -337,13 +345,21 @@ public class UIOperateManager : MonoBehaviour
         int flyObjectCfgId = campType == ECampType.Red ? GlobalArrowRedFlyObjectCfgId : GlobalArrowBlueFlyObjectCfgId;
         int skillCfgId = campType == ECampType.Red ? GlobalArrowRedSkillCfgId : GlobalArrowBlueSkillCfgId;
         bool castSuccess = GlobalSkillManager.Instance.ApplyGlobalArrow(campType, flyObjectCfgId, skillCfgId);
+        if (castSuccess)
+        {
+            PlayRankEntranceMovie(campType);
+        }
         string campName = campType == ECampType.Red ? "红方" : "蓝方";
         operationTip = castSuccess ? $"{campName}已释放全局箭雨。" : $"{campName}全局箭雨释放失败。";
     }
 
     private void CastGlobalAttackBuff(ECampType campType)
     {
-        bool castSuccess = GlobalSkillManager.Instance.ApplyCampAttackBuff(campType, GlobalAttackBuffId);
+        bool castSuccess = GlobalSkillManager.Instance.ApplyCampAttackBuff(campType, GlobalSoldierBuffId);
+        if (castSuccess)
+        {
+            PlayRankEntranceMovie(campType);
+        }
         string campName = campType == ECampType.Red ? "红方" : "蓝方";
         operationTip = castSuccess ? $"{campName}已获得全军攻击强化。" : $"{campName}全军攻击强化释放失败。";
     }
@@ -431,6 +447,7 @@ public class UIOperateManager : MonoBehaviour
         }
 
         List<UnitLogicBase> createdUnits = BattleEngine.Instance.CreateUnit(configId, campType, spawnCount);
+        PlayRankEntranceMovie(campType);
         if (isHero)
         {
             EnqueuePlayerHeroCall(configId, campType);
@@ -444,6 +461,17 @@ public class UIOperateManager : MonoBehaviour
         operationTip = $"已提交：{displayName} × {spawnCount}";
     }
 
+    /// <summary>为本次召唤的阵营玩家播放排行榜入场视频，事件描述使用 RankShow.des。</summary>
+    private void PlayRankEntranceMovie(ECampType campType)
+    {
+        if (BattleEngine.Instance != null && BattleEngine.Instance.IsBattleFinished)
+        {
+            return;
+        }
+
+        BattlePlayerManager.Instance.GetCampPlayer(campType).PlayRankEntranceMovie();
+    }
+
     /// <summary>将玩家在操作面板中手动召唤的士兵加入士兵召唤提示队列。</summary>
     private void EnqueuePlayerSoldierCall(int soldierCfgId, int count, ECampType campType)
     {
@@ -455,6 +483,7 @@ public class UIOperateManager : MonoBehaviour
             count,
             playerLogic != null ? playerLogic.PlayerInfo : null,
             soldierCfg != null ? soldierCfg.headImg : string.Empty);
+        PlayUnitMovie(soldierCfg, campType);
     }
 
     /// <summary>将玩家在操作面板中手动召唤的英雄加入英雄召唤提示队列。</summary>
@@ -462,6 +491,19 @@ public class UIOperateManager : MonoBehaviour
     {
         UnitLogicBase playerLogic = UnitManager.Instance.GetPlayerLogic(campType);
         BattlePanel.Instance?.EnqueueHeroCall(campType, heroCfgId, playerLogic != null ? playerLogic.PlayerInfo : null);
+        PlayUnitMovie(SoliderCfgConfig.Ins.SearchById(heroCfgId), campType);
+    }
+
+    /// <summary>按士兵配置播放召唤视频，事件名称优先使用 des。</summary>
+    private void PlayUnitMovie(SoliderCfg soldierCfg, ECampType campType)
+    {
+        if (soldierCfg == null || string.IsNullOrEmpty(soldierCfg.moviePath) || BattleMoviePanel.Instance == null)
+        {
+            return;
+        }
+
+        string eventName = string.IsNullOrEmpty(soldierCfg.des) ? soldierCfg.name : soldierCfg.des;
+        BattleMoviePanel.Instance.Enqueue(soldierCfg.moviePath, eventName, BattlePlayerManager.Instance.GetCampPlayer(campType));
     }
 
     /// <summary>

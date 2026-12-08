@@ -12,6 +12,7 @@ public class BattlePanel : BasePanel
     [SerializeField] private BattleSoldierCallPanel soldierCallPanel;
     [SerializeField] private BattleHeroLivePanel heroLivePanel;
     [SerializeField] private SkillUpLvlPanel skillUpLvlPanel;
+    [SerializeField] private BattlePlayerEnterPanel playerEnterPanel;
 
     /// <summary>当前战斗 UI 面板实例。</summary>
     public static BattlePanel Instance { get; private set; }
@@ -24,6 +25,15 @@ public class BattlePanel : BasePanel
         soldierCallPanel?.ClearBattle();
         heroLivePanel?.ClearBattle();
         skillUpLvlPanel?.ClearAll();
+        playerEnterPanel?.ClearBattle();
+        cityHpPanel?.ClearBattle();
+        BattleMoviePanel.Instance?.Close();
+    }
+
+    /// <summary>停止城门血条抖动，保留当前血量数字。</summary>
+    public void StopCityHpShake()
+    {
+        cityHpPanel?.StopDamageShake();
     }
 
     /// <summary>注册战斗 UI 面板并订阅全局 UI 数据变化。</summary>
@@ -157,6 +167,15 @@ public class BattlePanel : BasePanel
         if (heroLivePanel != null)
         {
             heroLivePanel.EnqueueHeroLive(campType, heroCfgId, player, isRevive, reviveSeconds);
+        }
+    }
+
+    /// <summary>将一次玩家加入阵营的提示加入对应阵营的队列。</summary>
+    public void EnqueuePlayerEnter(ECampType campType, BattlePlayer player)
+    {
+        if (playerEnterPanel != null)
+        {
+            playerEnterPanel.EnqueuePlayerEnter(campType, player);
         }
     }
 

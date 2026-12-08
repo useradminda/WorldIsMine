@@ -41,8 +41,27 @@ public class BattleCityHpPanel : MonoBehaviour
     /// <summary>停止血条抖动并恢复红蓝血条的初始位置。</summary>
     private void OnDestroy()
     {
+        StopDamageShake();
+    }
+
+    /// <summary>停止红蓝城门血条抖动，并恢复血条到抖动前的位置。</summary>
+    public void StopDamageShake()
+    {
         StopShake(redSliderTransform, ref redShakeCoroutine, redSliderOrigin);
         StopShake(blueSliderTransform, ref blueShakeCoroutine, blueSliderOrigin);
+    }
+
+    /// <summary>清理本局城门血条，停止抖动并将血量显示归零，避免下一局沿用旧数字。</summary>
+    public void ClearBattle()
+    {
+        StopDamageShake();
+        hasHpSnapshot = false;
+        redMaxHp = 0f;
+        blueMaxHp = 0f;
+        lastRedHp = 0f;
+        lastBlueHp = 0f;
+        SetHp(redCityHpSlider, redCityHpText, 0f, 0f);
+        SetHp(blueCityHpSlider, blueCityHpText, 0f, 0f);
     }
 
     /// <summary>同时设置红蓝城池的当前血量和最大血量，并检测血量下降。</summary>

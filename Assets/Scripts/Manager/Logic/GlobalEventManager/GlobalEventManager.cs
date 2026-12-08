@@ -99,6 +99,7 @@ public sealed class GlobalEventManager : MonoBehaviour
             if (satisfiedIds.Add(cfg.eventId))
             {
                 ApplyEventBuff(player, cfg);
+                PlayEventMovie(player, cfg);
             }
         }
     }
@@ -113,6 +114,17 @@ public sealed class GlobalEventManager : MonoBehaviour
             if (!int.TryParse(values[i].Trim(), out int heroId) || !activeIds.Contains(heroId)) return false;
         }
         return true;
+    }
+
+    /// <summary>播放典故入场视频，事件名称使用配置中的 des。</summary>
+    private void PlayEventMovie(BattlePlayer player, GlobalEvent cfg)
+    {
+        if (string.IsNullOrEmpty(cfg.moviePath) || BattleMoviePanel.Instance == null)
+        {
+            return;
+        }
+
+        BattleMoviePanel.Instance.Enqueue(cfg.moviePath, cfg.des, player);
     }
 
     /// <summary>将典故配置的增益 Buff 应用到当前战场所有存活士兵。</summary>

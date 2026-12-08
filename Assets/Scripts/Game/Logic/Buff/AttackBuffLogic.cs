@@ -24,9 +24,9 @@ public class AttackBuffLogic : BuffLogicBase
         attackValue = Mathf.RoundToInt(
             mUnitLogic.SoliderCfg.atk * BuffCfg.value);
         mUnitLogic.ChangeAttackBuffValue(attackValue);
-        if (CfgId == 2 && mUnitLogic.UnitView != null)
+        if (CfgId == 2)
         {
-            mUnitLogic.UnitView.SetAttackBuffColor(true);
+            mUnitLogic.RefreshBuffColorBlink();
         }
     }
 
@@ -34,9 +34,9 @@ public class AttackBuffLogic : BuffLogicBase
     public override void Exit()
     {
         mUnitLogic.ChangeAttackBuffValue(-attackValue);
-        if (CfgId == 2 && mUnitLogic.UnitView != null)
+        if (CfgId == 2)
         {
-            mUnitLogic.UnitView.SetAttackBuffColor(false);
+            mUnitLogic.RefreshBuffColorBlink();
         }
         attackValue = 0;
     }

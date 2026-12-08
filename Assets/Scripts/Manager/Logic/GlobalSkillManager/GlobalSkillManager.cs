@@ -4,7 +4,7 @@ using ZTools;
 
 public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
 {
-    private const int GlobalAttackBuffId = 2;
+    private const int GlobalSoldierBuffId = 4;
     public const int GlobalStoneProjectileCount = 5;
     private const float GlobalStoneOriginHeight = 25f;
     private const float GlobalStoneOriginBackwardDistance = 8f;
@@ -60,28 +60,33 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         bornConfig = config;
     }
 
-    /// <summary>给指定阵营当前全部士兵添加攻击Buff。</summary>
-    public bool TryCastCampAttackBuff(ECampType campType, int buffId, int victoryPointCost)
+    /// <summary>消耗胜点给指定阵营士兵添加移速 Buff，成功后为召唤玩家播放排行榜入场视频。</summary>
+    public bool TryCastCampAttackBuff(ECampType campType, int buffId, int victoryPointCost, BattlePlayer caster = null)
     {
-        return BattleScoreManager.Instance.TryCastGlobalSkill(
+        bool success = BattleScoreManager.Instance.TryCastGlobalSkill(
             victoryPointCost,
-            () => ApplyCampAttackBuff(campType, GlobalAttackBuffId));
+            () => ApplyCampAttackBuff(campType, GlobalSoldierBuffId));
+        if (success)
+        {
+            caster?.PlayRankEntranceMovie();
+        }
+        return success;
     }
 
-    /// <summary>给指定阵营当前全部士兵添加攻击Buff，不扣除胜点。</summary>
+    /// <summary>给指定阵营当前全部士兵添加移速 Buff，不扣除胜点。</summary>
     public bool ApplyCampAttackBuff(ECampType campType, int buffId)
     {
-        buffId = GlobalAttackBuffId;
+        buffId = GlobalSoldierBuffId;
         BuffCfg buffCfg = BuffCfgConfig.Ins.SearchById(buffId);
         if (buffCfg == null)
         {
-            Debug.LogError($"全局攻击Buff配置不存在，BuffId={buffId}");
+            Debug.LogError($"全局士兵Buff配置不存在，BuffId={buffId}");
             return false;
         }
 
-        if ((BuffDefine.EBuffType)buffCfg.tyep != BuffDefine.EBuffType.AddAtk)
+        if ((BuffDefine.EBuffType)buffCfg.tyep != BuffDefine.EBuffType.SpeedUp)
         {
-            Debug.LogError($"全局攻击技能需要攻击Buff，BuffId={buffId}，Type={buffCfg.tyep}");
+            Debug.LogError($"全局士兵Buff需要移速Buff，BuffId={buffId}，Type={buffCfg.tyep}");
             return false;
         }
 
@@ -109,12 +114,17 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         return true;
     }
 
-    /// <summary>消耗胜点并同时释放三发全局火球。</summary>
-    public bool TryCastGlobalStone(ECampType casterCamp, int flyObjectCfgId, int skillCfgId, int damage, int victoryPointCost)
+    /// <summary>消耗胜点释放全局火球，成功后为召唤玩家播放排行榜入场视频。</summary>
+    public bool TryCastGlobalStone(ECampType casterCamp, int flyObjectCfgId, int skillCfgId, int damage, int victoryPointCost, BattlePlayer caster = null)
     {
-        return BattleScoreManager.Instance.TryCastGlobalSkill(
+        bool success = BattleScoreManager.Instance.TryCastGlobalSkill(
             victoryPointCost,
             () => ApplyGlobalStone(casterCamp, flyObjectCfgId, skillCfgId, damage));
+        if (success)
+        {
+            caster?.PlayRankEntranceMovie();
+        }
+        return success;
     }
 
     /// <summary>创建全局火球批次，并同时发射三发火球。</summary>
@@ -170,14 +180,17 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         return createdCount > 0;
     }
 
-    /// <summary>
-    /// 消耗胜点并释放一批全局滚木奇袭。
-    /// </summary>
-    public bool TryCastGlobalWood(ECampType casterCamp, int flyObjectCfgId, int skillCfgId, int victoryPointCost)
+    /// <summary>消耗胜点释放滚木奇袭，成功后为召唤玩家播放排行榜入场视频。</summary>
+    public bool TryCastGlobalWood(ECampType casterCamp, int flyObjectCfgId, int skillCfgId, int victoryPointCost, BattlePlayer caster = null)
     {
-        return BattleScoreManager.Instance.TryCastGlobalSkill(
+        bool success = BattleScoreManager.Instance.TryCastGlobalSkill(
             victoryPointCost,
             () => ApplyGlobalWood(casterCamp, flyObjectCfgId, skillCfgId));
+        if (success)
+        {
+            caster?.PlayRankEntranceMovie();
+        }
+        return success;
     }
 
     /// <summary>
@@ -281,9 +294,15 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         return position + right * offset;
     }
 
-    public bool TryCastGlobalArrow(ECampType casterCamp, int flyObjectCfgId, int skillCfgId, int victoryPointCost)
+    /// <summary>消耗胜点释放全局箭雨，成功后为召唤玩家播放排行榜入场视频。</summary>
+    public bool TryCastGlobalArrow(ECampType casterCamp, int flyObjectCfgId, int skillCfgId, int victoryPointCost, BattlePlayer caster = null)
     {
-        return BattleScoreManager.Instance.TryCastGlobalSkill(victoryPointCost, () => ApplyGlobalArrow(casterCamp, flyObjectCfgId, skillCfgId));
+        bool success = BattleScoreManager.Instance.TryCastGlobalSkill(victoryPointCost, () => ApplyGlobalArrow(casterCamp, flyObjectCfgId, skillCfgId));
+        if (success)
+        {
+            caster?.PlayRankEntranceMovie();
+        }
+        return success;
     }
 
     public bool ApplyGlobalArrow(ECampType casterCamp, int flyObjectCfgId, int skillCfgId)
@@ -339,9 +358,15 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
 
 
     /// <summary>全局技能管理器不需要LateUpdate处理。</summary>
-    public bool TryCastGlobalDragonBreath(ECampType casterCamp, int victoryPointCost)
+    /// <summary>消耗胜点释放龙息，成功后为召唤玩家播放排行榜入场视频。</summary>
+    public bool TryCastGlobalDragonBreath(ECampType casterCamp, int victoryPointCost, BattlePlayer caster = null)
     {
-        return BattleScoreManager.Instance.TryCastGlobalSkill(victoryPointCost, () => ApplyGlobalDragonBreath(casterCamp, GlobalDragonBreathFlyObjectCfgId, GlobalDragonBreathSkillCfgId));
+        bool success = BattleScoreManager.Instance.TryCastGlobalSkill(victoryPointCost, () => ApplyGlobalDragonBreath(casterCamp, GlobalDragonBreathFlyObjectCfgId, GlobalDragonBreathSkillCfgId));
+        if (success)
+        {
+            caster?.PlayRankEntranceMovie();
+        }
+        return success;
     }
 
     public bool ApplyGlobalDragonBreath(ECampType casterCamp, int flyObjectCfgId, int skillCfgId)

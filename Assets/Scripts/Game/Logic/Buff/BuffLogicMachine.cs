@@ -20,6 +20,20 @@ public class BuffLogicMachine
         return false;
     }
 
+    /// <summary>判断当前单位是否拥有指定配置编号的 Buff。</summary>
+    public bool HasBuffId(int buffCfgId)
+    {
+        for (int i = 0; i < buffList.Count; i++)
+        {
+            if (buffList[i].CfgId == buffCfgId)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>添加Buff；同配置Buff已存在时只刷新持续时间。</summary>
     public bool AddBuff(BuffLogicBase buffLogic, float duration = -1f)
     {

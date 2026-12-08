@@ -182,6 +182,8 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         battleFinished = true;
         battleTimeManager?.PauseTimer();
         heroReviveManager?.ClearBattle();
+        BattleMoviePanel.Instance?.Close();
+        BattlePanel.Instance?.StopCityHpShake();
         BattleResultPanel.Instance?.ShowResult(winnerCamp);
         BattleFinishedFunction?.Invoke(winnerCamp);
     }
@@ -251,6 +253,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         GlobalSkillManager.Instance.ManagerDestroy();
         MapCellManager.Instance.ManagerDestroy();
         UnitManager.Instance.ClearBattleUnits();
+        BattlePanel.Instance?.RefreshCityHp();
         BattleHUDPanel.Instance?.ClearAll();
         UnitViewManager.Instance.ClearAll();
         BattleScoreManager.Instance.Reset();
@@ -347,6 +350,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
             wallLogic);
         UnitViewManager.Instance.AddUnitViewImmediately(wallView, true);
         wallLogic.BindUnitView(wallView);
+        BattlePanel.Instance?.RefreshCityHp();
     }
 
     // 创建单位

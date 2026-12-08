@@ -692,6 +692,18 @@ public class UnitLogicBase
         return buffLogicMachine.AddBuff(buffLogic, duration);
     }
 
+    /// <summary>按当前是否持有 Buff 2 或 Buff 4，开关士兵的金色闪烁。</summary>
+    public void RefreshBuffColorBlink()
+    {
+        if (UnitView == null)
+        {
+            return;
+        }
+
+        bool showBlink = buffLogicMachine.HasBuffId(2) || buffLogicMachine.HasBuffId(4);
+        UnitView.SetAttackBuffColor(showBlink);
+    }
+
     /// <summary>移除同编号旧 Buff 并创建新的 Buff 实例，供全局事件替换士兵增益使用。</summary>
     public bool ReplaceBuff(int buffCfgId, float duration = -1f)
     {

@@ -113,11 +113,30 @@ public class SkillLogicBase
         }
     }
 
+    /// <summary>技能表配置了视频时，把视频加入普通事件播放队列。</summary>
+    private void PlaySkillMovie()
+    {
+        if (skillCfg == null || string.IsNullOrEmpty(skillCfg.moviePath) || unitLogic.PlayerInfo == null
+            || BattleMoviePanel.Instance == null)
+        {
+            return;
+        }
+
+        string eventName = string.IsNullOrEmpty(skillCfg.des) ? skillCfg.showName : skillCfg.des;
+        if (string.IsNullOrEmpty(eventName))
+        {
+            eventName = skillCfg.name;
+        }
+
+        BattleMoviePanel.Instance.Enqueue(skillCfg.moviePath, eventName, unitLogic.PlayerInfo);
+    }
+
     /// <summary>
     /// 进入技能效果流程；立即播放释放特效和重置冷却，实际效果按配置决定立即或延迟执行。
     /// </summary>
     public void SkillDoEffect(UnitLogicBase target, List<int> resultUnitIndexList)
     {
+        PlaySkillMovie();
         PlayStartEffect();
         bool cooldownStartedBeforeEffect = attackCooldownStarted;
         attackCooldownStarted = false;

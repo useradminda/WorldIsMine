@@ -4,6 +4,7 @@ using UnityEngine;
 using ZTools;
 public class OperateManager : MonoSingleton<OperateManager>
 {
+    
     public void UpdateInput()
     {
         if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))

@@ -185,6 +185,7 @@ public class GlobalWoodFlyObject : FlyObjectLogicBase
 
     /// <summary>
     /// 从技能参数中解析可召唤的士兵配置 ID，并随机选择一个有效配置创建。
+    /// 滚木召出的士兵按援军创建，不占用阵营 3000 士兵名额，也不进入等待队列。
     /// </summary>
     private void SpawnSummonSoldier()
     {
@@ -200,7 +201,11 @@ public class GlobalWoodFlyObject : FlyObjectLogicBase
         }
 
         Vector3 forward = BattleEngine.Instance.BornConfigIns.GetForward(mAtkUnitLogic.CampType).normalized;
-        BattleEngine.Instance.CreateUnitAtPoint(soldierId, mAtkUnitLogic.CampType, mTarPos, forward);
+        BattleEngine.Instance.CreateReinforcementUnits(
+            soldierId,
+            mAtkUnitLogic.CampType,
+            new List<Vector3> { mTarPos },
+            forward);
     }
 
     /// <summary>

@@ -30,6 +30,34 @@ public sealed class BattlePlayerManager : Singleton<BattlePlayerManager>
         return player;
     }
 
+    /// <summary>
+    /// 创建玩家并加入红方或蓝方。
+    /// 同一玩家本场只加入一次，已经加入或正在入场队列中时不再改阵营、不再触发提示。
+    /// </summary>
+    public BattlePlayer CreatePlayerAndJoinCamp(int uid, string name, string avatarAddress, ECampType campType)
+    {
+        BattlePlayer player = GetPlayer(uid);
+        if (player != null && !player.TryMarkCampEntered())
+        {
+            return player;
+        }
+
+        if (player == null)
+        {
+            player = new BattlePlayer(uid, name, avatarAddress, 0, new BattleFormationInfo(campType));
+            player.TryMarkCampEntered();
+            RegisterPlayer(player);
+        }
+        else
+        {
+            player.SetProfile(name, avatarAddress);
+            player.SetFormationInfo(new BattleFormationInfo(campType));
+        }
+
+        BattlePanel.Instance?.EnqueuePlayerEnter(campType, player);
+        return player;
+    }
+
     /// <summary>注册或替换一个玩家对象。</summary>
     public void RegisterPlayer(BattlePlayer player)
     {
@@ -53,6 +81,12 @@ public sealed class BattlePlayerManager : Singleton<BattlePlayerManager>
     /// <summary>重置本场对局的玩家数据。</summary>
     public void Reset()
     {
+        foreach (BattlePlayer player in playerMap.Values)
+        {
+            player.ResetRankEntranceMovie();
+            player.ResetCampEntered();
+        }
+
         playerMap.Clear();
         redPlayer = null;
         bluePlayer = null;
