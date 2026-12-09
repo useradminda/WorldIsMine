@@ -4,7 +4,7 @@ using UnityEngine;
 
 /// <summary>
 /// 左右两侧的送礼详情面板。
-/// 由聊天送礼面板在每次送礼时调用，红蓝各自排队展示送礼人头像、礼物和数量。
+/// 由 BattlePanel 挂载并转发，红蓝各自排队展示送礼人头像、礼物和数量。
 /// </summary>
 public class BattlePlayerSendGiftPanel : MonoBehaviour
 {

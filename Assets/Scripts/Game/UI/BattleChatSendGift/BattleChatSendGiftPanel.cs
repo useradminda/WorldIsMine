@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// 聊天区模拟送礼面板。
-/// 挂在审核用聊天界面上，每次模拟送礼生成一条聊天记录，并通知左右两侧弹出送礼详情。
+/// 挂在审核用聊天界面上，每次模拟送礼生成一条聊天记录，并通过 BattlePanel 弹出左右两侧的送礼详情。
 /// </summary>
 public class BattleChatSendGiftPanel : MonoBehaviour
 {
@@ -10,7 +10,6 @@ public class BattleChatSendGiftPanel : MonoBehaviour
 
     [SerializeField] private BattleChatSendGiftItem chatGiftItemPrefab;
     [SerializeField] private Transform chatGiftRoot;
-    [SerializeField] private BattlePlayerSendGiftPanel playerSendGiftPanel;
 
     private bool nextSimulateUseRed = true;
 
@@ -49,10 +48,7 @@ public class BattleChatSendGiftPanel : MonoBehaviour
         int count = giftCount > 0 ? giftCount : 1;
         BattlePlayer player = BattlePlayerManager.Instance.GetCampPlayer(campType);
         CreateChatGift(player, giftCfgId, count);
-        if (playerSendGiftPanel != null)
-        {
-            playerSendGiftPanel.EnqueueGift(campType, player, giftCfgId, count);
-        }
+        BattlePanel.Instance?.EnqueuePlayerSendGift(campType, player, giftCfgId, count);
     }
 
     /// <summary>在聊天根节点下生成一条送礼记录。</summary>
@@ -62,12 +58,4 @@ public class BattleChatSendGiftPanel : MonoBehaviour
         item.SetData(player.Name, giftCfgId, giftCount);
     }
 
-    /// <summary>清空左右两侧弹出的送礼详情。已生成的聊天记录保留。</summary>
-    public void ClearSideGifts()
-    {
-        if (playerSendGiftPanel != null)
-        {
-            playerSendGiftPanel.ClearBattle();
-        }
-    }
 }

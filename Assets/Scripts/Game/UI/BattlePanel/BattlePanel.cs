@@ -14,6 +14,7 @@ public class BattlePanel : BasePanel
     [SerializeField] private SkillUpLvlPanel skillUpLvlPanel;
     [SerializeField] private BattlePlayerEnterPanel playerEnterPanel;
     [SerializeField] private BattlePlayerGiftSortPanel playerGiftSortPanel;
+    [SerializeField] private BattlePlayerSendGiftPanel playerSendGiftPanel;
 
     /// <summary>当前战斗 UI 面板实例。</summary>
     public static BattlePanel Instance { get; private set; }
@@ -28,6 +29,7 @@ public class BattlePanel : BasePanel
         skillUpLvlPanel?.ClearAll();
         playerEnterPanel?.ClearBattle();
         playerGiftSortPanel?.ClearBattle();
+        playerSendGiftPanel?.ClearBattle();
         cityHpPanel?.ClearBattle();
         BattleMoviePanel.Instance?.Close();
     }
@@ -178,6 +180,15 @@ public class BattlePanel : BasePanel
         if (playerGiftSortPanel != null)
         {
             playerGiftSortPanel.Refresh();
+        }
+    }
+
+    /// <summary>将一次玩家送礼详情加入对应阵营的队列。</summary>
+    public void EnqueuePlayerSendGift(ECampType campType, BattlePlayer player, int giftCfgId, int giftCount)
+    {
+        if (playerSendGiftPanel != null)
+        {
+            playerSendGiftPanel.EnqueueGift(campType, player, giftCfgId, giftCount);
         }
     }
 
