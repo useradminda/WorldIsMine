@@ -55,6 +55,7 @@ public class BattleChatSendGiftPanel : MonoBehaviour
     private void CreateChatGift(BattlePlayer player, int giftCfgId, int giftCount)
     {
         BattleChatSendGiftItem item = Instantiate(chatGiftItemPrefab, chatGiftRoot);
+        item.gameObject.SetActive(true);
         item.SetData(player.Name, giftCfgId, giftCount);
     }
 
