@@ -101,7 +101,7 @@ public sealed class BattlePlayerManager : Singleton<BattlePlayerManager>
         return new List<BattlePlayer>(playerMap.Values);
     }
 
-    /// <summary>记录玩家本场充值数据，并同步增加全局积分。</summary>
+    /// <summary>记录玩家本场充值，并刷新送礼排行。充值不计入积分池。</summary>
     public void RecordRecharge(BattlePlayer player, int amount)
     {
         if (player == null || amount <= 0)
@@ -110,15 +110,14 @@ public sealed class BattlePlayerManager : Singleton<BattlePlayerManager>
         }
 
         player.AddRechargeCount(amount);
-        BattleScoreManager.Instance.AddRechargeScore(amount);
         BattlePanel.Instance?.RefreshPlayerGiftSort();
     }
 
-    /// <summary>创建阵营默认玩家。</summary>
+    /// <summary>创建阵营默认玩家，红方名为玩家A，蓝方名为玩家B。</summary>
     private BattlePlayer CreateDefaultPlayer(ECampType campType)
     {
         int uid = campType == ECampType.Red ? 30001 : 30002;
-        string name = campType == ECampType.Red ? "红方玩家" : "蓝方玩家";
+        string name = campType == ECampType.Red ? "玩家A" : "玩家B";
         BattlePlayer player = new BattlePlayer(uid, name, string.Empty, 0, new BattleFormationInfo(campType));
         RegisterPlayer(player);
         return player;

@@ -170,7 +170,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
     }
 
     /// <summary>
-    /// 记录胜利阵营并通知胜利界面、自动出兵和其他战斗表现系统。
+    /// 记录胜利阵营，先按充值分配积分池和本场胜点，再通知胜利界面和其他战斗表现系统。
     /// </summary>
     public void Victory(ECampType winnerCamp)
     {
@@ -184,6 +184,8 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         heroReviveManager?.ClearBattle();
         BattleMoviePanel.Instance?.Close();
         BattlePanel.Instance?.StopCityHpShake();
+        BattleScoreManager.Instance.DistributeScorePool(winnerCamp);
+        BattleScoreManager.Instance.DistributeVictoryPoints(winnerCamp);
         BattleResultPanel.Instance?.ShowResult(winnerCamp);
         BattleFinishedFunction?.Invoke(winnerCamp);
     }

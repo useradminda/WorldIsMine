@@ -14891,6 +14891,7 @@ GameObject:
   - component: {fileID: 1742913863}
   - component: {fileID: 1742913864}
   - component: {fileID: 1742913865}
+  - component: {fileID: 1742913866}
   m_Layer: 0
   m_Name: BattleEngine
   m_TagString: Untagged
@@ -15044,6 +15045,42 @@ MonoBehaviour:
     projectileInterval: 0.5
   globalStoneOriginBackwardOffset: 10
   centerCrossPadding: 0.5
+--- !u!114 &1742913866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1742913858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7c3e1b94d2f4a6e8b0c5d7f1a2e3b49, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  enableFlow: 1
+  steps:
+  - triggerTime: 15
+    stepType: 0
+    giftCfgId: 1
+    giftCount: 1
+    rechargeValue: 100
+    redSoldierCfgId: 101
+    blueSoldierCfgId: 201
+    soldierCount: 10
+    redHeroCfgId: 1001
+    blueHeroCfgId: 2001
+    heroCount: 1
+  - triggerTime: 30
+    stepType: 0
+    giftCfgId: 2
+    giftCount: 1
+    rechargeValue: 200
+    redSoldierCfgId: 102
+    blueSoldierCfgId: 202
+    soldierCount: 10
+    redHeroCfgId: 1002
+    blueHeroCfgId: 2002
+    heroCount: 1
 --- !u!1 &1750814473
 GameObject:
   m_ObjectHideFlags: 0

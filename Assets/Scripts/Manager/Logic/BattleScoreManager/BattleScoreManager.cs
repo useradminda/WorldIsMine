@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ZTools;
 /// <summary>直播弹幕对局的全局胜点与积分。积分用于排行，胜点用于释放全局技能。</summary>
 public class BattleScoreManager : Singleton<BattleScoreManager>
@@ -68,24 +69,6 @@ public class BattleScoreManager : Singleton<BattleScoreManager>
         AddScore(score > int.MaxValue ? int.MaxValue : (int)score);
     }
 
-    /// <summary>处理充值积分接口，充值金额按十倍积分计入积分池。</summary>
-    public void AddRechargeScore(int rechargeAmount)
-    {
-        if (rechargeAmount <= 0)
-        {
-            return;
-        }
-
-        long score = (long)rechargeAmount * 10L;
-        AddScore(score > int.MaxValue ? int.MaxValue : (int)score);
-    }
-
-    /// <summary>充值接口别名，供充值系统接入时直接调用。</summary>
-    public void Recharge(int rechargeAmount)
-    {
-        AddRechargeScore(rechargeAmount);
-    }
-
     /// <summary>处理击杀奖励。</summary>
     public void AddKillReward(int victoryPoint, int score)
     {
@@ -116,6 +99,79 @@ public class BattleScoreManager : Singleton<BattleScoreManager>
         VictoryPoint -= cost;
         Changed?.Invoke(Score, VictoryPoint);
         return true;
+    }
+
+    /// <summary>胜方按充值排行瓜分当前积分池，第一名 50%，第二名 30%，第三名 20%。败方保留战斗过程中的积分。</summary>
+    public void DistributeScorePool(ECampType winnerCamp)
+    {
+        List<BattlePlayer> winners = CollectWinnerPlayers(winnerCamp);
+        winners.Sort(CompareWinnerRecharge);
+        int[] shareRates = { 50, 30, 20 };
+        int shareCount = Math.Min(shareRates.Length, winners.Count);
+        for (int i = 0; i < shareCount; i++)
+        {
+            int share = (int)((long)Score * shareRates[i] / 100L);
+            winners[i].AddSharedScore(share);
+        }
+    }
+
+    /// <summary>胜方充值玩家发放本场胜点：第一名 5，第二名 3，第三名 2，其余充值玩家 1。败方不加也不扣。</summary>
+    public void DistributeVictoryPoints(ECampType winnerCamp)
+    {
+        List<BattlePlayer> payers = CollectWinnerPayers(winnerCamp);
+        payers.Sort(CompareWinnerRecharge);
+        int[] rankPoints = { 5, 3, 2 };
+        for (int i = 0; i < payers.Count; i++)
+        {
+            int point = i < rankPoints.Length ? rankPoints[i] : 1;
+            payers[i].AddVictoryPoint(point);
+        }
+    }
+
+    /// <summary>收集胜利阵营里本场有充值的玩家。</summary>
+    private static List<BattlePlayer> CollectWinnerPayers(ECampType winnerCamp)
+    {
+        List<BattlePlayer> payers = new List<BattlePlayer>();
+        List<BattlePlayer> winners = CollectWinnerPlayers(winnerCamp);
+        for (int i = 0; i < winners.Count; i++)
+        {
+            if (winners[i].RechargeCount > 0)
+            {
+                payers.Add(winners[i]);
+            }
+        }
+
+        return payers;
+    }
+
+    /// <summary>收集已加入胜利阵营的玩家。</summary>
+    private static List<BattlePlayer> CollectWinnerPlayers(ECampType winnerCamp)
+    {
+        List<BattlePlayer> winners = new List<BattlePlayer>();
+        List<BattlePlayer> players = BattlePlayerManager.Instance.GetAllPlayers();
+        for (int i = 0; i < players.Count; i++)
+        {
+            BattlePlayer player = players[i];
+            if (player.FormationInfo != null && player.FormationInfo.CampType == winnerCamp)
+            {
+                winners.Add(player);
+            }
+        }
+
+        return winners;
+    }
+
+    /// <summary>胜方瓜分名次按充值从高到低，充值相同再比战斗积分和击杀。</summary>
+    private static int CompareWinnerRecharge(BattlePlayer left, BattlePlayer right)
+    {
+        int result = right.RechargeCount.CompareTo(left.RechargeCount);
+        if (result != 0)
+        {
+            return result;
+        }
+
+        result = right.SharedScore.CompareTo(left.SharedScore);
+        return result != 0 ? result : right.KillCount.CompareTo(left.KillCount);
     }
 
     /// <summary>重置本场对局的积分和胜点。</summary>
