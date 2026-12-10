@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class ShakeComponent : MonoBehaviour
 {
@@ -14,7 +14,6 @@ public class ShakeComponent : MonoBehaviour
     private float shakeTime;
     private bool shakeState;
 
-    // 随机抖动方向
     private Vector3 shakeAxis;
 
     private void Awake()
@@ -28,7 +27,7 @@ public class ShakeComponent : MonoBehaviour
         this.shakeAmount = shakeAmount;
         shakeTime = 0f;
         shakeState = true;
-        // 每次受击随机一个局部抖动方向
+
         shakeAxis = new Vector3(Random.Range(0.7f, 1f), 0f, Random.Range(0.7f, 1f)).normalized;
     }
 
@@ -52,48 +51,3 @@ public class ShakeComponent : MonoBehaviour
     }
 }
 
-
-//using System.Collections;
-//using System.Collections.Generic;
-//using UnityEngine;
-
-//public class ShakeComponent : MonoBehaviour
-//{
-//    private Transform shakeBody;
-//    private int shakeCount = 10;
-//    private int currentShakeCount = 0;
-//    private bool shakeState;
-
-//    private float shakeOffSet = 0.007f;
-
-//    private int flag = -1;
-//    private Vector3 _origianlPos = Vector3.zero;
-//    Vector3 _offsetPos = Vector3.zero;
-//    private void Awake()
-//    {
-//        shakeBody = transform.GetChild(0);
-//        _origianlPos = shakeBody.transform.localPosition;
-//    }
-
-//    public void SetShake()
-//    {
-//        currentShakeCount = shakeCount;
-//        flag = -1;
-//        shakeState = true;
-//    }
-
-//    private void Update()
-//    {
-//        if(shakeState)
-//        {
-//            _offsetPos = _origianlPos + flag * shakeBody.transform.forward.normalized * shakeOffSet * currentShakeCount;                       
-//            shakeBody.transform.localPosition = _offsetPos;
-//            flag = -flag;
-//            --currentShakeCount;
-//            if(currentShakeCount < 0)
-//            {
-//                shakeState = false;
-//            }
-//        }
-//    }
-//}

@@ -1,11 +1,7 @@
-﻿using TMPro;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// 英雄阵亡和复活提示项，负责切换已配置好的普通头像、灰度头像以及对应文本。
-/// 该组件由 BattleHeroLivePanel 按阵营复用，头像资源由 Inspector 预先绑定。
-/// </summary>
 public class HeroLiveItem : MonoBehaviour
 {
     [SerializeField] private RawImage greyHeadImg;
@@ -14,7 +10,6 @@ public class HeroLiveItem : MonoBehaviour
     [SerializeField] private TextMeshProUGUI beReliveText;
     [SerializeField] private TextMeshProUGUI playerNameText;
 
-    /// <summary>检查提示项所需的 Inspector 引用，并清理初始显示内容。</summary>
     private void Awake()
     {
         if (greyHeadImg == null) Debug.LogError("HeroLiveItem 未绑定灰度头像 RawImage。", this);
@@ -25,7 +20,6 @@ public class HeroLiveItem : MonoBehaviour
         ClearData();
     }
 
-    /// <summary>设置一次英雄阵亡或复活事件的显示内容。</summary>
     public void SetData(int heroCfgId, BattlePlayer player, bool isRevive, float reviveSeconds)
     {
         SoliderCfg heroCfg = SoliderCfgConfig.Ins.SearchById(heroCfgId);
@@ -59,7 +53,6 @@ public class HeroLiveItem : MonoBehaviour
         }
     }
 
-    /// <summary>清理提示项文本并隐藏阵亡、复活两种状态的显示对象。</summary>
     public void ClearData()
     {
         if (normalHeadImg != null) normalHeadImg.gameObject.SetActive(false);
@@ -77,5 +70,4 @@ public class HeroLiveItem : MonoBehaviour
         if (playerNameText != null) playerNameText.text = string.Empty;
     }
 }
-
 

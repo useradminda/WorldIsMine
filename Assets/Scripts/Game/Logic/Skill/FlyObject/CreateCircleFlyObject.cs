@@ -4,13 +4,9 @@ using System.Globalization;
 using Nebukam.ORCA;
 using UnityEngine;
 
-/// <summary>
-/// 创建圆形RVO障碍并持续造成范围伤害的飞行器。
-/// 圆心使用释放者位置，半径读取飞行器flyParam，圆形初始使用20个顶点。
-/// </summary>
 public class CreateCircleFlyObject : FlyObjectLogicBase
 {
-    // 圆形障碍初始使用的顶点数量。
+
     private const int CirclePointCount = 20;
 
     private Obstacle obstacle;
@@ -28,9 +24,6 @@ public class CreateCircleFlyObject : FlyObjectLogicBase
     private GameObject circleGob;
     private bool destroyed;
 
-    /// <summary>
-    /// 初始化圆形障碍、解析半径、创建表现对象并准备范围伤害搜索。
-    /// </summary>
     public override void SetFlyObjectInfo(
         FlyObjectCfg flyObjectCfg, Vector3 oriPos, Vector3 tarPos,
         UnitLogicBase atkUnitLogic, List<UnitLogicBase> targetLogicList,
@@ -61,9 +54,6 @@ public class CreateCircleFlyObject : FlyObjectLogicBase
             : UnitViewFactory.CreateGob(flyObjectCfg.prefab, circleCenter, Vector3.forward);
     }
 
-    /// <summary>
-    /// 更新圆形障碍生命周期，并提交圆内敌人范围搜索。
-    /// </summary>
     public override void FlyObjectUpdate(float dt)
     {
         if (destroyed)
@@ -99,9 +89,6 @@ public class CreateCircleFlyObject : FlyObjectLogicBase
         }
     }
 
-    /// <summary>
-    /// 读取圆形范围搜索结果，并对范围内敌人结算一次技能伤害。
-    /// </summary>
     public override void FlyObjectLateUpdate(float dt)
     {
         if (destroyed || !damagePending)
@@ -138,9 +125,6 @@ public class CreateCircleFlyObject : FlyObjectLogicBase
         DamageEnemyWallInArea(circleCenter, circleRadius);
     }
 
-    /// <summary>
-    /// 按固定20个顶点生成XZ平面的圆形障碍。
-    /// </summary>
     private static List<Vector3> CreateCircleVertices(Vector3 center, float radius)
     {
         List<Vector3> vertices = new List<Vector3>(CirclePointCount);
@@ -156,9 +140,6 @@ public class CreateCircleFlyObject : FlyObjectLogicBase
         return vertices;
     }
 
-    /// <summary>
-    /// 解析飞行器flyParam中的圆形半径。
-    /// </summary>
     private static bool TryParseRadius(string value, out float radius)
     {
         radius = 0f;
@@ -168,9 +149,6 @@ public class CreateCircleFlyObject : FlyObjectLogicBase
             && !float.IsInfinity(radius);
     }
 
-    /// <summary>
-    /// 移除圆形动态障碍、回收表现对象并销毁飞行器逻辑。
-    /// </summary>
     public override void ClearForBattle()
     {
         Die();

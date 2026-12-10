@@ -1,4 +1,4 @@
-using Unity.Burst;
+﻿using Unity.Burst;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
@@ -21,7 +21,6 @@ public struct BuildCellJob : IJobParallelFor
 
     public int campCount;
 
-
     public void Execute(int index)
     {
         UnitData unit =
@@ -35,14 +34,11 @@ public struct BuildCellJob : IJobParallelFor
                 (unit.Position.x - minX) *
                 invCellSize);
 
-
         int cellZ =
             (int)math.floor(
                 (unit.Position.z - minZ) *
                 invCellSize);
 
-
-        // 超出地图
         if (cellX < 0 ||
             cellX >= cellCountX ||
             cellZ < 0 ||
@@ -51,17 +47,13 @@ public struct BuildCellJob : IJobParallelFor
             return;
         }
 
-
         int cellId =
             cellZ * cellCountX +
             cellX;
 
-
-        // Cell + Camp
         int key =
             cellId * campCount +
             unit.CampType;
-
 
         writer.Add(
             key,

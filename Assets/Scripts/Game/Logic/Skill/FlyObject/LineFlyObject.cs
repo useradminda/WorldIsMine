@@ -1,11 +1,7 @@
-
 using System.Collections.Generic;
 using Unity.Mathematics;
 using UnityEngine;
-/// <summary>
-/// 沿固定方向持续前进的直线范围飞行器。
-/// 适用于冲击波、火焰射线和直线穿透攻击，飞行过程中按周期搜索当前位置周围敌人。
-/// </summary>
+
 public class LineFlyObject : FlyObjectLogicBase
 {
     private float liveTime = 0;
@@ -21,7 +17,7 @@ public class LineFlyObject : FlyObjectLogicBase
         moveForward = (tarPos - oriPos).normalized;
         if(flyObjectCfg.prefab != "")
            mFlyObjectGob = UnitViewFactory.CreateGob(flyObjectCfg.prefab, curPos, moveForward);
-       
+
         liveTime = flyObjectCfg.liveTime;
         damageClipTime = flyObjectCfg.damClipTime;
         triggeredDamageCount = 0;
@@ -60,9 +56,6 @@ public class LineFlyObject : FlyObjectLogicBase
         damagePending = false;
     }
 
-    /// <summary>
-    /// 判断直线范围伤害是否还可以继续触发，负数表示不限制次数。
-    /// </summary>
     private bool CanTriggerDamage()
     {
         return mFlyObjectCfg.triggerDamageCount < 0 || triggeredDamageCount < mFlyObjectCfg.triggerDamageCount;
@@ -92,7 +85,7 @@ public class LineFlyObject : FlyObjectLogicBase
     }
 
     private void damage()
-    {      
+    {
         if (resultUnitIndexList.Count > 0)
         {
             for (int i = 0; i < resultUnitIndexList.Count; i++)

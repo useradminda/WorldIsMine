@@ -2,10 +2,6 @@ using System.Collections.Generic;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 全局投石的单发飞行器。
-/// 适用于战场中线投石或陨石事件；不进入 ProjectileJobManager，自己计算抛物线并在落点结算范围伤害。
-/// </summary>
 public class GlobalStoneFlyObject : FlyObjectLogicBase
 {
     private const float ArcHeight = 20f;
@@ -24,9 +20,6 @@ public class GlobalStoneFlyObject : FlyObjectLogicBase
     private bool arrived;
     private bool damagePending;
 
-    /// <summary>
-    /// 初始化全局火球，并创建火球表现对象。
-    /// </summary>
     public override void SetFlyObjectInfo(FlyObjectCfg flyObjectCfg, Vector3 oriPos, Vector3 tarPos, UnitLogicBase atkUnitLogic, List<UnitLogicBase> targetLogicList, UnitLogicBase searchTargetUnit, SkillLogicBase skillLogic, int attackDamage, int flyUIndex)
     {
         base.SetFlyObjectInfo(flyObjectCfg, oriPos, tarPos, atkUnitLogic, targetLogicList, searchTargetUnit, skillLogic, attackDamage, flyUIndex);
@@ -55,7 +48,7 @@ public class GlobalStoneFlyObject : FlyObjectLogicBase
         launched = launchDelay <= 0f;
         if (launched)
         {
-            // 目标在创建飞行器时已经确定，延迟发射期间不再重新搜索或改写落点。
+
         }
         if (mFlyObjectGob != null)
         {
@@ -72,9 +65,6 @@ public class GlobalStoneFlyObject : FlyObjectLogicBase
         }
     }
 
-    /// <summary>
-    /// 每帧提交搜索、更新抛物线位置，并在到达落点时结算伤害。
-    /// </summary>
     public override void FlyObjectUpdate(float dt)
     {
         if (mFlyObjectGob == null || arrived)
@@ -106,9 +96,6 @@ public class GlobalStoneFlyObject : FlyObjectLogicBase
         }
     }
 
-    /// <summary>
-    /// 在每一发火球真正发射前重新选择仍存活的敌人，并更新本发火球的落点。
-    /// </summary>
     private void RefreshTargetForLaunch()
     {
         if (mAtkUnitLogic == null || UnitManager.Instance == null)
@@ -162,9 +149,6 @@ public class GlobalStoneFlyObject : FlyObjectLogicBase
         UpdateFlyTransform(mOriPos, mTarPos - mOriPos);
     }
 
-    /// <summary>
-    /// 在火球落点创建命中特效，并对搜索结果中的敌方单位造成范围伤害。
-    /// </summary>
     public override void ArriveTarPos()
     {
         if (arrived)
@@ -191,9 +175,6 @@ public class GlobalStoneFlyObject : FlyObjectLogicBase
         damagePending = false;
     }
 
-    /// <summary>
-    /// 每帧搜索落点范围内的敌方单位。
-    /// </summary>
     private void RequestDamageSearch()
     {
         if (mSkillLogic == null || mAtkUnitLogic == null)
@@ -204,9 +185,6 @@ public class GlobalStoneFlyObject : FlyObjectLogicBase
         searchReqIndex = MapCellManager.Instance.RequestSearch(mTarPos, mSkillLogic.SkillCfg.skillArea, mAtkUnitLogic.OtherCampTypeInt);
     }
 
-    /// <summary>
-    /// 对落点范围内的敌方单位结算一次伤害。
-    /// </summary>
     private void DamageTargets()
     {
         if (mSkillLogic == null)
@@ -234,9 +212,6 @@ public class GlobalStoneFlyObject : FlyObjectLogicBase
         DamageEnemyWallInArea(mTarPos, mSkillLogic.SkillCfg.skillArea);
     }
 
-    /// <summary>
-    /// 计算指定进度下的抛物线位置。
-    /// </summary>
     private Vector3 GetParabolaPosition(float progress)
     {
         Vector3 position = Vector3.Lerp(mOriPos, mTarPos, progress);
@@ -244,9 +219,6 @@ public class GlobalStoneFlyObject : FlyObjectLogicBase
         return position;
     }
 
-    /// <summary>
-    /// 更新火球位置和朝向。
-    /// </summary>
     private void UpdateFlyTransform(Vector3 position, Vector3 direction)
     {
         mFlyObjectGob.transform.position = position;
@@ -256,9 +228,6 @@ public class GlobalStoneFlyObject : FlyObjectLogicBase
         }
     }
 
-    /// <summary>
-    /// 回收火球表现并从飞行物管理器移除逻辑对象。
-    /// </summary>
     public override void ClearForBattle()
     {
         Die();

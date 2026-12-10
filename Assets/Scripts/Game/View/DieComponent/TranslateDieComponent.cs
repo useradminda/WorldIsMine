@@ -1,18 +1,14 @@
 using UnityEngine;
 
-/// <summary>
-/// 传送即死表现组件。
-/// 适用于传送技能触发的普通士兵即死：单位先出现在空中，保持躺倒姿态落到地面，停留后回收。
-/// </summary>
 public class TranslateDieComponent : DieBaseComponent
 {
-    // 死亡单位传送到的天空高度。
+
     private const float StartHeight = 10f;
-    // 从天空落到地面的时间，单位为秒。
+
     private const float FallDuration = 2f;
-    // 落地后停留时间，单位为秒。
+
     private const float GroundStayDuration = 2f;
-    // 躺倒旋转角度。
+
     private const float LayRotationAngle = 90f;
 
     private Vector3 groundPosition;
@@ -20,9 +16,6 @@ public class TranslateDieComponent : DieBaseComponent
     private float elapsed;
     private bool finished;
 
-    /// <summary>
-    /// 初始化空中出生点、躺倒姿态和待机动画。
-    /// </summary>
     protected override void EnterDieState()
     {
         Vector3 currentPosition = transform.position;
@@ -36,9 +29,6 @@ public class TranslateDieComponent : DieBaseComponent
         mUnitView.ActionFlowComponent.PlayAction(EActionType.wait);
     }
 
-    /// <summary>
-    /// 推进空中下落、落地停留和最终回收流程。
-    /// </summary>
     protected override void UpdateDie(float dt)
     {
         if (finished || mUnitView == null)

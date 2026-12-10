@@ -1,11 +1,7 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 战场中线投石控制器。
-/// 单位在自身更新时通知越线事件，本组件只负责冷却和投石位置，不遍历全场单位。
-/// </summary>
 public class BattleCenterStoneController : MonoBehaviour
 {
     private const float GlobalStoneOriginHeight = 25f;
@@ -71,7 +67,7 @@ public class BattleCenterStoneController : MonoBehaviour
         }
 
         battleEngine.BattleFinishedFunction += OnBattleFinished;
-        // 中线使用双方城门逻辑点的中点，避免出生点与城门逻辑点不一致时提前触发。
+
         Vector3 redPoint = battleEngine.BornConfigIns.GetCityLogicPoint(ECampType.Red);
         Vector3 bluePoint = battleEngine.BornConfigIns.GetCityLogicPoint(ECampType.Blue);
         centerPoint = (redPoint + bluePoint) * 0.5f;
@@ -108,12 +104,9 @@ public class BattleCenterStoneController : MonoBehaviour
         TryProcessPending(ECampType.Blue);
     }
 
-    /// <summary>
-    /// 由角色更新流程调用，每个单位只会成功通知一次。
-    /// </summary>
     public void CheckUnitCrossing(UnitLogicBase unit)
     {
-        // 英雄和普通士兵都属于 EUnitType.Solider，都会参与越过中线判定。
+
         if (!initialized || battleFinished || unit == null || unit.IsDead || unit.UnitType != EUnitType.Solider
             || unit.HasCrossedBattleCenter)
         {
@@ -131,7 +124,7 @@ public class BattleCenterStoneController : MonoBehaviour
         }
 
         unit.MarkCrossedBattleCenter();
-        // 我方士兵越过中线时，由敌方阵营发射火球拦截，因此发射阵营取当前单位的对立阵营。
+
         ECampType casterCamp = unit.CampType == ECampType.Red ? ECampType.Blue : ECampType.Red;
         NotifyCrossing(casterCamp, unit.CurPos);
     }
@@ -183,7 +176,6 @@ public class BattleCenterStoneController : MonoBehaviour
             return;
         }
 
-        // 以发射阵营城门逻辑点为圆心，在城门到中线的范围内搜索越过中线的最近敌人。
         Vector3 searchCenter = battleEngine.BornConfigIns.GetCityLogicPoint(campType);
         if (!TryFindNearestEnemyPosition(campType, searchCenter, out Vector3 enemyPosition))
         {
@@ -215,7 +207,6 @@ public class BattleCenterStoneController : MonoBehaviour
         }
     }
 
-    /// <summary>以发射阵营城门逻辑点为基准搜索最近敌人，并返回敌人当前位置。</summary>
     private bool TryFindNearestEnemyPosition(ECampType casterCamp, Vector3 searchCenter, out Vector3 enemyPosition)
     {
         enemyPosition = Vector3.zero;

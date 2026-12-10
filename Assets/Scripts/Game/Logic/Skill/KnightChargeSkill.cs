@@ -1,8 +1,5 @@
 using System.Collections.Generic;
 
-/// <summary>
-/// 骑士出生冲锋的伤害技能，负责对一次冲锋命中的全部敌人结算伤害和 Buff。
-/// </summary>
 public class KnightChargeSkill : SkillLogicBase
 {
     private readonly HashSet<int> damagedUnitIds = new HashSet<int>();
@@ -12,9 +9,6 @@ public class KnightChargeSkill : SkillLogicBase
     {
     }
 
-    /// <summary>
-    /// 对本次冲锋范围内的全部敌人各结算一次伤害，返回是否命中目标。
-    /// </summary>
     public bool ApplyChargeDamage(List<UnitLogicBase> targets)
     {
         if (UnitLogic == null || UnitLogic.IsDead || SkillCfg == null || targets == null || targets.Count == 0)

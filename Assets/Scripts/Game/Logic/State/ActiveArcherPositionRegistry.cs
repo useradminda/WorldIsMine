@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>记录同一目标下已经进入弓手攻击状态的弓手位置，避免新弓手重叠。</summary>
 public static class ActiveArcherPositionRegistry
 {
     private sealed class ArcherRecord
@@ -13,7 +12,6 @@ public static class ActiveArcherPositionRegistry
 
     private static readonly Dictionary<int, List<ArcherRecord>> RecordsByTarget = new Dictionary<int, List<ArcherRecord>>();
 
-    /// <summary>当前位置合法时记录弓手，返回是否可以进入攻击状态。</summary>
     public static bool TryRegisterCurrentPosition(UnitLogicBase archer, UnitLogicBase target)
     {
         if (archer == null || target == null)
@@ -41,7 +39,6 @@ public static class ActiveArcherPositionRegistry
         return true;
     }
 
-    /// <summary>释放弓手攻击位置记录。</summary>
     public static void Release(UnitLogicBase archer, UnitLogicBase target)
     {
         if (archer == null || target == null || !RecordsByTarget.TryGetValue(target.UId, out List<ArcherRecord> records))

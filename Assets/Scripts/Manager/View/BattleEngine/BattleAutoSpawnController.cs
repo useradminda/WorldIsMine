@@ -1,11 +1,7 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 战场自动出兵控制器。
-/// 每条配置同时为红蓝双方安排同样数量和节奏的单位，双方只使用各自的单位配置编号。
-/// </summary>
 public class BattleAutoSpawnController : MonoBehaviour
 {
     [Serializable]
@@ -61,9 +57,6 @@ public class BattleAutoSpawnController : MonoBehaviour
     private bool initialized;
     private bool battleFinished;
 
-    /// <summary>
-    /// 由战斗引擎在初始化完成后调用。
-    /// </summary>
     public void Initialize(BattleEngine engine)
     {
         if (battleEngine != null)
@@ -94,7 +87,7 @@ public class BattleAutoSpawnController : MonoBehaviour
             runtimeEntries.Add(new RuntimeEntry
             {
                 Config = config,
-                // 不同配置条目默认错开，避免所有首波在同一帧生成；仍可通过首次延迟覆盖。
+
                 NextWaveTime = Mathf.Max(0f, config.firstSpawnDelay)
                     + i * Mathf.Max(0.1f, config.unitInterval),
                 NextUnitTime = 0f,

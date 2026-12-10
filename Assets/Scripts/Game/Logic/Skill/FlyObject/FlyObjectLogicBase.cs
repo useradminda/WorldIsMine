@@ -2,10 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 
 using UnityEngine;
-/// <summary>
-/// 所有飞行器逻辑的基类。
-/// 负责保存施法者、目标、技能、伤害快照和表现对象，并提供统一的生命周期与回收入口。
-/// </summary>
+
 public class FlyObjectLogicBase
 {
     protected FlyObjectCfg mFlyObjectCfg;
@@ -16,20 +13,19 @@ public class FlyObjectLogicBase
     protected List<UnitLogicBase> mTargetLogicList;
     protected UnitLogicBase mSearchTargetUnitLogic;
     protected SkillLogicBase mSkillLogic;
-   
+
     protected int mAttackDamage;
     protected int mAttackUnitType;
     protected float mRestrainValue;
 
     protected GameObject mFlyObjectGob;
 
-    // 唯一下标
     private int flyUIndex;
-    public int FlyUIndex => flyUIndex; 
+    public int FlyUIndex => flyUIndex;
 
     public FlyObjectLogicBase()
     {
-        
+
     }
 
     public virtual void SetFlyObjectInfo(FlyObjectCfg flyObjectCfg, Vector3 oriPos, Vector3 tarPos, UnitLogicBase atkUnitLogic, List<UnitLogicBase> targetLogicList, UnitLogicBase searchTargetUnitLogic, SkillLogicBase skillLogic, int attackDamage, int flyUIndex)
@@ -56,9 +52,6 @@ public class FlyObjectLogicBase
     {
     }
 
-    /// <summary>
-    /// 清理飞行器逻辑和表现对象，用于战斗结束或场景重置。
-    /// </summary>
     public virtual void ClearForBattle()
     {
         if (mFlyObjectGob != null && mFlyObjectCfg != null)
@@ -78,9 +71,6 @@ public class FlyObjectLogicBase
         return -BattleLogicDamageTools.CalcFinalDamage(mAttackUnitType, target.SoliderCfg.unitType, mAttackDamage, mRestrainValue);
     }
 
-    /// <summary>
-    /// 查找指定范围内的敌方城门；范围搜索表只包含普通单位，因此城门需要单独判断。
-    /// </summary>
     protected UnitLogicBase FindEnemyWallInArea(Vector3 center, float radius)
     {
         UnitLogicBase enemyWall = UnitManager.Instance.GetOtherWallLogic(mAtkUnitLogic.CampType);
@@ -95,9 +85,6 @@ public class FlyObjectLogicBase
         return offset.sqrMagnitude <= radius * radius ? enemyWall : null;
     }
 
-    /// <summary>
-    /// 对指定范围内的敌方城门执行一次飞行器伤害。
-    /// </summary>
     protected void DamageEnemyWallInArea(Vector3 center, float radius)
     {
         UnitLogicBase enemyWall = FindEnemyWallInArea(center, radius);

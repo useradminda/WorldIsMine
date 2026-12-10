@@ -1,10 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 using ZTools;
 
-/// <summary>交战示意特效参数。</summary>
 [Serializable]
 public class BattleClashEffectSettings
 {
@@ -16,7 +15,6 @@ public class BattleClashEffectSettings
     public float HeightOffset = 0.5f;
 }
 
-/// <summary>随机接受交战点，使用固定容量缓存和独立计时器显示特效。</summary>
 public class BattleClashEffectManager : Singleton<BattleClashEffectManager>, IManager
 {
     private class EffectSlot
@@ -32,13 +30,11 @@ public class BattleClashEffectManager : Singleton<BattleClashEffectManager>, IMa
     private BattleClashEffectSettings settings;
     private Transform root;
 
-    /// <summary>设置参数，下次初始化时应用缓存容量。</summary>
     public void SetSettings(BattleClashEffectSettings config)
     {
         settings = config;
     }
 
-    /// <summary>预创建最多十个特效，避免交战时实例化。</summary>
     public void ManagerInit()
     {
         ManagerDestroy();
@@ -69,7 +65,6 @@ public class BattleClashEffectManager : Singleton<BattleClashEffectManager>, IMa
         root.gameObject.SetActive(true);
     }
 
-    /// <summary>有空位时按概率接受当前交战点，满员直接忽略，不保存候选点。</summary>
     public void ReportHit(Vector3 position, float unitRadius)
     {
         if (root == null || freeSlots.Count == 0)
@@ -94,7 +89,6 @@ public class BattleClashEffectManager : Singleton<BattleClashEffectManager>, IMa
         }
     }
 
-    /// <summary>仅更新最多十个特效的独立计时器，到期归还缓存。</summary>
     public void ManagerUpdate(float dt)
     {
         for (int i = 0; i < slots.Count; i++)
@@ -112,12 +106,10 @@ public class BattleClashEffectManager : Singleton<BattleClashEffectManager>, IMa
         }
     }
 
-    /// <summary>无需延迟更新，保留统一管理器接口。</summary>
     public void ManagerLateUpdate(float dt)
     {
     }
 
-    /// <summary>回收所有正在显示的特效，保留缓存供后续使用。</summary>
     public void ManagerRefuse()
     {
         for (int i = 0; i < slots.Count; i++)
@@ -126,7 +118,6 @@ public class BattleClashEffectManager : Singleton<BattleClashEffectManager>, IMa
         }
     }
 
-    /// <summary>战斗结束或场景退出时释放缓存，支持重复清理。</summary>
     public void ManagerDestroy()
     {
         ManagerRefuse();
@@ -139,7 +130,6 @@ public class BattleClashEffectManager : Singleton<BattleClashEffectManager>, IMa
         freeSlots.Clear();
     }
 
-    /// <summary>停播并归还特效，防止同一空位重复入池。</summary>
     private void Recycle(EffectSlot slot)
     {
         if (!slot.Active)

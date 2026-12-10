@@ -12,7 +12,6 @@ public class AttackBuffLogic : BuffLogicBase
     {
     }
 
-    /// <summary>按照千分比配置计算实际攻击力增量。</summary>
     public override void Enter()
     {
         if (mUnitLogic.SoliderCfg == null)
@@ -30,7 +29,6 @@ public class AttackBuffLogic : BuffLogicBase
         }
     }
 
-    /// <summary>移除Buff时撤销本Buff提供的攻击力。</summary>
     public override void Exit()
     {
         mUnitLogic.ChangeAttackBuffValue(-attackValue);

@@ -1,17 +1,17 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using ZTools;
 public class OperateManager : MonoSingleton<OperateManager>
 {
-    
+
     public void UpdateInput()
     {
         if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
         {
             if (Input.GetKeyDown(KeyCode.Alpha1))
             {
-                BattleEngine.Instance.CreateUnit(101, ECampType.Red, 3000);            
+                BattleEngine.Instance.CreateUnit(101, ECampType.Red, 3000);
             }
             if (Input.GetKeyDown(KeyCode.Alpha2))
             {
@@ -29,7 +29,7 @@ public class OperateManager : MonoSingleton<OperateManager>
         }
         if (Input.GetKeyDown(KeyCode.Alpha1))
         {
-           
+
             BattleEngine.Instance.CreateUnit(201, ECampType.Blue, 3000);
         }
         if (Input.GetKeyDown(KeyCode.Alpha2))

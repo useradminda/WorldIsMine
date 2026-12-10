@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using System.Collections.Generic;
 public class UnitViewFactory
@@ -30,7 +29,7 @@ public class UnitViewFactory
                 unitGob.gameObject.SetActive(true);
                 return unitGob;
             }
-        }   
+        }
         GameObject template = Resources.Load<GameObject>(prefab);
         if (template == null)
         {
@@ -43,7 +42,7 @@ public class UnitViewFactory
 
     public static void RemoveGob(string prefabName, GameObject gob)
     {
-        //  gob.transform.position = new Vector3(0, 1000, 0);
+
         gob.transform.gameObject.SetActive(false);
         if (!catchGob.ContainsKey(prefabName))
         {
@@ -52,7 +51,6 @@ public class UnitViewFactory
         catchGob[prefabName].Add(gob);
     }
 
-    // 移除unitView
     public static void RemoveUnitView(UnitView unitView)
     {
         if (unitView == null)

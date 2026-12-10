@@ -2,10 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 援军召唤技能类型。
-/// 适用于按 skillParam 指定士兵配置和数量，并以三层同心圆分批生成援军的技能。
-/// </summary>
 public class CallFriendSkill : SkillLogicBase
 {
     private const float SpawnEffectDuration = 2f;
@@ -20,9 +16,6 @@ public class CallFriendSkill : SkillLogicBase
     {
     }
 
-    /// <summary>
-    /// 执行援军召唤技能的实际效果，延迟由技能基类统一处理。
-    /// </summary>
     public override void OnSkillDoEffect(UnitLogicBase target, System.Collections.Generic.List<int> resultUnitIndexList)
     {
         if (UnitLogic == null || UnitLogic.IsDead || BattleEngine.Instance == null)
@@ -61,9 +54,6 @@ public class CallFriendSkill : SkillLogicBase
         }
     }
 
-    /// <summary>
-    /// 更新援军分圈召唤的间隔计时，并按顺序生成后续圈层。
-    /// </summary>
     public override void SkillUpdate(float dt)
     {
         base.SkillUpdate(dt);
@@ -91,9 +81,6 @@ public class CallFriendSkill : SkillLogicBase
         }
     }
 
-    /// <summary>
-    /// 生成下一圈援军，并播放这一圈的出生特效。
-    /// </summary>
     private void SpawnNextWave(Vector3 spawnForward)
     {
         if (nextSpawnWaveIndex < 0 || nextSpawnWaveIndex >= pendingSpawnWaves.Count)
@@ -118,9 +105,6 @@ public class CallFriendSkill : SkillLogicBase
         PlaySpawnEffects(spawnPoints, spawnForward);
     }
 
-    /// <summary>
-    /// 清理尚未生成的援军圈层。
-    /// </summary>
     private void ClearPendingSpawnWaves()
     {
         pendingSpawnWaves.Clear();
@@ -129,9 +113,6 @@ public class CallFriendSkill : SkillLogicBase
         nextSpawnWaveTime = 0f;
     }
 
-    /// <summary>
-    /// 按内圈 20%、第二圈 30%、外圈剩余数量分配援军数量。
-    /// </summary>
     private List<int> CreateRingCounts(int totalCount)
     {
         List<int> ringCounts = new List<int>();
@@ -159,9 +140,6 @@ public class CallFriendSkill : SkillLogicBase
         return ringCounts;
     }
 
-    /// <summary>
-    /// 按等间距同心圆计算三圈援军出生点。
-    /// </summary>
     private List<List<Vector3>> CreateSpawnWaves(Vector3 center, int count, int soldierCfgId)
     {
         List<List<Vector3>> spawnWaves = new List<List<Vector3>>();
@@ -190,9 +168,6 @@ public class CallFriendSkill : SkillLogicBase
         return spawnWaves;
     }
 
-    /// <summary>
-    /// 在单个圆环上均匀分布援军出生点，并对相邻圆环进行角度错位。
-    /// </summary>
     private List<Vector3> CreateRingSpawnPoints(Vector3 center, int count, float radius, int ringIndex)
     {
         List<Vector3> spawnPoints = new List<Vector3>(count);
@@ -212,9 +187,6 @@ public class CallFriendSkill : SkillLogicBase
         return spawnPoints;
     }
 
-    /// <summary>
-    /// 在每个援军出生点播放技能配置中的出生特效。
-    /// </summary>
     private void PlaySpawnEffects(List<Vector3> spawnPoints, Vector3 spawnForward)
     {
         if (SkillCfg == null || SkillCfg.startEffect == null || spawnPoints == null)
@@ -241,9 +213,6 @@ public class CallFriendSkill : SkillLogicBase
         }
     }
 
-    /// <summary>
-    /// 解析 skillParam 中的士兵配置 ID 和援军数量，格式为“士兵配置ID,数量”。
-    /// </summary>
     private bool TryParseReinforcementParam(out int reinforcementCfgId, out int reinforcementCount)
     {
         reinforcementCfgId = 0;
@@ -266,9 +235,6 @@ public class CallFriendSkill : SkillLogicBase
         return reinforcementCount > 0 && IsValidSoldierCfg(reinforcementCfgId);
     }
 
-    /// <summary>
-    /// 判断指定士兵配置是否存在且可以用于召唤。
-    /// </summary>
     private bool IsValidSoldierCfg(int cfgId)
     {
         return cfgId > 0 && SoliderCfgConfig.Ins.SearchById(cfgId) != null;

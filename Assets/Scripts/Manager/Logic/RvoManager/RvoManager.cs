@@ -1,10 +1,9 @@
-using Nebukam.ORCA;
+﻿using Nebukam.ORCA;
 using System.Collections.Generic;
 using Unity.Mathematics;
 using UnityEngine;
 using ZTools;
 
-// Rvo
 public class RvoManager : Singleton<RvoManager>, IManager
 {
     private AgentGroup<Agent> agents;
@@ -19,7 +18,6 @@ public class RvoManager : Singleton<RvoManager>, IManager
     private float borderMaxX;
     private float borderMinZ;
     private float borderMaxZ;
-
 
     public void ManagerInit()
     {
@@ -37,9 +35,6 @@ public class RvoManager : Singleton<RvoManager>, IManager
         setBorderInfo(borderList);
     }
 
-    /// <summary>
-    /// 将出生点限制在RVO边界内，并为单位半径预留安全间距。
-    /// </summary>
     public Vector3 ClampPositionInsideBorder(Vector3 position, float radius)
     {
         if (!hasBorderBounds)
@@ -65,13 +60,12 @@ public class RvoManager : Singleton<RvoManager>, IManager
     {
         if (simulation != null && simulation.TryComplete())
         {
-           
+
         }
     }
 
     public void ManagerRefuse()
     {
-       
 
     }
 
@@ -107,7 +101,6 @@ public class RvoManager : Singleton<RvoManager>, IManager
         return agent;
     }
 
-    /// <summary>将死亡或暂时离场的 Agent 从当前 RVO 模拟队列中移除。</summary>
     public void RemoveAgentImmediately(Agent agent)
     {
         if (agent == null || !registeredAgents.Remove(agent))
@@ -144,9 +137,6 @@ public class RvoManager : Singleton<RvoManager>, IManager
         obstacle.Release();
     }
 
-   
-
-    // 设置边界
     private void setBorderInfo(List<Vector3> borderList)
     {
         if (borderList.Count <= 0)
@@ -170,5 +160,5 @@ public class RvoManager : Singleton<RvoManager>, IManager
         obstacles.Add(squarePoints, false, 10);
         simulation.staticObstacles = obstacles;
     }
-}    
-     
+}
+

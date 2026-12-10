@@ -92,9 +92,6 @@ public class MoveState : StateBase
         UnitLogic.UnitView.EnterState(EStateTyep.Move);
     }
 
-    /// <summary>
-    /// 使用地图搜索返回的最近单位；如果最近单位在敌方城墙内部，则返回空目标并改为追击城门。
-    /// </summary>
     private UnitLogicBase FindReachableUnitTarget()
     {
         if (IsStoneThrowerUnit())
@@ -114,18 +111,12 @@ public class MoveState : StateBase
         return null;
     }
 
-    /// <summary>
-    /// 判断当前单位是否为需要独立远距离索敌规则的投石车。
-    /// </summary>
     private bool IsStoneThrowerUnit()
     {
         int configId = UnitLogic.SoliderCfg != null ? UnitLogic.SoliderCfg.id : 0;
         return configId == 107 || configId == 207;
     }
 
-    /// <summary>
-    /// 为投石车筛选距离自身至少三米的敌方单位，近距离没有合适目标时返回空以沿用城门目标规则。
-    /// </summary>
     private UnitLogicBase FindStoneThrowerTarget()
     {
         const float minimumTargetDistance = 3f;
@@ -213,7 +204,6 @@ public class MoveState : StateBase
         escapeTime = RvoEscapeConfig.EscapeDuration;
     }
 
-    /// <summary>根据实际避让速度和目标相对方向选择贴边绕行方向，避免使用单位 ID 固定左右。</summary>
     private Vector3 SelectEscapeDirection(Vector3 forward)
     {
         Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
@@ -256,9 +246,6 @@ public class MoveState : StateBase
         searchReqIndex = MapCellManager.Instance.RequestSearch(UnitLogic.CurPos, UnitLogic.NormalSkill.SkillSearchRange, UnitLogic.OtherCampTypeInt);
     }
 
-    /// <summary>
-    /// 在异步索敌结果返回前，先把已经位于敌方城门后方的旧目标切换为敌方城墙。
-    /// </summary>
     private void RedirectBlockedSearchTarget()
     {
         UnitLogicBase target = UnitLogic.SearchTarget;
@@ -297,7 +284,6 @@ public class MoveState : StateBase
         return false;
     }
 
-    /// <summary>判断当前单位是否为使用独立攻击流程的弓手。</summary>
     private bool IsArcherUnit()
     {
         return UnitLogic.SoliderCfg != null

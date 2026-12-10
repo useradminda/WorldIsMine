@@ -1,5 +1,4 @@
-
-using ZTools;
+﻿using ZTools;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -37,7 +36,7 @@ public class UnitManager : Singleton<UnitManager>, IManager
         public List<Vector3> SpawnPoints;
         public BattlePlayer OwnerPlayer;
     }
-  
+
     public void ManagerInit()
     {
         redWallLogic = UnitFactory.CreateWall(ECampType.Red);
@@ -49,9 +48,6 @@ public class UnitManager : Singleton<UnitManager>, IManager
         BattlePanel.Instance?.RefreshWaitingSoldierCount();
     }
 
-    /// <summary>
-    /// 设置出生点配置，用于计算红蓝双方城墙位置。
-    /// </summary>
     public void SetBornConfig(BornConfig config)
     {
         bornConfig = config;
@@ -65,12 +61,6 @@ public class UnitManager : Singleton<UnitManager>, IManager
         redWallCenter = bornConfig.RedCityLogicPoint.transform.position;
         blueWallCenter = bornConfig.BlueCityLogicPoint.transform.position;
 
-        // 城门模型位置和城门逻辑位置分离：
-        // CityDoorPoint 只负责模型显示，攻击搜索/命中仍使用原来的出生点逻辑位置。
-        //redWallCenter = bornConfig.GetBornPoint(ECampType.Red)
-        //    + bornConfig.GetForward(ECampType.Red) * 2f;
-        //blueWallCenter = bornConfig.GetBornPoint(ECampType.Blue)
-        //    + bornConfig.GetForward(ECampType.Blue) * 2f;
     }
 
     public void ManagerUpdate(float dt)
@@ -106,7 +96,6 @@ public class UnitManager : Singleton<UnitManager>, IManager
         return count;
     }
 
-    /// <summary>获取指定阵营等待队列中的士兵数量，不包含英雄请求。</summary>
     public int GetWaitingSoldierCount(ECampType campType)
     {
         int count = 0;
@@ -156,9 +145,6 @@ public class UnitManager : Singleton<UnitManager>, IManager
         return campType == ECampType.Red ? redWallLogic : blueWallLogic;
     }
 
-    /// <summary>
-    /// 获取指定阵营的玩家逻辑对象，用作全局技能的攻击来源。
-    /// </summary>
     public UnitLogicBase GetPlayerLogic(ECampType campType)
     {
         if (campType == ECampType.Red)
@@ -179,9 +165,6 @@ public class UnitManager : Singleton<UnitManager>, IManager
         return blueWallCenter;
     }
 
-    /// <summary>
-    /// 获取用于出生点避让的城墙显示中心；出生避让应以城门模型位置为准。
-    /// </summary>
     public Vector3 GetWallSpawnCenter(ECampType campType)
     {
         return bornConfig != null
@@ -273,16 +256,6 @@ public class UnitManager : Singleton<UnitManager>, IManager
         BattlePlayerManager.Instance.Reset();
     }
 
-    //// 增加一个Unit
-    //public UnitLogicBase AddUnit(UnitLogicBase unit)
-    //{
-    //    UnitList.Add(unit);
-    //    return unit;
-    //}
-
-    /// <summary>
-    /// 清理本场战斗的单位逻辑、玩家归属和等待队列，同时保留逻辑对象以供下一场复用。
-    /// </summary>
     public void ClearBattleUnits()
     {
         ClearWaiting();
@@ -310,9 +283,6 @@ public class UnitManager : Singleton<UnitManager>, IManager
         return unit;
     }
 
-    /// <summary>
-    /// 将循环复用的单位重新登记到阵营逻辑列表，避免重新开始后阵营列表丢失。
-    /// </summary>
     public void RegisterReusedUnit(UnitLogicBase unit)
     {
         if (unit == null)
@@ -327,7 +297,6 @@ public class UnitManager : Singleton<UnitManager>, IManager
         }
     }
 
-    /// <summary>获取指定阵营创建过的全部士兵逻辑对象，包含已经死亡并等待复用的对象。</summary>
     public List<UnitLogicBase> GetCampUnitList(ECampType campType)
     {
         return campType == ECampType.Red ? redUnitList : blueUnitList;

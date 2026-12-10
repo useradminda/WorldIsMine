@@ -1,11 +1,7 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 战场自动滚木控制器。
-/// 按阵营独立计时，周期性调用全局技能管理器发射一批滚木。
-/// </summary>
 public class BattleAutoGlobalWoodController : MonoBehaviour
 {
     [Serializable]
@@ -51,9 +47,6 @@ public class BattleAutoGlobalWoodController : MonoBehaviour
         public float NextCastTime;
     }
 
-    /// <summary>
-    /// 由战斗引擎初始化自动滚木配置和倒计时。
-    /// </summary>
     public void Initialize(BattleEngine engine)
     {
         if (battleEngine != null)
@@ -90,9 +83,6 @@ public class BattleAutoGlobalWoodController : MonoBehaviour
         initialized = runtimeEntries.Count > 0;
     }
 
-    /// <summary>
-    /// 推进自动滚木计时并在到点时释放一批滚木。
-    /// </summary>
     private void Update()
     {
         if (!initialized || battleFinished || battleEngine == null || !battleEngine.IsBattleStarted)
@@ -123,9 +113,6 @@ public class BattleAutoGlobalWoodController : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// 检查自动滚木配置是否具备有效的技能和时间参数。
-    /// </summary>
     private bool IsValidConfig(AutoWoodEntry config)
     {
         return config != null
@@ -136,17 +123,11 @@ public class BattleAutoGlobalWoodController : MonoBehaviour
             && config.projectileCount > 0;
     }
 
-    /// <summary>
-    /// 标记战斗结束，停止后续自动滚木。
-    /// </summary>
     private void OnBattleFinished(ECampType winnerCamp)
     {
         battleFinished = true;
     }
 
-    /// <summary>
-    /// 清理战斗事件订阅。
-    /// </summary>
     private void OnDestroy()
     {
         if (battleEngine != null)
@@ -155,9 +136,6 @@ public class BattleAutoGlobalWoodController : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// 在 Inspector 修改配置时限制时间、数量和间隔范围。
-    /// </summary>
     private void OnValidate()
     {
         for (int i = 0; i < entries.Count; i++)

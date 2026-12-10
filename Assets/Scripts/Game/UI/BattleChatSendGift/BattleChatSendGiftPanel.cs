@@ -1,9 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// 聊天区模拟送礼面板。
-/// 挂在审核用聊天界面上，每次模拟送礼生成一条聊天记录，并通过 BattlePanel 弹出左右两侧的送礼详情。
-/// </summary>
 public class BattleChatSendGiftPanel : MonoBehaviour
 {
     public static BattleChatSendGiftPanel Instance { get; private set; }
@@ -13,7 +9,6 @@ public class BattleChatSendGiftPanel : MonoBehaviour
 
     private bool nextSimulateUseRed = true;
 
-    /// <summary>注册聊天送礼面板单例。</summary>
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -25,7 +20,6 @@ public class BattleChatSendGiftPanel : MonoBehaviour
         Instance = this;
     }
 
-    /// <summary>销毁时清理单例。</summary>
     private void OnDestroy()
     {
         if (Instance == this)
@@ -34,7 +28,6 @@ public class BattleChatSendGiftPanel : MonoBehaviour
         }
     }
 
-    /// <summary>按礼物配置编号模拟一次送礼，红蓝轮流，数量为 1。礼物表接入前只保存编号。</summary>
     public void SimulateSendGift(int giftCfgId)
     {
         ECampType campType = nextSimulateUseRed ? ECampType.Red : ECampType.Blue;
@@ -42,7 +35,6 @@ public class BattleChatSendGiftPanel : MonoBehaviour
         SimulateSendGift(giftCfgId, campType, 1);
     }
 
-    /// <summary>按礼物配置编号、阵营和数量模拟一次送礼，并弹出该阵营的送礼详情。</summary>
     public void SimulateSendGift(int giftCfgId, ECampType campType, int giftCount)
     {
         int count = giftCount > 0 ? giftCount : 1;
@@ -51,7 +43,6 @@ public class BattleChatSendGiftPanel : MonoBehaviour
         BattlePanel.Instance?.EnqueuePlayerSendGift(campType, player, giftCfgId, count);
     }
 
-    /// <summary>在聊天根节点下生成一条送礼记录。</summary>
     private void CreateChatGift(BattlePlayer player, int giftCfgId, int giftCount)
     {
         BattleChatSendGiftItem item = Instantiate(chatGiftItemPrefab, chatGiftRoot);

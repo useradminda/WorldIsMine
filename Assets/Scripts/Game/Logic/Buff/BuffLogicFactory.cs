@@ -2,7 +2,7 @@ using UnityEngine;
 
 public static class BuffLogicFactory
 {
-    /// <summary>根据BuffCfg.tyep创建对应的Buff逻辑。</summary>
+
     public static BuffLogicBase Create(
         int buffCfgId,
         UnitLogicBase unitLogic,

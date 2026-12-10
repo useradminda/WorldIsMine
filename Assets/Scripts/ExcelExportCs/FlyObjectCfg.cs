@@ -60,5 +60,5 @@ public class FlyObjectCfg
 	public string arrivePrefab;
 	public int triggerDamageCount;
 	public string flyParam;
-	
+
 }

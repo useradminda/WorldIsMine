@@ -1,6 +1,5 @@
 using UnityEngine;
 
-/// <summary>根据 SkillCfg.skillType 创建运行时技能逻辑。</summary>
 public static class SkillFactory
 {
     public const string NormalCloseSkillType = "normalClose";

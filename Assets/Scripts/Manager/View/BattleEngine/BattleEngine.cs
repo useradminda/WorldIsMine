@@ -1,4 +1,4 @@
-using Nebukam.ORCA;
+﻿using Nebukam.ORCA;
 using OfficeOpenXml.FormulaParsing.Excel.Functions.Math;
 using System.Collections;
 using System.Collections.Generic;
@@ -6,18 +6,18 @@ using System;
 using Unity.Mathematics;
 using UnityEngine;
 using ZTools;
-// 战斗引擎
+
 public class BattleEngine : MonoSingleton<BattleEngine>
 {
-    // 场地碰撞配置
+
     public ObstacleConfig ObstacleConfigIns;
-    // 出生位置
+
     public BornConfig BornConfigIns;
-    // 战场自动出兵控制器
+
     public BattleAutoSpawnController AutoSpawnController;
-    // 战场中线投石控制器
+
     public BattleCenterStoneController CenterStoneController;
-    // 战场自动滚木控制器
+
     public BattleAutoGlobalWoodController AutoGlobalWoodController;
 
     [Header("交战示意特效")]
@@ -59,14 +59,13 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         StartBattle();
     }
 
-    // Update is called once per frame
     void Update()
     {
         if (battleInit == false)
             return;
         if (battleFinished || !battleStarted)
             return;
-       
+
         UnitManager.Instance.ManagerUpdate(Time.deltaTime);
         RvoManager.Instance.ManagerUpdate(Time.deltaTime);
         MapCellManager.Instance.ManagerUpdate(Time.deltaTime);
@@ -80,7 +79,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         }
 
         UnitViewManager.Instance.ManagerUpdate(Time.deltaTime);
-        BattleClashEffectManager.Instance.ManagerUpdate(Time.deltaTime);  
+        BattleClashEffectManager.Instance.ManagerUpdate(Time.deltaTime);
         OperateManager.Instance.UpdateInput();
     }
 
@@ -93,7 +92,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
 
         MapCellManager.Instance.ManagerLateUpdate(Time.deltaTime);
         RvoManager.Instance.ManagerLateUpdate(Time.deltaTime);
-        // 必须在 RVO 本帧计算完成后处理英雄重生，避免旧 Agent 位置覆盖重生位置。
+
         heroReviveManager?.ManagerUpdate(Time.deltaTime);
         UnitManager.Instance.ManagerLateUpdate(Time.deltaTime);
         ProjectileJobManager.Instance.ManagerLateUpdate(Time.deltaTime);
@@ -127,9 +126,6 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         Debug.Log($"Battle finished. DestroyedWall={destroyedWallCamp}, Winner={winnerCamp}");
     }
 
-    /// <summary>
-    /// 开始战斗并激活预先创建的单位逻辑。
-    /// </summary>
     public bool StartBattle()
     {
         if (!battleInit || battleFinished || battleStarted)
@@ -154,9 +150,6 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         return true;
     }
 
-    /// <summary>
-    /// 激活单个单位的战斗状态，骑士进入冲锋，其余单位进入移动。
-    /// </summary>
     private void ActivateUnit(UnitLogicBase unitLogic)
     {
         if (unitLogic.SoliderCfg != null && unitLogic.SoliderCfg.unitType == 3)
@@ -169,9 +162,6 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         }
     }
 
-    /// <summary>
-    /// 记录胜利阵营，先按充值分配积分池和本场胜点，再通知胜利界面和其他战斗表现系统。
-    /// </summary>
     public void Victory(ECampType winnerCamp)
     {
         if (battleFinished)
@@ -190,7 +180,6 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         BattleFinishedFunction?.Invoke(winnerCamp);
     }
 
-    /// <summary>战斗时间结束时比较双方城池剩余血量并结算胜负。</summary>
     private void OnBattleTimeReached()
     {
         if (battleFinished)
@@ -210,9 +199,6 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         Victory(redRate >= blueRate ? ECampType.Red : ECampType.Blue);
     }
 
-    /// <summary>
-    /// 检查双方城门状态并在城门被摧毁时触发胜利流程。
-    /// </summary>
     public void JudgeBattleResult()
     {
         if (battleFinished)
@@ -232,9 +218,6 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         }
     }
 
-    /// <summary>
-    /// 清理本场战斗的逻辑、表现、搜索、RVO、飞行器和投射物数据。
-    /// </summary>
     public void ClearBattle()
     {
         if (!battleInit)
@@ -264,9 +247,6 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         FootSmokeManager.Instance.ManagerDestroy();
     }
 
-    /// <summary>
-    /// 清理上一局并重新初始化整场战斗，供重新开始按钮调用。
-    /// </summary>
     public bool RestartBattle()
     {
         if (!battleInit)
@@ -355,7 +335,6 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         BattlePanel.Instance?.RefreshCityHp();
     }
 
-    // 创建单位
     public List<UnitLogicBase> CreateUnit(int cfgId, ECampType campType, int count)
     {
         collectingCreatedUnits = new List<UnitLogicBase>();
@@ -365,7 +344,6 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         return result;
     }
 
-    /// <summary>?????????????</summary>
     public List<UnitLogicBase> CreateUnit(int cfgId, ECampType campType, int count, BattlePlayer ownerPlayer)
     {
         collectingCreatedUnits = new List<UnitLogicBase>();
@@ -375,29 +353,21 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         return result;
     }
 
-    /// <summary>
-    /// 在指定出生点创建一个普通单位，供自动出兵系统使用。
-    /// </summary>
     public void CreateUnitAtPoint(int cfgId, ECampType campType, Vector3 spawnPoint, Vector3 spawnForward)
     {
         CreateUnitInternal(cfgId, campType, 1, false, true, spawnPoint, spawnForward, null, null);
     }
 
-    /// <summary>在指定出生点为指定玩家召唤一个单位。</summary>
     public void CreateUnitAtPoint(int cfgId, ECampType campType, Vector3 spawnPoint, Vector3 spawnForward, BattlePlayer ownerPlayer)
     {
         CreateUnitInternal(cfgId, campType, 1, false, true, spawnPoint, spawnForward, null, ownerPlayer);
     }
 
-    /// <summary>
-    /// 按召唤技能提供的出生点列表创建援军。
-    /// </summary>
     public void CreateReinforcementUnits(int cfgId, ECampType campType, List<Vector3> spawnPoints, Vector3 spawnForward)
     {
         CreateUnitInternal(cfgId, campType, spawnPoints.Count, true, true, Vector3.zero, spawnForward, spawnPoints, null);
     }
 
-    /// <summary>使用指定出生点列表为指定玩家召唤援军。</summary>
     public void CreateReinforcementUnits(int cfgId, ECampType campType, List<Vector3> spawnPoints, Vector3 spawnForward, BattlePlayer ownerPlayer)
     {
         CreateUnitInternal(cfgId, campType, spawnPoints.Count, true, true, Vector3.zero, spawnForward, spawnPoints, ownerPlayer);
@@ -447,10 +417,10 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         float unitRadius = soliderCfg != null ? soliderCfg.radius : 1.5f;
         bool isHeroConfig = UnitFactory.IsHero(cfgId);
         bool isKnightConfig = soliderCfg != null && soliderCfg.unitType == 3;
-        // 自动出兵和其他显式指定出生点的请求直接使用传入位置，不参与玩家召唤的三点循环。
+
         bool useInfantrySpawnSegments = !hasSpawnPoint && !isReinforcement && !isHeroConfig && !isKnightConfig;
         int infantrySpawnSegment = useInfantrySpawnSegments ? GetNextInfantrySpawnSegment(campType) : 1;
-       
+
         for (int i = 0; i < creatableCount; i++)
         {
             bool isHero = isHeroConfig;
@@ -468,7 +438,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
             UnitLogicBase unitLogic = UnitFactory.GetUnitCatch(cfgId, bornPoint, forward, campType, isReinforcement, ownerPlayer);
 
             if(unitLogic == null)
-            { 
+            {
                 unitLogic = UnitFactory.CreateUnit(cfgId, forward, campType, UnitManager.Instance.UnitList.Count, isReinforcement, ownerPlayer);
                 if (unitLogic == null)
                 {
@@ -490,12 +460,12 @@ public class BattleEngine : MonoSingleton<BattleEngine>
             UnitView unityView = UnitViewFactory.CreateUnitView(unitLogic.SoliderCfg.prefab, bornPoint, forward, unitLogic);
             UnitViewManager.Instance.AddUnitViewImmediately(unityView, true);
             unitLogic.BindUnitView(unityView);
-            // 出生流程最后再次写入位置，防止复用 Agent 在绑定 View 或加入 RVO 后恢复旧死亡位置。
+
             unitLogic.Agenter.pos = bornPoint;
             unitLogic.Agenter.DirtyPos = true;
             unitLogic.Agenter.prefVelocity = Vector3.zero;
             unitLogic.Agenter.velocity = Vector3.zero;
-            // 新单位绑定 View 后再次标记位置变更，确保 RVO 和 View 都使用本次出生点。
+
             collectingCreatedUnits?.Add(unitLogic);
             if (isHero)
             {
@@ -521,7 +491,6 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         return creatableCount;
     }
 
-    // 获取创建位置点
     private Vector3 GetCreatePoint(
         Vector3 bornPoint,
         Vector3 forward,
@@ -543,7 +512,6 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         return bornPoint + rowOffset + columnOffset;
     }
 
-    /// <summary>获取下一次非骑兵士兵召唤使用的三分区索引。</summary>
     private int GetNextInfantrySpawnSegment(ECampType campType)
     {
         if (campType == ECampType.Red)
@@ -558,7 +526,6 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         return blueSegment;
     }
 
-    /// <summary>在出生位置三分区中生成非骑兵士兵的五列竖向队形。</summary>
     private Vector3 GetInfantryCreatePoint(
         Vector3 bornPoint,
         Vector3 forward,
@@ -580,9 +547,6 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         return bornPoint + right * segmentOffset + columnOffset + rowOffset;
     }
 
-    /// <summary>
-    /// 在阵营城门逻辑位置生成英雄，并在战场横向合法范围内随机分配 X 轴位置。
-    /// </summary>
     private Vector3 GetHeroCreatePoint(ECampType campType, Vector3 forward, float unitRadius)
     {
         Vector3 logicDoorPoint = BornConfigIns.GetCityLogicPoint(campType);
@@ -598,7 +562,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         {
             Debug.LogError("没有出生位置信息");
             return false;
-        } 
+        }
 
         UnitManager.Instance.SetBornConfig(BornConfigIns);
         UnitManager.Instance.ManagerInit();
@@ -610,7 +574,6 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         GlobalSkillManager.Instance.ManagerInit();
         GlobalSkillManager.Instance.SetBornConfig(BornConfigIns);
 
-        
         UnitManager.Instance.SetSpawnHandler(CreateAvailableUnits);
         UnitManager.Instance.WallDestroyed += OnWallDestroyed;
 

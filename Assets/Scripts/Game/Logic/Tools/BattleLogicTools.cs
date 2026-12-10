@@ -2,10 +2,10 @@ using System.Collections.Generic;
 
 public static class BattleLogicTools
 {
-     // 查询结果
+
     private static IEnumerable<KDInfo> queryResult = new List<KDInfo>();
     private static List<UnitLogicBase> unitLogicList = new List<UnitLogicBase>();
-    
+
     public static List<UnitLogicBase> SearchNotMyCampUnits(float x, float z, float range, ECampType campType, bool single = false)
     {
         unitLogicList.Clear();
@@ -21,7 +21,6 @@ public static class BattleLogicTools
         return unitLogicList;
     }
 
-    //
     public static List<UnitLogicBase> SearchMyCampUnits(float x, float z, float range, ECampType campType, bool single = false)
     {
         unitLogicList.Clear();
@@ -43,7 +42,7 @@ public static class BattleLogicTools
         return unitLogicList;
     }
 
-    public static List<UnitLogicBase> GetAllUnitEnemyCampUnits() 
+    public static List<UnitLogicBase> GetAllUnitEnemyCampUnits()
     {
         unitLogicList.Clear();
         return unitLogicList;

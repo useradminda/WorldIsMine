@@ -1,14 +1,12 @@
-
 using UnityEngine;
 
 public class TornadoDieComponent : DieBaseComponent
 {
     [Header("旋转")]
-    public float rotateSpeed = 720f;          // 绕中心旋转速度
+    public float rotateSpeed = 720f;
 
     [Header("自身旋转")]
     public Vector3 selfRotateSpeed = new Vector3(0f, 720f, 0f);
-   
 
     [Header("扩散")]
     public float startRadius = 0.8f;
@@ -21,7 +19,7 @@ public class TornadoDieComponent : DieBaseComponent
     public float dieDuration = 2f;
 
     private Vector3 center;
-   // private Vector3 oriAng;
+
     private float angle;
     private float height;
     private float radius;
@@ -29,14 +27,11 @@ public class TornadoDieComponent : DieBaseComponent
     private bool dieState = false;
     private float dieTime;
 
-
-
-    // 进入死亡状态
     protected override void EnterDieState()
     {
 
-        center = transform.position;// childTrans.localPosition;
-        //oriAng = childTrans.localEulerAngles;
+        center = transform.position;
+
         angle = Random.Range(0f, 360f);
         height = 0f;
         radius = startRadius;
@@ -69,8 +64,7 @@ public class TornadoDieComponent : DieBaseComponent
         if (dieTime <= 0f)
         {
             dieState = false;
-            //childTrans.localPosition = center;
-            //childTrans.localEulerAngles = oriAng;
+
             CycleUnitView();
         }
     }

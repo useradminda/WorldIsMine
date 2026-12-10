@@ -2,10 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 角色网格切片工具，按三角形中心的随机空间分区生成多个碎片，并保留原始 UV 与法线。
-/// 适用于冰冻角色死亡时的碎裂表现，也可以被其他需要网格碎片的死亡效果复用。
-/// </summary>
 public static class MeshSplitUtility
 {
     private const int MaxPooledPieceCount = 256;
@@ -16,9 +12,6 @@ public static class MeshSplitUtility
     private static readonly Stack<Mesh> BakedMeshPool = new Stack<Mesh>();
     private static readonly Dictionary<MaterialCacheKey, Material> MaterialCache = new Dictionary<MaterialCacheKey, Material>();
 
-    /// <summary>
-    /// 从本地对象池获取碎片根节点，用于承载本次死亡表现生成的全部碎片。
-    /// </summary>
     public static GameObject AcquirePiecesRoot(string objectName, Vector3 position)
     {
         GameObject root = null;
@@ -44,9 +37,6 @@ public static class MeshSplitUtility
         return root;
     }
 
-    /// <summary>
-    /// 将碎片根节点放回本地对象池，超过缓存上限时直接销毁。
-    /// </summary>
     public static void RecyclePiecesRoot(GameObject root)
     {
         if (root == null)
@@ -65,9 +55,6 @@ public static class MeshSplitUtility
         UnityEngine.Object.Destroy(root);
     }
 
-    /// <summary>
-    /// 创建指定数量的角色网格碎片。SkinnedMeshRenderer 会先烘焙为当前帧网格，避免碎片继续受骨骼动画驱动。
-    /// </summary>
     public static List<MeshSplitPiece> CreatePieces(GameObject sourceRoot, Transform piecesRoot, int pieceCount, Shader shardShader, int randomSeed)
     {
         List<MeshSplitPiece> pieces = new List<MeshSplitPiece>();
@@ -128,9 +115,6 @@ public static class MeshSplitUtility
         return pieces;
     }
 
-    /// <summary>
-    /// 从本地对象池获取用于 SkinnedMeshRenderer 烘焙的临时网格。
-    /// </summary>
     private static Mesh AcquireBakedMesh()
     {
         Mesh mesh = null;
@@ -151,9 +135,6 @@ public static class MeshSplitUtility
         return mesh;
     }
 
-    /// <summary>
-    /// 将 SkinnedMeshRenderer 烘焙临时网格放回本地对象池。
-    /// </summary>
     private static void RecycleBakedMesh(Mesh mesh)
     {
         mesh.Clear();
@@ -166,9 +147,6 @@ public static class MeshSplitUtility
         UnityEngine.Object.Destroy(mesh);
     }
 
-    /// <summary>
-    /// 将单个源网格按随机空间种子分组，并创建对应的碎片对象。
-    /// </summary>
     private static void CreateSourcePieces(
         Mesh sourceMesh,
         Matrix4x4 localToWorld,
@@ -248,9 +226,6 @@ public static class MeshSplitUtility
         }
     }
 
-    /// <summary>
-    /// 根据三角形中心选择不重复的随机种子，保证每个碎片至少包含一个三角形。
-    /// </summary>
     private static int[] SelectSeedTriangles(Vector3[] centers, int count, System.Random random)
     {
         int[] seeds = new int[count];
@@ -270,9 +245,6 @@ public static class MeshSplitUtility
         return seeds;
     }
 
-    /// <summary>
-    /// 判断三角形是否已经作为某个碎片的种子使用。
-    /// </summary>
     private static bool ContainsSeed(int[] seeds, int triangleIndex)
     {
         for (int i = 0; i < seeds.Length; i++)
@@ -286,9 +258,6 @@ public static class MeshSplitUtility
         return false;
     }
 
-    /// <summary>
-    /// 创建一个碎片对象，复制顶点、法线、UV 和三角形索引，确保原始纹理在碎片上保持正确映射。
-    /// </summary>
     private static void CreatePiece(
         Mesh sourceMesh,
         Matrix4x4 localToWorld,
@@ -348,9 +317,6 @@ public static class MeshSplitUtility
         pieces.Add(new MeshSplitPiece(pieceObject, meshRenderer, shardMaterial));
     }
 
-    /// <summary>
-    /// 从本地对象池获取碎片对象，首次使用时创建 Mesh、MeshFilter 和 MeshRenderer。
-    /// </summary>
     private static GameObject AcquirePieceObject(string objectName, out MeshFilter meshFilter, out MeshRenderer meshRenderer)
     {
         GameObject pieceObject = null;
@@ -377,9 +343,6 @@ public static class MeshSplitUtility
         return pieceObject;
     }
 
-    /// <summary>
-    /// 将碎片对象放回本地对象池，清空运行时网格和渲染参数供下一次碎裂复用。
-    /// </summary>
     public static void RecyclePiece(MeshSplitPiece piece)
     {
         if (piece == null || piece.GameObject == null)
@@ -410,9 +373,6 @@ public static class MeshSplitUtility
         UnityEngine.Object.Destroy(piece.GameObject);
     }
 
-    /// <summary>
-    /// 按 Shader、角色纹理、冰冻纹理和原颜色缓存共享碎片材质，避免每块碎片分别创建材质实例。
-    /// </summary>
     private static Material GetSharedShardMaterial(Material sourceMaterial, Shader shardShader)
     {
         Texture sourceTexture = null;
@@ -465,7 +425,7 @@ public static class MeshSplitUtility
         }
 
         material = new Material(shardShader);
-        // 开启 GPU Instancing，使相同碎片网格和材质可以使用实例化绘制。
+
         material.enableInstancing = true;
         material.name = "IceShard_Shared_" + cacheKey.TextureId;
         if (sourceTexture != null && material.HasProperty("_MainTex"))
@@ -496,9 +456,6 @@ public static class MeshSplitUtility
         return material;
     }
 
-    /// <summary>
-    /// 共享碎片材质的缓存键，使用 Shader、纹理和颜色区分不同角色材质。
-    /// </summary>
     private readonly struct MaterialCacheKey : IEquatable<MaterialCacheKey>
     {
         public readonly int ShaderId;
@@ -506,15 +463,11 @@ public static class MeshSplitUtility
         public readonly int IceTextureId;
         public readonly Color Color;
 
-        /// <summary>兼容旧的材质缓存键创建方式。</summary>
         public MaterialCacheKey(Shader shader, Texture texture, Color color)
             : this(shader, texture, null, color)
         {
         }
 
-        /// <summary>
-        /// 创建共享碎片材质缓存键。
-        /// </summary>
         public MaterialCacheKey(Shader shader, Texture texture, Texture iceTexture, Color color)
         {
             ShaderId = shader.GetInstanceID();
@@ -523,9 +476,6 @@ public static class MeshSplitUtility
             Color = color;
         }
 
-        /// <summary>
-        /// 判断两个缓存键是否对应同一份材质参数。
-        /// </summary>
         public bool Equals(MaterialCacheKey other)
         {
             return ShaderId == other.ShaderId
@@ -534,17 +484,11 @@ public static class MeshSplitUtility
                 && Color.Equals(other.Color);
         }
 
-        /// <summary>
-        /// 判断对象是否为相同材质缓存键。
-        /// </summary>
         public override bool Equals(object obj)
         {
             return obj is MaterialCacheKey other && Equals(other);
         }
 
-        /// <summary>
-        /// 生成材质缓存键哈希值。
-        /// </summary>
         public override int GetHashCode()
         {
             unchecked
@@ -559,18 +503,12 @@ public static class MeshSplitUtility
     }
 }
 
-/// <summary>
-/// 单个冰冻碎片的对象、渲染器和运行时材质引用，供 SplitDieComponent 驱动与清理。
-/// </summary>
 public sealed class MeshSplitPiece
 {
     public readonly GameObject GameObject;
     public readonly Renderer Renderer;
     public readonly Material Material;
 
-    /// <summary>
-    /// 保存碎片运行时对象及其材质引用。
-    /// </summary>
     public MeshSplitPiece(GameObject gameObject, Renderer renderer, Material material)
     {
         GameObject = gameObject;

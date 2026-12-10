@@ -3,19 +3,15 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-/// <summary>
-/// 多发随机贝塞尔轨迹追踪飞行器。
-/// 适用于多发追踪弹或曲线弹幕，flyParam 配置发射数量和发射间隔，每发独立追踪同一目标。
-/// </summary>
 public class PointToPointFlyObject : FlyObjectLogicBase
 {
-    // 贝塞尔控制点相对起止线的横向最小偏移，-10 表示向一侧偏移 10 米。
+
     private const float ConfigControlSideMin = -10f;
-    // 贝塞尔控制点相对起止线的横向最大偏移，10 表示向另一侧偏移 10 米。
+
     private const float ConfigControlSideMax = 10f;
-    // 贝塞尔控制点的最小向上高度，单位为世界坐标米。
+
     private const float ConfigControlHeightMin = 1f;
-    // 贝塞尔控制点的最大向上高度，单位为世界坐标米。
+
     private const float ConfigControlHeightMax = 8f;
 
     private sealed class Projectile
@@ -77,7 +73,6 @@ public class PointToPointFlyObject : FlyObjectLogicBase
             return;
         }
 
-        // 第一发使用攻击状态已经锁定的目标，后续飞弹在自己的发射时刻独立搜索。
         for (int i = 0; i < count; i++)
         {
             Projectile projectile = new Projectile
@@ -176,9 +171,6 @@ public class PointToPointFlyObject : FlyObjectLogicBase
         if (!anyAlive) Die();
     }
 
-    /// <summary>
-    /// 读取每颗飞弹独立提交的目标搜索结果，并为其分配未被占用的敌人。
-    /// </summary>
     public override void FlyObjectLateUpdate(float dt)
     {
         if (destroyed)
@@ -227,9 +219,6 @@ public class PointToPointFlyObject : FlyObjectLogicBase
         }
     }
 
-    /// <summary>
-    /// 为当前飞弹提交一次独立敌人搜索请求。
-    /// </summary>
     private int RequestProjectileTargetSearch()
     {
         float searchRange = mSkillLogic != null && mSkillLogic.SkillCfg != null
@@ -241,9 +230,6 @@ public class PointToPointFlyObject : FlyObjectLogicBase
             mAtkUnitLogic.OtherCampTypeInt);
     }
 
-    /// <summary>
-    /// 从当前飞弹的搜索结果中选择尚未被其他飞弹占用的存活敌人。
-    /// </summary>
     private UnitLogicBase FindUnusedTarget()
     {
         for (int i = 0; i < searchResultList.Count; i++)
@@ -267,9 +253,6 @@ public class PointToPointFlyObject : FlyObjectLogicBase
         return null;
     }
 
-    /// <summary>
-    /// 校验飞弹目标仍是发射时记录的同一个单位，避免槽位回收复用后误伤新单位。
-    /// </summary>
     private static bool IsProjectileTargetValid(Projectile projectile)
     {
         if (projectile.target == null || projectile.target.IsDead || projectile.target.UId != projectile.targetUid)
@@ -277,7 +260,6 @@ public class PointToPointFlyObject : FlyObjectLogicBase
             return false;
         }
 
-        // 城门是独立逻辑对象，不在普通 UnitList 中，使用对象引用和 UID 校验即可。
         if (projectile.target.UnitType == EUnitType.Wall)
         {
             return true;
@@ -306,9 +288,6 @@ public class PointToPointFlyObject : FlyObjectLogicBase
         UnitFactory.RemoveFlyObjectLogic(this);
     }
 
-    /// <summary>
-    /// 为单发飞弹创建独立的随机贝塞尔控制点，控制横向偏移和抛物线高度。
-    /// </summary>
     private static Vector3 CreateControlPoint(
         Vector3 start,
         Vector3 target,
@@ -331,9 +310,6 @@ public class PointToPointFlyObject : FlyObjectLogicBase
         return inverse * inverse * start + 2f * inverse * t * control + t * t * end;
     }
 
-    /// <summary>
-    /// 解析飞弹数量和发射间隔，贝塞尔幅度使用脚本顶部配置。
-    /// </summary>
     private static bool TryParseFlyParam(
         string value,
         out int count,

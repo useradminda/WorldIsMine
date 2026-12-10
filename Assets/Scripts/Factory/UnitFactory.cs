@@ -1,4 +1,3 @@
-
 using Nebukam;
 using Nebukam.ORCA;
 using System.Collections.Generic;
@@ -7,7 +6,7 @@ using UnityEngine.SocialPlatforms;
 
 public static class UnitFactory
 {
-    /// <summary>单个阵营允许同时存在的最大士兵数量。</summary>
+
     public const int MaxActiveUnitCountPerCamp = 3000;
     private static int blueUId = 0;
     private static int redUId = 0;
@@ -21,9 +20,6 @@ public static class UnitFactory
     private static int redActiveCount = 0;
     private static int blueActiveCount = 0;
 
-    /// <summary>
-    /// 重置单位循环池、UID和活动数量，为下一场战斗重新建立可复用索引。
-    /// </summary>
     public static void ResetRuntimeState(List<UnitLogicBase> unitList)
     {
         redFreeIndexList.Clear();
@@ -108,7 +104,6 @@ public static class UnitFactory
         return Mathf.Min(requestedCount, totalRemaining);
     }
 
-    // 创建一个单位
     public static UnitLogicBase CreateUnit(
         int cfgId,
         Vector3 moveForward,
@@ -132,7 +127,6 @@ public static class UnitFactory
         return unit;
     }
 
-    // 获取UnitCatch
     public static UnitLogicBase GetUnitCatch(int cfgId,
         Vector3 bornPoint,
         Vector3 moveForward,
@@ -160,7 +154,7 @@ public static class UnitFactory
             }
         }
         unit.CycleUse(cfgId, getUId(campType), moveForward, isReinforcement, ownerPlayer);
-        // 复用逻辑对象时先停用 Agent，避免 RVO 在出生位置重置过程中继续使用死亡位置。
+
         unit.Agenter.navigationEnabled = false;
         unit.Agenter.collisionEnabled = false;
         unit.Agenter.pos = bornPoint;
@@ -170,7 +164,7 @@ public static class UnitFactory
         unit.Agenter.radius = unit.Prop.Radius;
         unit.Agenter.radiusObst = unit.Prop.Radius;
         unit.Agenter.maxNeighbors = 20;
-        unit.Agenter.timeHorizon = 0.3f; /// 0.1f;   // 距离其他代理检查
+        unit.Agenter.timeHorizon = 0.3f;
         unit.Agenter.timeHorizonObst = RvoEscapeConfig.ObstacleTimeHorizon;
         unit.Agenter.saveMaxSpeed = unit.Prop.MaxSpeed;
         unit.Agenter.maxSpeed = unit.Prop.MaxSpeed;
@@ -181,7 +175,6 @@ public static class UnitFactory
         return unit;
     }
 
-    // 创建一个RVO智能体
     public static Agent  CreateAgent(Vector3 bornPoint, Vector3 forward, float radius, float maxSpeed, int myLayer, int[] ignoreLayers)
     {
         Agent agent = Pool.Rent<Agent>();
@@ -191,7 +184,7 @@ public static class UnitFactory
         agent.radius = radius;
         agent.radiusObst = radius;
         agent.maxNeighbors = 20;
-        agent.timeHorizon = 0.3f; //0.1f;   // 距离其他代理检查
+        agent.timeHorizon = 0.3f;
         agent.timeHorizonObst = RvoEscapeConfig.ObstacleTimeHorizon;
         agent.saveMaxSpeed = maxSpeed;
         agent.maxSpeed = maxSpeed;
@@ -199,7 +192,6 @@ public static class UnitFactory
         return agent;
     }
 
-    // 根据单位配置设置RVO占用层和忽略层，忽略层为0时不忽略任何层。
     private static void SetAgentLayers(Agent agent, int myLayer, int[] ignoreLayers)
     {
         agent.layerOccupation = ConvertConfigLayer(myLayer);
@@ -214,7 +206,6 @@ public static class UnitFactory
         }
     }
 
-    // 表格使用从1开始的层编号，转换成ORCA需要的位掩码；0表示不占用或不忽略任何层。
     private static ORCALayer ConvertConfigLayer(int configLayer)
     {
         if (configLayer <= 0 || configLayer > 31)
@@ -240,9 +231,6 @@ public static class UnitFactory
         return unit;
     }
 
-    /// <summary>
-    /// 创建阵营玩家逻辑对象。玩家逻辑不计入士兵数量，也不加入Agent和地图搜索。
-    /// </summary>
     public static UnitLogicBase CreatePlayerLogic(ECampType campType)
     {
         int cfgId = campType == ECampType.Red ? 30001 : 30002;
@@ -251,13 +239,11 @@ public static class UnitFactory
         return new UnitLogicBase(cfgId, uid, campType, Vector3.zero, index);
     }
 
-    // 移除
     public static void RemoveFlyObjectLogic(FlyObjectLogicBase flyObjectLogic)
     {
         FlyObjectManager.Instance.RemoveFlyUnitImmediately(flyObjectLogic);
     }
 
-    // 回收UnitIndex
     public static void RecycleId(ECampType campType, int recycleUnitIndex, bool isHero, bool isReinforcement = false)
     {
         if (!isHero && !isReinforcement)
@@ -276,7 +262,6 @@ public static class UnitFactory
         }
     }
 
-    // 获取回收的UnitIndex
     public static int GetRecycleId(ECampType campType)
     {
         if (campType == ECampType.Red)

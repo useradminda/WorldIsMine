@@ -1,9 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 根据飞行器配置创建并注册运行时飞行器逻辑。
-/// </summary>
 public static class FlyObjectFactory
 {
     public static FlyObjectLogicBase CreateFlyObjectLogic(

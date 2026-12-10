@@ -1,4 +1,3 @@
-
 public enum EStateTyep
 {
     None = 0,
@@ -30,6 +29,6 @@ public abstract class StateBase
     public abstract void UpdateState(float dt);
 
     public abstract void LateUpdateState(float dt);
-  
+
     public abstract void ExitState();
 }

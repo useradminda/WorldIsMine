@@ -9,7 +9,6 @@ public static class BattleLogicDamageTools
             return;
         }
 
-        // uid 涓轰簡unitlogicbase鍙兘浼氳鏇挎崲
         if (beAtkedUnit.UId == beAtkedUid)
         {
             bool wasAlive = !beAtkedUnit.IsDead;
@@ -57,14 +56,14 @@ public static class BattleLogicDamageTools
 
     public static bool IsRestrain(int atkType, int beAtkType)
     {
-        // 鏀诲煄鍣?鑻遍泟涓嶅弬涓庡父瑙勫叺绉嶅厠鍒?        if (atkType == 0 || beAtkType == 0) return false;
+
         if (atkType == 11 || beAtkType == 11) return false;
         if (atkType == 101 || beAtkType == 101) return false;
 
-        if (atkType == 1 && beAtkType == 2) return true; // 鍒€鍏嬫灙
-        if (atkType == 2 && beAtkType == 3) return true; // 鏋厠楠?        if (atkType == 3 && beAtkType == 1) return true; // 楠戝厠鍒€
+        if (atkType == 1 && beAtkType == 2) return true;
+        if (atkType == 2 && beAtkType == 3) return true;
         if (atkType == 101) return true;
-        if (atkType == 11 && beAtkType == 1001) return true; // 鏀诲煄 鍏?澧?
+        if (atkType == 11 && beAtkType == 1001) return true;
         return false;
     }
 

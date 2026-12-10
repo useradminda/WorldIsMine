@@ -1,18 +1,13 @@
 using UnityEngine;
 
-/// <summary>
-/// 英雄普攻动画表现组件。
-/// AttackState 负责攻击逻辑，本组件负责命中卡刀、渐进加速恢复以及动画结束后切换 wait。
-/// </summary>
 public class AttackStopComponent : MonoBehaviour
 {
     [SerializeField] private float stopDuration = 0.20f;
-    // 恢复阶段的最高播放速度，从 1 倍速逐渐加速到这个值。
-    // 恢复阶段的动画加速度。动画从 0 倍速开始，最终恢复到正常速度 1 倍。
+
     [SerializeField] private float recoveryAcceleration = 8f;
-    // 停顿结束后的初始播放速度，之后再通过 recoveryAcceleration 加速到 1 倍。
+
     [SerializeField, Range(0f, 1f)] private float recoveryStartSpeed = 0.7f;
-    // 停顿结束后保持 recoveryStartSpeed 的时间，结束后才开始加速。
+
     [SerializeField] private float recoverySlowDuration = 0.2f;
 
     private UnitLogicBase unitLogic;
@@ -50,11 +45,10 @@ public class AttackStopComponent : MonoBehaviour
         stopping = false;
         recovering = false;
         attackAnimationPlaying = true;
-        // 卡刀动画从当前逻辑速度开始，保证动画、攻击状态和攻击冷却使用同一倍率。
+
         actionFlow.SetAnimationSpeed(attacker.LogicRatio);
     }
 
-    /// <summary>普攻命中时调用，只处理动画卡刀，不参与伤害和逻辑状态。</summary>
     public void TryStart(UnitLogicBase attacker)
     {
         if (!attackAnimationPlaying || stopping || recovering
@@ -76,7 +70,6 @@ public class AttackStopComponent : MonoBehaviour
         actionFlow.FreezeAnimationAt(frozenAnimationTime);
     }
 
-    /// <summary>按逻辑速度推进英雄普攻动画，并处理卡刀和恢复阶段。</summary>
     private void Update()
     {
         if (!attackAnimationPlaying)
@@ -93,7 +86,6 @@ public class AttackStopComponent : MonoBehaviour
             return;
         }
 
-        // 麻痹期间保留攻击和卡刀进度，解除后从原进度继续，避免取消流程后计时错位。
         if (unitLogic.LogicRatio <= 0f)
         {
             return;
@@ -148,13 +140,12 @@ public class AttackStopComponent : MonoBehaviour
             }
             else
             {
-                // 每帧推进动画时间，避免反复修改 _AnimLen 导致动画跳帧。
+
                 actionFlow.FreezeAnimationAt(recoveryAnimationTime);
             }
             return;
         }
 
-        // 普通播放阶段累计逻辑动画时间，变速时仍与 AttackState 的攻击时长保持一致。
         animationElapsedTime += Time.deltaTime * unitLogic.LogicRatio;
         if (animationElapsedTime >= attackAnimationLength)
         {
@@ -163,7 +154,6 @@ public class AttackStopComponent : MonoBehaviour
         }
     }
 
-    /// <summary>结束卡刀流程，恢复当前速度并切换到等待动作。</summary>
     private void FinishAttackAnimation()
     {
         if (!attackAnimationPlaying)
@@ -178,7 +168,7 @@ public class AttackStopComponent : MonoBehaviour
         recoveryAnimationTime = 0f;
         recoveryAnimationSpeed = 0f;
         recoverySlowRemainTime = 0f;
-        // 卡刀结束后恢复当前逻辑速度，避免速度 Buff 被重置。
+
         actionFlow.ResumeAnimation();
         actionFlow.SetAnimationSpeed(unitLogic != null ? unitLogic.LogicRatio : 1f);
 

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Diagnostics;
 using Unity.Collections;
 using Unity.Jobs;
@@ -9,13 +9,11 @@ public class MapCellManager : Singleton<MapCellManager>, IManager
 {
     NativeArray<UnitData> units;
 
-    // Cell + Camp -> UnitIndex
     NativeParallelMultiHashMap<int, int> cellMap;
 
     public float cellSize = 10f;
     public float invCellSize;
 
-    // 地图范围
     public float minX = -150f;
     public float maxX = 150f;
 
@@ -25,7 +23,6 @@ public class MapCellManager : Singleton<MapCellManager>, IManager
     public int cellCountX;
     public int cellCountZ;
 
-    // 阵营数量
     public const int CampCount = 2;
 
     int curRequestCount;
@@ -58,26 +55,22 @@ public class MapCellManager : Singleton<MapCellManager>, IManager
             (int)math.ceil(
                 (maxZ - minZ) * invCellSize);
 
-
         units =
             new NativeArray<UnitData>(
                 MaxSearchRequest,
                 Allocator.Persistent,
                 NativeArrayOptions.ClearMemory);
 
-
         cellMap =
             new NativeParallelMultiHashMap<int, int>(
                 MaxSearchRequest * 2,
                 Allocator.Persistent);
-
 
         resultCount =
             new NativeArray<int>(
                 MaxSearchRequest,
                 Allocator.Persistent,
                 NativeArrayOptions.ClearMemory);
-
 
         nearResultIndex =
             new NativeArray<int>(
@@ -91,13 +84,11 @@ public class MapCellManager : Singleton<MapCellManager>, IManager
             Allocator.Persistent,
             NativeArrayOptions.UninitializedMemory);
 
-
         resultIndex =
             new NativeArray<int>(
                 MaxSearchRequest * MaxResult,
                 Allocator.Persistent,
                 NativeArrayOptions.ClearMemory);
-
 
         requests =
             new NativeArray<SearchRequest>(
@@ -105,10 +96,8 @@ public class MapCellManager : Singleton<MapCellManager>, IManager
                 Allocator.Persistent,
                 NativeArrayOptions.ClearMemory);
 
-
         initState = true;
     }
-
 
     public int AddUnit(
         float3 position,
@@ -122,9 +111,7 @@ public class MapCellManager : Singleton<MapCellManager>, IManager
             return -1;
         }
 
-
         int index = unitCount;
-
 
         units[index] =
             new UnitData
@@ -135,13 +122,10 @@ public class MapCellManager : Singleton<MapCellManager>, IManager
                 DeadState = 0,
             };
 
-
         unitCount++;
 
         return index;
     }
-
-   
 
     public int RequestSearch(
         float3 searchPos,
@@ -151,10 +135,8 @@ public class MapCellManager : Singleton<MapCellManager>, IManager
         if (!initState)
             return -1;
 
-
         if (curRequestCount >= MaxSearchRequest)
             return -1;
-
 
         int searchReqIndex =
             curRequestCount;
@@ -173,28 +155,21 @@ public class MapCellManager : Singleton<MapCellManager>, IManager
                 RandomSeed = randomSeed
             };
 
-
         curRequestCount++;
-
 
         return searchReqIndex;
     }
-
 
     public void ExecuteSearch()
     {
         if (!initState)
             return;
 
-
         if (curRequestCount <= 0)
             return;
 
-
         int requestCount =
             curRequestCount;
-
-       // UnityEngine.Debug.Log(requestCount);
 
         JobHandle handle =
             new SearchJob
@@ -234,13 +209,10 @@ public class MapCellManager : Singleton<MapCellManager>, IManager
                 requestCount,
                 64);
 
-
         handle.Complete();
-
 
         curRequestCount = 0;
     }
-
 
     public void GetResult(
         int requestId,
@@ -263,31 +235,26 @@ public class MapCellManager : Singleton<MapCellManager>, IManager
             list.Add(resultIndex[offset + i]);
         }
 
-
         nearestIndex = nearResultIndex[requestId];
 
         randomIndex = randomResultIndex[requestId];
 
     }
 
-
     public void ManagerUpdate(float dt)
     {
         UpdateJob();
-        
-    }
 
+    }
 
     public void ManagerLateUpdate(float dt)
     {
         ExecuteSearch();
     }
 
-
     public void ManagerRefuse()
     {
     }
-
 
     public void ManagerDestroy()
     {
@@ -295,9 +262,6 @@ public class MapCellManager : Singleton<MapCellManager>, IManager
         Dispose();
     }
 
-    /// <summary>
-    /// 清空当前战斗的单位空间索引和待处理搜索请求。
-    /// </summary>
     public void ClearAll()
     {
         if (!initState)
@@ -310,9 +274,6 @@ public class MapCellManager : Singleton<MapCellManager>, IManager
         curRequestCount = 0;
     }
 
-    /// <summary>
-    /// 根据当前单位逻辑池重建搜索空间，用于重新开始战斗后的复用对象恢复。
-    /// </summary>
     public void RebuildFromUnitList()
     {
         if (!initState)
@@ -334,34 +295,27 @@ public class MapCellManager : Singleton<MapCellManager>, IManager
         }
     }
 
-
     private void UpdateJob()
     {
         if (!initState)
             return;
 
-
         cellMap.Clear();
-
 
         if (unitCount <= 0)
             return;
-
 
         for (int i = 0; i < unitCount; i++)
         {
             UnitData unitData =
                 units[i];
 
-
             unitData.Position =
                 UnitManager.Instance
                     .UnitList[i]
                     .CurPos;
 
-
             unitData.UnitIndex = i;
-
 
             unitData.CampType =
                 UnitManager.Instance
@@ -371,11 +325,9 @@ public class MapCellManager : Singleton<MapCellManager>, IManager
             unitData.DeadState = UnitManager.Instance
                     .UnitList[i].IsDead == true ? 1 : 0;
 
-
             units[i] =
                 unitData;
         }
-
 
         JobHandle buildHandle =
             new BuildCellJob
@@ -408,16 +360,13 @@ public class MapCellManager : Singleton<MapCellManager>, IManager
                 unitCount,
                 64);
 
-
         buildHandle.Complete();
     }
-
 
     private void Dispose()
     {
         if (!initState)
             return;
-
 
         units.Dispose();
         cellMap.Dispose();
@@ -427,11 +376,9 @@ public class MapCellManager : Singleton<MapCellManager>, IManager
         nearResultIndex.Dispose();
         randomResultIndex.Dispose();
 
-
         initState = false;
     }
 }
-
 
 public struct UnitData
 {
@@ -441,28 +388,20 @@ public struct UnitData
 
     public float3 CatchPosition;
 
-    // 阵营
     public int CampType;
 
-    // 士兵类型
     public int UnitType;
 
     public int DeadState;
 }
 
-
 public struct SearchRequest
 {
     public float3 SearchPos;
-    // 谁搜索
-    //public int UnitIndex;
 
-    // 搜索半径
     public float Radius;
 
-    // 搜索哪个阵营
     public int SearchCamp;
 
-    // 本次搜索的随机种子
     public uint RandomSeed;
 }

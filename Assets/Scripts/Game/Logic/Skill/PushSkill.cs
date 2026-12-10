@@ -1,10 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 锁定当前敌方目标方向并进入持续冲撞的技能类型。
-/// 适用于英雄向敌方阵营突进；移动由 PushState 负责，持续范围伤害由关联的 aroundArea 飞行器负责。
-/// </summary>
 public class PushSkill : SkillLogicBase
 {
     private const float DefaultSpeedMultiplier = 1.5f;
@@ -30,9 +26,6 @@ public class PushSkill : SkillLogicBase
             && target.UnitType != EUnitType.Wall;
     }
 
-    /// <summary>
-    /// 执行冲撞技能的实际效果，延迟由技能基类统一处理。
-    /// </summary>
     public override void OnSkillDoEffect(UnitLogicBase target, List<int> resultUnitIndexList)
     {
         if (UnitLogic == null || UnitLogic.IsDead)
@@ -40,8 +33,6 @@ public class PushSkill : SkillLogicBase
             return;
         }
 
-        // 延迟释放期间主目标死亡或被回收时，保留冲锋技能本身，方向交给角色当前正方向。
-        // 目标仍然有效时继续锁定目标方向；目标失效时传入空目标，让 PushState 使用 TargetForward。
         if (target != null && !target.IsDead
             && (target.CampType == UnitLogic.CampType || target.UnitType == EUnitType.Wall))
         {

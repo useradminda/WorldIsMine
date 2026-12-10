@@ -2,10 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 单目标投石飞行器。
-/// 适用于普通抛物线石块攻击，由 ProjectileJobManager 驱动到达目标位置后结算一次伤害。
-/// </summary>
 public class StoneFlyObject : FlyObjectLogicBase
 {
     private bool damagePending;
@@ -79,7 +75,7 @@ public class StoneFlyObject : FlyObjectLogicBase
             && !mSearchTargetUnitLogic.IsDead
             && mSearchTargetUnitLogic.UnitType == EUnitType.Wall)
         {
-            // 普攻锁定城门时直接对锁定的城门结算，避免范围搜索遗漏城门逻辑对象。
+
             BattleLogicDamageTools.DoDamage(
                 mAtkUnitLogic,
                 mSearchTargetUnitLogic,
@@ -90,7 +86,7 @@ public class StoneFlyObject : FlyObjectLogicBase
         }
         else
         {
-            // 投石落点可能只有城门逻辑点，范围搜索不会返回城门，因此单独结算城门伤害。
+
             DamageEnemyWallInArea(mTarPos, mSkillLogic.SkillCfg.skillArea);
         }
     }

@@ -5,14 +5,13 @@ public class UnitView : IView
 {
     private readonly System.Collections.Generic.List<RankEffectEntry> rankEffects = new System.Collections.Generic.List<RankEffectEntry>();
 
-    /// <summary>记录一个需要随英雄 View 回收的排行常驻特效。</summary>
     private sealed class RankEffectEntry
     {
         public string PrefabName;
         public GameObject EffectObject;
     }
     private UnitLogicBase unitLogic;
-    /// <summary>获取当前 View 绑定的单位逻辑对象，供死亡表现读取单位类型。</summary>
+
     public UnitLogicBase UnitLogic => unitLogic;
 
     private string prefabName;
@@ -110,7 +109,7 @@ public class UnitView : IView
         stateType = EStateTyep.Idle;
         if (unit != null && unit.Agenter != null)
         {
-            // View 复用时必须清掉上一个单位死亡位置的插值缓存，避免首帧被拉回旧位置。
+
             SnapToPosition(unit.Agenter.pos);
         }
         if (attackStopComp != null)
@@ -120,7 +119,6 @@ public class UnitView : IView
         FootSmokeManager.Instance.StopForUnit(this);
         SlachComp.ExitSlash();
 
-        // 城门是静态单位：只保留渲染和受击闪白，不创建/播放任何 Action 或死亡表现。
         if (unit != null && unit.UnitType == EUnitType.Wall)
         {
             stateType = EStateTyep.Idle;
@@ -133,9 +131,6 @@ public class UnitView : IView
         InitAroundEffect(unit.SoliderCfg.aroundEffect);
     }
 
-    /// <summary>
-    /// 开启或停止攻击 Buff 的金色闪烁表现，并在停止时清理材质属性块。
-    /// </summary>
     public void SetAttackBuffColor(bool enabled)
     {
         if (enabled)
@@ -189,9 +184,6 @@ public class UnitView : IView
         FootSmokeManager.Instance.StopForUnit(this);
     }
 
-    /// <summary>
-    /// 清理单位 View 的临时表现组件，避免缓存复用时继续执行上一单位的死亡逻辑。
-    /// </summary>
     public void ResetForRecycle()
     {
         ClearRankEffects();
@@ -204,7 +196,6 @@ public class UnitView : IView
         }
     }
 
-    /// <summary>根据玩家排行创建周榜和月榜常驻英雄特效。</summary>
     public void RefreshRankEffects(UnitLogicBase logic)
     {
         ClearRankEffects();
@@ -222,7 +213,6 @@ public class UnitView : IView
         }
     }
 
-    /// <summary>创建并挂载一个排行常驻特效。</summary>
     private void CreateRankEffect(string prefabPath)
     {
         if (string.IsNullOrWhiteSpace(prefabPath)) return;
@@ -234,7 +224,6 @@ public class UnitView : IView
         rankEffects.Add(new RankEffectEntry { PrefabName = prefabPath, EffectObject = effectObject });
     }
 
-    /// <summary>回收当前英雄 View 上的所有排行常驻特效。</summary>
     private void ClearRankEffects()
     {
         for (int i = rankEffects.Count - 1; i >= 0; i--)
@@ -254,9 +243,6 @@ public class UnitView : IView
         BeHitSlash(transform.position);
     }
 
-    /// <summary>
-    /// 播放受击闪白、抖动和交战随机特效，支持使用实际受击点。
-    /// </summary>
     public void BeHitSlash(Vector3 hitPoint)
     {
         Vector3 effectPoint = hitPoint.sqrMagnitude > 0.0001f ? hitPoint : transform.position;
@@ -308,8 +294,7 @@ public class UnitView : IView
                     bool wasFrozen = paramsInfo.Length > 2
                         && paramsInfo[2] is bool
                         && (bool)paramsInfo[2];
-                    // 旧调用：只传入死亡类型和受击点，无法知道死亡前是否处于冰冻状态。
-                    // enterDie(dieType, (Vector3)paramsInfo[1]);
+
                     enterDie(dieType, (Vector3)paramsInfo[1], wasFrozen);
                 }
                 unitLogic.StateMachine.ClearStateDirty();
@@ -317,7 +302,6 @@ public class UnitView : IView
         }
     }
 
-    // get dead time
     public float GetDieTime()
     {
         return ActionFlowComponent.GetAnimLen(EActionType.die);
@@ -339,7 +323,6 @@ public class UnitView : IView
         go.GetOrAddComponent<RecycleGobComponent>().SetRecycleGobTime(time, prefabName);
     }
 
-  
     public void PlayAttachEffect(string prefabName, float time, Vector3 localPosition)
     {
         if (string.IsNullOrWhiteSpace(prefabName))
@@ -359,7 +342,6 @@ public class UnitView : IView
         go.GetOrAddComponent<RecycleGobComponent>().SetRecycleGobTime(time, prefabName);
     }
 
-    /// <summary>播放跟随当前角色移动的英雄升级特效。</summary>
     public void PlayHeroLevelUpEffect(string prefabName, float time)
     {
         PlayAttachEffect(prefabName, time, Vector3.zero);
@@ -396,9 +378,6 @@ public class UnitView : IView
         transQ = forceRotation;
     }
 
-    /// <summary>
-    /// 立即同步角色模型位置，供传送等不需要位置插值的逻辑使用。
-    /// </summary>
     public void SnapToPosition(Vector3 position)
     {
         transform.position = position;
@@ -414,19 +393,14 @@ public class UnitView : IView
             return;
         if (unitLogic.Agenter.DirtyPos == true)
         {
-            // Agent 被传送或复用时直接同步位置，禁止从旧单位位置插值到新位置。
+
             SnapToPosition(unitLogic.Agenter.pos);
             unitLogic.Agenter.DirtyPos = false;
             return;
         }
         if (tarPos != transPos)
         {
-            //if ((tarPos - transform.position).sqrMagnitude < 0.0004f)
-            //{
-            //    transform.position = tarPos;
-            //    transPos = transform.position;
-            //}
-            //else
+
             {
                 transform.position = Vector3.Lerp(transform.position, unitLogic.Agenter.pos, dt * 10);
                 transPos = transform.position;
@@ -462,9 +436,6 @@ public class UnitView : IView
         transform.rotation = transQ;
     }
 
-    /// <summary>
-    /// 根据死亡类型创建死亡表现；拥有冰冻 Buff 的角色优先使用碎裂死亡效果。
-    /// </summary>
     private void enterDie(string dieType, Vector3 beHitPoint, bool wasFrozen = false)
     {
         DieBaseComponent dieComp;
@@ -476,15 +447,12 @@ public class UnitView : IView
                 || unitLogic.SoliderCfg.id == 208);
         if (isSiegeVehicle && dieType != "Tornado")
         {
-            // 投石车和冲车死亡时统一使用碎裂表现，避免进入普通倒地动画。
+
             dieComp = gameObject.GetOrAddComponent<SplitDieComponent>();
             dieComp.SetUnitView(this);
             return;
         }
 
-        // 旧逻辑：进入死亡表现后再查询 Buff；此时 Buff 可能已经被 TriggerDie 清理。
-        // bool isFrozen = unitLogic != null
-        //     && unitLogic.BuffLogicMachine.HasBuffType(BuffDefine.EBuffType.Freeze);
         bool isFrozen = wasFrozen || (unitLogic != null
             && unitLogic.BuffLogicMachine.HasBuffType(BuffDefine.EBuffType.Freeze));
         if (isFrozen || dieType == "Split")
@@ -515,7 +483,7 @@ public class UnitView : IView
         }
         else if (dieType == "PushDie")
         {
-            // 骑兵模型通常带有特殊骨骼和翻身动作，PushDie 会造成姿势异常，因此使用普通死亡表现。
+
             if (unitLogic != null && unitLogic.SoliderCfg != null && unitLogic.SoliderCfg.unitType == 3)
             {
                 dieComp = gameObject.GetOrAddComponent<NormalDieComponent>();
@@ -548,8 +516,6 @@ public class UnitView : IView
         }
     }
 
-
-    /// <summary>创建或重新启用角色周身特效，模型缓存复用时不会重复创建。</summary>
     private void InitAroundEffect(string effectPath)
     {
         if (string.IsNullOrEmpty(effectPath))

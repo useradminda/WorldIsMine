@@ -3,11 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-/// <summary>
-/// 矩形范围瞬发技能类型。
-/// 适用于长条形斩击、扇形替代判定和前方区域攻击；释放时立即判定一次，不创建飞行器。
-/// skillParam 格式：矩形前方长度,矩形宽度。
-/// </summary>
 public class RectSkill : SkillLogicBase
 {
     private readonly HashSet<int> damagedUnitIndices = new HashSet<int>();
@@ -22,9 +17,6 @@ public class RectSkill : SkillLogicBase
 
     public override bool RequiresAreaSearch => false;
 
-    /// <summary>
-    /// 执行矩形技能的范围判定和伤害结算。
-    /// </summary>
     public override void OnSkillDoEffect(UnitLogicBase target, List<int> resultUnitIndexList)
     {
         ExecuteRectEffect();
@@ -37,14 +29,13 @@ public class RectSkill : SkillLogicBase
             return;
         }
 
-        // 技能状态在执行技能前已经将角色转向释放方向，这里直接记录本次释放方向。
         castForward = GetCastForward();
         castForward.y = 0f;
         castForward.Normalize();
         damagedUnitIndices.Clear();
 
         int attackDamage = GetAttackDamageSnapshot();
-        // 这是低频瞬发技能，直接遍历敌方阵营列表，保证长矩形范围内的目标全部参与判定。
+
         List<UnitLogicBase> enemyUnits = UnitManager.Instance.GetCampUnitList(
             UnitLogic.CampType == ECampType.Red ? ECampType.Blue : ECampType.Red);
         for (int i = 0; i < enemyUnits.Count; i++)
@@ -106,9 +97,6 @@ public class RectSkill : SkillLogicBase
         return direction.normalized;
     }
 
-    /// <summary>
-    /// 解析矩形技能参数，参数顺序为前方长度、横向宽度。
-    /// </summary>
     private bool TryParseRect(out float length, out float width)
     {
         length = 0f;

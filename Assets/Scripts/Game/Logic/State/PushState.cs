@@ -33,7 +33,7 @@ public class PushState : StateBase
         UnitLogic.SetMoveForward(chargeDirection);
         UnitLogic.TriggerMove();
         UnitLogic.UnitView.EnterState(EStateTyep.Move);
-        // 冲锋开始时立即同步模型朝向，避免模型仍保持进入技能前的方向。
+
         UnitLogic.UnitView.SetForwardForce(chargeDirection);
         UpdatePushAnimationSpeed();
 
@@ -56,10 +56,10 @@ public class PushState : StateBase
         }
 
         UpdatePushAnimationSpeed();
-        // 清理可能残留的目标方向，并持续写入固定冲锋方向。
+
         UnitLogic.SetSearchTarget(null);
         UnitLogic.SetMoveForward(chargeDirection);
-        // 冲锋期间保持模型朝向与固定冲锋方向一致，不跟随 RVO 的侧向修正转向。
+
         if (UnitLogic.UnitView != null)
         {
             UnitLogic.UnitView.SetForwardForce(chargeDirection);
@@ -68,7 +68,7 @@ public class PushState : StateBase
         if (!wallBlocked)
         {
             UnitLogic.AgentMoveForward(chargeDirection, pushSkill.SpeedMultiplier);
-            // 英雄冲锋期间不参与单位间 RVO 碰撞，避免在己方城门或己方单位附近被挡住。
+
             UnitLogic.Agenter.collisionEnabled = false;
         }
         else
@@ -148,7 +148,6 @@ public class PushState : StateBase
             return;
         }
 
-        // 冲锋只允许在敌方城门处停止，不能把己方出生城门当成冲锋终点。
         UnitLogicBase enemyWall = UnitManager.Instance.GetOtherWallLogic(UnitLogic.CampType);
         if (TryClampAtWall(enemyWall))
         {

@@ -1,34 +1,27 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-/// <summary>
-/// 剑魂觉醒式多剑飞行器。
-/// 适用于从释放点生成多把剑，先围绕释放点旋转扩散并上升到固定高度，
-/// 悬停后再按间隔逐把向各自的地面落点俯冲，并对目标逐把结算伤害。
-/// flyParam 只配置剑的数量，其余表现参数在本类顶部统一配置。
-/// </summary>
 public class SwordSpecialFlyObject : FlyObjectLogicBase
 {
-    // 剑的圆周扩散半径，单位为世界坐标。
+
     private const float ConfigRingRadius = 3f;
-    // 剑围绕释放点的旋转速度，单位为弧度每秒。
+
     private const float ConfigRotationSpeed = 2f;
-    // 剑从释放点上升到固定高度所需的时间，单位为秒。
+
     private const float ConfigRiseDuration = 1.2f;
-    // 剑悬停的固定世界高度 Y。
+
     private const float ConfigApexY = 6f;
-    // 剑到达固定高度后的悬停时间，单位为秒。
+
     private const float ConfigHoldDuration = 1f;
-    // 第一把剑开始俯冲前的等待间隔，单位为秒。
+
     private const float ConfigLaunchStartInterval = 1f;
-    // 后续每把剑的发射间隔加速系数，数值越大，间隔缩短越快。
+
     private const float ConfigLaunchAcceleration = 0.25f;
-    // 发射间隔允许达到的最小值，单位为秒。
+
     private const float ConfigLaunchMinInterval = 0.15f;
 
-    /// <summary>单把剑的运行阶段。</summary>
     private enum SwordPhase
     {
         扩散上升,
@@ -37,7 +30,6 @@ public class SwordSpecialFlyObject : FlyObjectLogicBase
         已完成
     }
 
-    /// <summary>保存单把剑的对象、圆周初始点和当前飞行状态。</summary>
     private sealed class SwordState
     {
         public GameObject Gob;
@@ -63,7 +55,6 @@ public class SwordSpecialFlyObject : FlyObjectLogicBase
     private int launchedSwordCount;
     private bool destroyed;
 
-    /// <summary>初始化多剑参数、创建剑对象并进入扩散上升阶段。</summary>
     public override void SetFlyObjectInfo(
         FlyObjectCfg flyObjectCfg,
         Vector3 oriPos,
@@ -97,7 +88,6 @@ public class SwordSpecialFlyObject : FlyObjectLogicBase
         CreateSwords(oriPos);
     }
 
-    /// <summary>按阶段推进所有剑的扩散、悬停、逐把发射和伤害结算。</summary>
     public override void FlyObjectUpdate(float dt)
     {
         if (destroyed)
@@ -122,7 +112,6 @@ public class SwordSpecialFlyObject : FlyObjectLogicBase
         }
     }
 
-    /// <summary>只从 flyParam 读取剑的数量，其余参数使用脚本配置。</summary>
     private void ReadFlyParameters(string flyParam)
     {
         swordCount = 8;
@@ -143,7 +132,6 @@ public class SwordSpecialFlyObject : FlyObjectLogicBase
         }
     }
 
-    /// <summary>在释放点创建全部剑，并为每把剑记录圆周初始角度。</summary>
     private void CreateSwords(Vector3 origin)
     {
         for (int i = 0; i < swordCount; i++)
@@ -169,7 +157,6 @@ public class SwordSpecialFlyObject : FlyObjectLogicBase
         }
     }
 
-    /// <summary>让所有剑沿圆周扩散、旋转并上升到固定世界高度。</summary>
     private void UpdateRiseAndSpread(float dt)
     {
         float riseProgress = Mathf.Clamp01(elapsed / riseDuration);
@@ -198,7 +185,6 @@ public class SwordSpecialFlyObject : FlyObjectLogicBase
         }
     }
 
-    /// <summary>让达到固定高度的剑保持垂直并等待逐把发射阶段开始。</summary>
     private void UpdateHold(float dt)
     {
         if (elapsed < riseDuration)
@@ -219,7 +205,6 @@ public class SwordSpecialFlyObject : FlyObjectLogicBase
         }
     }
 
-    /// <summary>按逐渐缩短的时间间隔发射剑，并推进已经发射的剑。</summary>
     private void UpdateLaunch(float dt)
     {
         if (elapsed < riseDuration + holdDuration)
@@ -248,14 +233,12 @@ public class SwordSpecialFlyObject : FlyObjectLogicBase
         }
     }
 
-    /// <summary>计算第几把剑的发射间隔，让后续剑逐渐加快出发。</summary>
     private float GetLaunchInterval(int swordIndex)
     {
         float interval = launchStartInterval / (1f + launchAcceleration * swordIndex);
         return Mathf.Max(launchMinInterval, interval);
     }
 
-    /// <summary>让单把剑沿固定圆周落点俯冲，并在到达地面位置时结算一次伤害。</summary>
     private void UpdateSwordDive(SwordState sword, float dt)
     {
         if (sword.Gob == null)
@@ -285,7 +268,6 @@ public class SwordSpecialFlyObject : FlyObjectLogicBase
         }
     }
 
-    /// <summary>在单把剑到达自己的落点时结算一次伤害和技能 Buff。</summary>
     private void TriggerSwordDamage(SwordState sword, Vector3 hitPosition)
     {
         if (sword.DamageTriggered)
@@ -308,7 +290,6 @@ public class SwordSpecialFlyObject : FlyObjectLogicBase
         }
     }
 
-    /// <summary>判断所有剑是否已经完成俯冲和伤害结算。</summary>
     private bool AllSwordsCompleted()
     {
         for (int i = 0; i < swords.Count; i++)
@@ -322,7 +303,6 @@ public class SwordSpecialFlyObject : FlyObjectLogicBase
         return true;
     }
 
-    /// <summary>回收全部剑对象和飞行器逻辑，结束本次技能表现。</summary>
     public override void ClearForBattle()
     {
         Die();

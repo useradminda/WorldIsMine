@@ -2,13 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// 战斗结果面板管理器，负责显示胜利方标识、排行列表以及胜利艺术字的燃烧出现效果。
-/// 红蓝两个 WordImg 共用同一个运行时材质实例和同一个燃烧进度参数。
-/// </summary>
 public sealed class BattleResultPanel : MonoBehaviour
 {
-    /// <summary>当前场景中的结果面板单例。</summary>
+
     public static BattleResultPanel Instance { get; private set; }
 
     [SerializeField] private GameObject redVictoryObject;
@@ -18,7 +14,6 @@ public sealed class BattleResultPanel : MonoBehaviour
     [SerializeField] private Image redWordImg;
     [SerializeField] private Image blueWordImg;
 
-    /// <summary>胜利艺术字的燃烧进度，可直接在 Unity Animation 中打关键帧。</summary>
     [SerializeField, Range(0f, 0.95f)] private float dissolveProgress;
 
     private readonly List<BattleResultRankItem> cachedItems = new List<BattleResultRankItem>();
@@ -30,7 +25,6 @@ public sealed class BattleResultPanel : MonoBehaviour
 
     [SerializeField] private Button CloseBtn;
 
-    /// <summary>当前胜利艺术字的燃烧进度，供动画和代码共同控制。</summary>
     public float DissolveProgress
     {
         get => dissolveProgress;
@@ -41,7 +35,6 @@ public sealed class BattleResultPanel : MonoBehaviour
         }
     }
 
-    /// <summary>初始化单例、创建共享材质并隐藏结果面板。</summary>
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -59,13 +52,11 @@ public sealed class BattleResultPanel : MonoBehaviour
         CloseBtn.GetComponent<Button>().onClick.AddListener(onClickCloseBtn);
     }
 
-    /// <summary>同步动画系统写入的燃烧字段到共享材质。</summary>
     private void OnDidApplyAnimationProperties()
     {
         ApplyDissolveProgress();
     }
 
-    /// <summary>销毁运行时材质并清理结果面板单例。</summary>
     private void OnDestroy()
     {
         if (sharedWordMaterial != null)
@@ -77,7 +68,6 @@ public sealed class BattleResultPanel : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    /// <summary>显示胜利方标识并刷新玩家排行。</summary>
     public void ShowResult(ECampType winnerCamp)
     {
         center.gameObject.SetActive(true);
@@ -99,7 +89,6 @@ public sealed class BattleResultPanel : MonoBehaviour
         }
     }
 
-    /// <summary>隐藏结果面板并回收当前显示的排行项。</summary>
     public void Hide()
     {
         ClearActiveItems();
@@ -108,7 +97,6 @@ public sealed class BattleResultPanel : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    /// <summary>按照充值数量、瓜分积分和击杀数降序排列玩家。</summary>
     private static int ComparePlayers(BattlePlayer left, BattlePlayer right)
     {
         int result = right.RechargeCount.CompareTo(left.RechargeCount);
@@ -117,7 +105,6 @@ public sealed class BattleResultPanel : MonoBehaviour
         return result != 0 ? result : right.KillCount.CompareTo(left.KillCount);
     }
 
-    /// <summary>获取未使用的排行项或创建新的排行项。</summary>
     private BattleResultRankItem GetOrCreateItem()
     {
         for (int i = 0; i < cachedItems.Count; i++)
@@ -131,7 +118,6 @@ public sealed class BattleResultPanel : MonoBehaviour
         return item;
     }
 
-    /// <summary>隐藏当前已经显示的排行项。</summary>
     private void ClearActiveItems()
     {
         for (int i = 0; i < activeItems.Count; i++)
@@ -141,7 +127,6 @@ public sealed class BattleResultPanel : MonoBehaviour
         activeItems.Clear();
     }
 
-    /// <summary>从红蓝胜利艺术字的原材质创建一个供两张图片共用的运行时材质。</summary>
     private void CreateSharedWordMaterial()
     {
         Material sourceMaterial = redWordImg != null && redWordImg.material != null
@@ -154,7 +139,6 @@ public sealed class BattleResultPanel : MonoBehaviour
         if (blueWordImg != null) blueWordImg.material = sharedWordMaterial;
     }
 
-    /// <summary>将当前燃烧进度写入红蓝艺术字共用材质。</summary>
     private void ApplyDissolveProgress()
     {
         if (sharedWordMaterial != null && sharedWordMaterial.HasProperty(DissolveProgressId))

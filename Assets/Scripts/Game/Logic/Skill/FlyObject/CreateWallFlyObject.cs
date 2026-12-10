@@ -4,10 +4,6 @@ using System.Globalization;
 using Nebukam.ORCA;
 using UnityEngine;
 
-/// <summary>
-/// 临时矩形 RVO 障碍飞行器。
-/// 适用于创建城墙或阻挡区域；长度、宽度和前方距离从 flyParam 读取，并在生命周期结束时移除对应的 RVO 障碍和表现对象。
-/// </summary>
 public class CreateWallFlyObject : FlyObjectLogicBase
 {
     private Obstacle obstacle;

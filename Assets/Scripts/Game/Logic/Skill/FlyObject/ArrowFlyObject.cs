@@ -1,10 +1,6 @@
-
 using System.Collections.Generic;
 using UnityEngine;
-/// <summary>
-/// 单目标直线箭飞行器。
-/// 适用于普通远程攻击和单目标投射物，由 ProjectileJobManager 驱动到达目标后结算一次伤害。
-/// </summary>
+
 public class ArrowFlyObject : FlyObjectLogicBase
 {
     private int targetUid;
@@ -37,51 +33,4 @@ public class ArrowFlyObject : FlyObjectLogicBase
         UnitFactory.RemoveFlyObjectLogic(this);
     }
 
-    //public override void FlyObjectUpdate(float dt)
-    //{
-    //    initFlyObjectInfo();
-    //    updateFlyTime(dt);
-    //}
-
-    //private void initFlyObjectInfo()
-    //{
-    //if (flyState == false)
-    //{
-    //    curFlyTime = 0;
-    //    dis = Vector3.Distance(new Vector3(mOriPos.x, 0, mOriPos.z), new Vector3(mTarPos.x, 0, mTarPos.z));
-    //    dis = Mathf.Max(dis, 0.05f);
-    //    flyTime = dis / mFlyObjectCfg.speed;
-    //    // 防止距离太近
-    //    height = Mathf.Sqrt(dis) * 1.5f;
-
-    //    lastPos = mOriPos;
-    //    flyState = true;
-    //}
-    //}
-
-    //private void updateFlyTime(float dt)
-    //{
-    //if (!flyState)
-    //    return;
-    //curFlyTime += dt;
-    //float t = Mathf.Clamp01(curFlyTime / flyTime);
-
-    //// 水平移动（包含Y插值）
-    //curPos = Vector3.Lerp(new Vector3(mOriPos.x, 0, mOriPos.z), new Vector3(mTarPos.x, 0, mTarPos.z), t);
-    //// 抛物线
-    //curPos.y += Mathf.Sin(t * Mathf.PI) * height;
-    //curDir = curPos - lastPos;
-    //lastPos = curPos;
-
-    //if (curFlyTime > flyTime)
-    //{
-    //    flyState = false;
-    //    TouchTarUnit();
-    //}
-    //}
-
-    //public override void TouchTarUnit()
-    //{
-    //    BattleLogicDamageTools.DoDamage(mAtkUnitLogic, mTargetLogicList, mSkillLogic);
-    //}
 }

@@ -2,15 +2,11 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 左右两侧的送礼详情面板。
-/// 由 BattlePanel 挂载并转发，红蓝各自排队展示送礼人头像、礼物和数量。
-/// </summary>
 public class BattlePlayerSendGiftPanel : MonoBehaviour
 {
-    /// <summary>单条送礼详情的完整展示时长，单位为秒。</summary>
+
     [SerializeField] private float displayDuration = 1f;
-    /// <summary>队列里还有下一条时，当前详情至少展示的时长，单位为秒。</summary>
+
     [SerializeField] private float hardDisplayDuration = 0.5f;
 
     [SerializeField] private PlayerSendGiftItem redGiftItem;
@@ -21,14 +17,12 @@ public class BattlePlayerSendGiftPanel : MonoBehaviour
     private Coroutine redDisplayCoroutine;
     private Coroutine blueDisplayCoroutine;
 
-    /// <summary>一条待展示的送礼详情。</summary>
     private sealed class GiftQueueData
     {
         public readonly BattlePlayer Player;
         public readonly int GiftCfgId;
         public readonly int GiftCount;
 
-        /// <summary>创建一条送礼详情数据。</summary>
         public GiftQueueData(BattlePlayer player, int giftCfgId, int giftCount)
         {
             Player = player;
@@ -37,7 +31,6 @@ public class BattlePlayerSendGiftPanel : MonoBehaviour
         }
     }
 
-    /// <summary>初始时隐藏左右两侧的送礼详情。</summary>
     private void Awake()
     {
         if (redGiftItem != null)
@@ -51,13 +44,11 @@ public class BattlePlayerSendGiftPanel : MonoBehaviour
         }
     }
 
-    /// <summary>销毁时停止两侧队列。</summary>
     private void OnDestroy()
     {
         ClearBattle();
     }
 
-    /// <summary>把一次送礼放入对应阵营队列，并在该阵营空闲时开始播放。</summary>
     public void EnqueueGift(ECampType campType, BattlePlayer player, int giftCfgId, int giftCount)
     {
         GiftQueueData data = new GiftQueueData(player, giftCfgId, giftCount);
@@ -78,7 +69,6 @@ public class BattlePlayerSendGiftPanel : MonoBehaviour
         }
     }
 
-    /// <summary>按阵营依次展示送礼详情。</summary>
     private IEnumerator DisplayQueue(ECampType campType)
     {
         Queue<GiftQueueData> queue = campType == ECampType.Red ? redQueue : blueQueue;
@@ -107,7 +97,6 @@ public class BattlePlayerSendGiftPanel : MonoBehaviour
         }
     }
 
-    /// <summary>保证送礼详情至少展示最短时长；到时后如果队列里还有下一条就立刻切换。</summary>
     private IEnumerator WaitForDisplayOrNext(Queue<GiftQueueData> queue)
     {
         float duration = Mathf.Max(0f, displayDuration);
@@ -125,7 +114,6 @@ public class BattlePlayerSendGiftPanel : MonoBehaviour
         }
     }
 
-    /// <summary>清空左右送礼队列并隐藏当前详情。</summary>
     public void ClearBattle()
     {
         StopDisplayCoroutine(ref redDisplayCoroutine);
@@ -143,7 +131,6 @@ public class BattlePlayerSendGiftPanel : MonoBehaviour
         }
     }
 
-    /// <summary>停止指定阵营的展示协程。</summary>
     private void StopDisplayCoroutine(ref Coroutine coroutine)
     {
         if (coroutine == null)

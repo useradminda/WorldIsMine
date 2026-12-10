@@ -1,10 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 死亡前触发技能类型。
-/// 适用于单位即将死亡时自动触发一次技能效果，例如给自身添加 Buff 或产生特殊反击。
-/// </summary>
 public class TriggerBeforeDieSkill : SkillLogicBase
 {
     public override bool IsTriggerBeforeDie => true;
@@ -24,9 +20,6 @@ public class TriggerBeforeDieSkill : SkillLogicBase
         return true;
     }
 
-    /// <summary>
-    /// 执行死亡前技能的实际效果，延迟由技能基类统一处理。
-    /// </summary>
     public override void OnSkillDoEffect(UnitLogicBase target, System.Collections.Generic.List<int> resultUnitIndexList)
     {
         ApplyBuffs(UnitLogic);
@@ -36,9 +29,6 @@ public class TriggerBeforeDieSkill : SkillLogicBase
         }
     }
 
-    /// <summary>
-    /// 判断当前死亡前技能是否配置了创建士兵 Buff 108。
-    /// </summary>
     private bool ContainsCallSoldierBuff()
     {
         if (SkillCfg == null || SkillCfg.buffId == null)
@@ -57,9 +47,6 @@ public class TriggerBeforeDieSkill : SkillLogicBase
         return false;
     }
 
-    /// <summary>
-    /// 按 skillParam 的“士兵配置 ID,数量”在冲车死亡位置分散创建士兵。
-    /// </summary>
     private void SpawnSoldiersFromSkillParam()
     {
         if (UnitLogic == null || UnitLogic.SoliderCfg == null || BattleEngine.Instance == null

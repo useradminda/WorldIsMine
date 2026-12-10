@@ -2,10 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 全局滚木奇袭的单发飞行器。
-/// 负责沿固定抛物线飞向敌方城门前落点，落地结算技能伤害并召唤一名己方士兵。
-/// </summary>
 public class GlobalWoodFlyObject : FlyObjectLogicBase
 {
     private const float ArcHeight = 18f;
@@ -25,9 +21,6 @@ public class GlobalWoodFlyObject : FlyObjectLogicBase
     private bool damagePending;
     private Transform child;
 
-    /// <summary>
-    /// 初始化滚木飞行器、飞行时间和表现对象。
-    /// </summary>
     public override void SetFlyObjectInfo(FlyObjectCfg flyObjectCfg, Vector3 oriPos, Vector3 tarPos,
         UnitLogicBase atkUnitLogic, List<UnitLogicBase> targetLogicList, UnitLogicBase searchTargetUnit,
         SkillLogicBase skillLogic, int attackDamage, int flyUIndex)
@@ -52,9 +45,6 @@ public class GlobalWoodFlyObject : FlyObjectLogicBase
         UpdateFlyTransform(oriPos, tarPos - oriPos);
     }
 
-    /// <summary>
-    /// 设置滚木发射前的延迟时间，用于同一批次的随机错峰发射。
-    /// </summary>
     public void SetLaunchDelay(float delay)
     {
         launchDelay = Mathf.Max(0f, delay);
@@ -65,9 +55,6 @@ public class GlobalWoodFlyObject : FlyObjectLogicBase
         }
     }
 
-    /// <summary>
-    /// 每帧推进滚木抛物线，并在落地后进入伤害结算阶段。
-    /// </summary>
     public override void FlyObjectUpdate(float dt)
     {
         if (mFlyObjectGob == null || arrived)
@@ -98,9 +85,6 @@ public class GlobalWoodFlyObject : FlyObjectLogicBase
         }
     }
 
-    /// <summary>
-    /// 标记滚木落地，并请求落点范围内的敌方单位搜索。
-    /// </summary>
     public override void ArriveTarPos()
     {
         if (arrived)
@@ -113,9 +97,6 @@ public class GlobalWoodFlyObject : FlyObjectLogicBase
         damagePending = true;
     }
 
-    /// <summary>
-    /// 在逻辑后处理阶段结算伤害、创建落地特效并召唤士兵。
-    /// </summary>
     public override void FlyObjectLateUpdate(float dt)
     {
         if (!damagePending)
@@ -136,9 +117,6 @@ public class GlobalWoodFlyObject : FlyObjectLogicBase
         damagePending = false;
     }
 
-    /// <summary>
-    /// 请求搜索滚木落点范围内的敌方单位。
-    /// </summary>
     private void RequestDamageSearch()
     {
         if (mSkillLogic == null || mAtkUnitLogic == null || MapCellManager.Instance == null)
@@ -152,9 +130,6 @@ public class GlobalWoodFlyObject : FlyObjectLogicBase
             mAtkUnitLogic.OtherCampTypeInt);
     }
 
-    /// <summary>
-    /// 对落点范围内的敌人和敌方城门结算技能伤害。
-    /// </summary>
     private void DamageTargets()
     {
         if (mSkillLogic == null || mAtkUnitLogic == null || UnitManager.Instance == null)
@@ -183,10 +158,6 @@ public class GlobalWoodFlyObject : FlyObjectLogicBase
         DamageEnemyWallInArea(mTarPos, mSkillLogic.SkillCfg.skillArea);
     }
 
-    /// <summary>
-    /// 从技能参数中解析可召唤的士兵配置 ID，并随机选择一个有效配置创建。
-    /// 滚木召出的士兵按援军创建，不占用阵营 3000 士兵名额，也不进入等待队列。
-    /// </summary>
     private void SpawnSummonSoldier()
     {
         if (mAtkUnitLogic == null || BattleEngine.Instance == null || summonSoldierIds.Count == 0)
@@ -208,9 +179,6 @@ public class GlobalWoodFlyObject : FlyObjectLogicBase
             forward);
     }
 
-    /// <summary>
-    /// 解析逗号、竖线、分号或空格分隔的士兵配置 ID 列表。
-    /// </summary>
     private void ParseSummonSoldierIds(string skillParam)
     {
         summonSoldierIds.Clear();
@@ -230,9 +198,6 @@ public class GlobalWoodFlyObject : FlyObjectLogicBase
         }
     }
 
-    /// <summary>
-    /// 计算滚木在指定进度下的完整抛物线位置。
-    /// </summary>
     private Vector3 GetParabolaPosition(float progress)
     {
         Vector3 position = Vector3.Lerp(mOriPos, mTarPos, progress);
@@ -240,9 +205,6 @@ public class GlobalWoodFlyObject : FlyObjectLogicBase
         return position;
     }
 
-    /// <summary>
-    /// 更新滚木表现对象的位置和飞行朝向。
-    /// </summary>
     private void UpdateFlyTransform(Vector3 position, Vector3 direction)
     {
         mFlyObjectGob.transform.position = position;
@@ -253,21 +215,15 @@ public class GlobalWoodFlyObject : FlyObjectLogicBase
         if (child != null)
         {
             child.Rotate(child.up, 2, Space.Self);
-            //child.transform.localEulerAngles = new Vector3(child.transform.localEulerAngles.x + 0.5f, 0, 0);
+
         }
     }
 
-    /// <summary>
-    /// 回收滚木表现和逻辑对象。
-    /// </summary>
     public override void ClearForBattle()
     {
         Die();
     }
 
-    /// <summary>
-    /// 清理滚木表现并从飞行器管理器中移除。
-    /// </summary>
     private void Die()
     {
         if (mFlyObjectGob != null)

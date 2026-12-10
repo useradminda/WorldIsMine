@@ -1,7 +1,6 @@
 using TMPro;
 using UnityEngine;
 
-/// <summary>战斗结果排行中的单条玩家统计项。</summary>
 public sealed class BattleResultRankItem : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI rankText;
@@ -11,7 +10,6 @@ public sealed class BattleResultRankItem : MonoBehaviour
     [SerializeField] private TextMeshProUGUI victoryPointText;
     [SerializeField] private TextMeshProUGUI killCountText;
 
-    /// <summary>绑定排行名次和玩家本场战斗数据。</summary>
     public void Bind(int rank, BattlePlayer player)
     {
         if (rankText != null) rankText.text = rank.ToString();

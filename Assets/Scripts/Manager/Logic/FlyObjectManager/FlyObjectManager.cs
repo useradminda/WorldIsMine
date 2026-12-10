@@ -1,5 +1,4 @@
-
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using ZTools;
 public class FlyObjectManager : Singleton<FlyObjectManager>, IManager
 {
@@ -9,7 +8,7 @@ public class FlyObjectManager : Singleton<FlyObjectManager>, IManager
     public Dictionary<int, FlyObjectLogicBase> FlyObjectDic = new Dictionary<int, FlyObjectLogicBase>();
     public void ManagerInit()
     {
-       
+
     }
 
     public void ManagerUpdate(float dt)
@@ -30,7 +29,7 @@ public class FlyObjectManager : Singleton<FlyObjectManager>, IManager
 
     public void ManagerRefuse()
     {
-       
+
     }
 
     public void ManagerDestroy()
@@ -38,9 +37,6 @@ public class FlyObjectManager : Singleton<FlyObjectManager>, IManager
         ClearAll();
     }
 
-    /// <summary>
-    /// 清理所有飞行器逻辑、表现和索引。
-    /// </summary>
     public void ClearAll()
     {
         while (FlyObjectList.Count > 0)

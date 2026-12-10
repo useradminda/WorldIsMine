@@ -58,5 +58,5 @@ public class BuffCfg
 	public string enterBuffEff;
 	public string triggerBuffEff;
 	public string buffParam;
-	
+
 }

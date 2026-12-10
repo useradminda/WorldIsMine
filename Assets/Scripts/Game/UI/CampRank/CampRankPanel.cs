@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>显示红蓝双方玩家排行榜。</summary>
 public class CampRankPanel : BasePanel
 {
     [SerializeField] private CampRankItem itemPrefab;
@@ -10,7 +9,6 @@ public class CampRankPanel : BasePanel
     private readonly Queue<CampRankItem> itemCache = new Queue<CampRankItem>();
     private readonly List<CampRankItem> activeItems = new List<CampRankItem>();
 
-    /// <summary>清空并刷新一个阵营的排行榜。</summary>
     public void RefreshCamp(bool redCamp, IList<string> names, IList<int> victoryPoints, IList<Sprite> icons)
     {
         ClearItems();
@@ -31,7 +29,6 @@ public class CampRankPanel : BasePanel
         Open();
     }
 
-    /// <summary>关闭并回收所有排行条目。</summary>
     public override void Close()
     {
         ClearItems();

@@ -46,7 +46,6 @@ public class RankShowConfig
         return null;
     }
 
-    /// <summary>按排行榜名次查找入场视频配置，供入场视频触发时读取视频地址和描述。</summary>
     public RankShow SearchByRank(int rank)
     {
         for (int i = 0; i < ConfigDataList.Count; i++)
@@ -66,5 +65,5 @@ public class RankShow
 	public int rank;
 	public string moviePath;
 	public string des;
-	
+
 }

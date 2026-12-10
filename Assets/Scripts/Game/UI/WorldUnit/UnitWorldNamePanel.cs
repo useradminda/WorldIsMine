@@ -1,8 +1,7 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using ZTools;
 
-/// <summary>英雄头顶信息 UI 的创建、查找和缓存管理器。</summary>
 public class UnitWorldNamePanel : MonoSingleton<UnitWorldNamePanel>
 {
     [SerializeField] private UnitWorldNameItem itemPrefab;
@@ -10,7 +9,6 @@ public class UnitWorldNamePanel : MonoSingleton<UnitWorldNamePanel>
     private readonly Queue<UnitWorldNameItem> itemCache = new Queue<UnitWorldNameItem>();
     private readonly Dictionary<Transform, UnitWorldNameItem> activeItems = new Dictionary<Transform, UnitWorldNameItem>();
 
-    /// <summary>创建或复用一个英雄头顶信息组件。</summary>
     public UnitWorldNameItem Show(Transform headTarget, string playerName, string heroName, int level, int stars)
     {
         if (headTarget == null || itemPrefab == null)
@@ -31,7 +29,6 @@ public class UnitWorldNamePanel : MonoSingleton<UnitWorldNamePanel>
         return item;
     }
 
-    /// <summary>回收指定英雄的头顶信息组件。</summary>
     public void Recycle(Transform headTarget)
     {
         UnitWorldNameItem item;
@@ -46,7 +43,6 @@ public class UnitWorldNamePanel : MonoSingleton<UnitWorldNamePanel>
         itemCache.Enqueue(item);
     }
 
-    /// <summary>回收指定的头顶信息组件。</summary>
     public void Recycle(UnitWorldNameItem item)
     {
         if (item != null && item.FollowTarget != null)

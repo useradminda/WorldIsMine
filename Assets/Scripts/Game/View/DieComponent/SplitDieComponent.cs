@@ -1,10 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 冰冻角色死亡时的碎裂表现：隐藏原角色，将当前帧网格切成多个碎片向外飞散，全部落地一秒后回收角色。
-/// 该组件由 UnitView 在检测到 Freeze Buff 时自动使用，也支持通过 dieType=Split 主动指定。
-/// </summary>
 public class SplitDieComponent : DieBaseComponent
 {
     private const int MinPieceCount = 8;
@@ -23,9 +19,6 @@ public class SplitDieComponent : DieBaseComponent
     private float groundY;
     private bool playing;
 
-    /// <summary>
-    /// 创建冰冻碎裂死亡表现组件。
-    /// </summary>
     protected override void EnterDieState()
     {
         groundedStayElapsed = 0f;
@@ -53,7 +46,7 @@ public class SplitDieComponent : DieBaseComponent
             Random.Range(1, int.MaxValue));
         if (pieces.Count == 0)
         {
-            // 碎片生成失败时保留原模型，避免机械单位死亡后直接消失。
+
             return;
         }
 
@@ -81,9 +74,6 @@ public class SplitDieComponent : DieBaseComponent
         }
     }
 
-    /// <summary>
-    /// 驱动碎片飞散并落到 Y=0，全部落地一秒后直接隐藏碎片并回收角色。
-    /// </summary>
     protected override void UpdateDie(float dt)
     {
         if (!playing)
@@ -137,9 +127,6 @@ public class SplitDieComponent : DieBaseComponent
         CycleUnitView();
     }
 
-    /// <summary>
-    /// 隐藏原角色的所有渲染器，让画面只保留网格碎片。
-    /// </summary>
     private void HideOriginalRenderers()
     {
         Renderer[] renderers = mUnitView.GetComponentsInChildren<Renderer>(true);
@@ -155,26 +142,17 @@ public class SplitDieComponent : DieBaseComponent
         }
     }
 
-    /// <summary>
-    /// 设置碎片的冰晶颜色、切割面颜色和初始不透明度。
-    /// </summary>
     private void SetShardMaterial(Renderer renderer, bool isSiegeVehicle)
     {
         MaterialPropertyBlock propertyBlock = new MaterialPropertyBlock();
         propertyBlock.SetColor("_IceTint", new Color(0.42f, 0.82f, 1f, 1f));
         propertyBlock.SetColor("_CutColor", new Color(0.8f, 0.96f, 1f, 1f));
-        // 旧参数：碎裂效果使用独立冰晶纹理强度，和角色的 _ICEState 不一致。
-        // propertyBlock.SetFloat("_IceStrength", 0.72f);
-        // propertyBlock.SetFloat("_IceStrength", 1f);
-        // 新参数：碎裂效果与角色冰冻表现统一使用 0.5 的冰冻叠加强度。
+
         propertyBlock.SetFloat("_ICEState", isSiegeVehicle ? 0f : 0.7f);
         propertyBlock.SetFloat("_CutStrength", isSiegeVehicle ? 0f : 0.95f);
         renderer.SetPropertyBlock(propertyBlock);
     }
 
-    /// <summary>
-    /// 将碎片对象放回局部对象池，并恢复原角色渲染器供角色对象池复用。
-    /// </summary>
     private void CleanupPieces()
     {
         for (int i = 0; i < hiddenRenderers.Count; i++)
@@ -200,26 +178,17 @@ public class SplitDieComponent : DieBaseComponent
         }
     }
 
-    /// <summary>
-    /// 组件被销毁时兜底清理碎片，避免对象池提前回收留下运行时对象。
-    /// </summary>
     private void OnDestroy()
     {
         CleanupPieces();
     }
 
-    /// <summary>
-    /// 角色对象提前禁用或进入对象池时立即恢复隐藏的 Mesh，并清理尚未结束的碎片表现。
-    /// </summary>
     private void OnDisable()
     {
         playing = false;
         CleanupPieces();
     }
 
-    /// <summary>
-    /// 保存单个碎片的运动状态。
-    /// </summary>
     private sealed class ShardMotion
     {
         public readonly MeshSplitPiece Piece;
@@ -227,9 +196,6 @@ public class SplitDieComponent : DieBaseComponent
         public readonly Vector3 AngularVelocity;
         public bool Grounded;
 
-        /// <summary>
-        /// 初始化碎片运动状态。
-        /// </summary>
         public ShardMotion(MeshSplitPiece piece, Vector3 velocity, Vector3 angularVelocity)
         {
             Piece = piece;
@@ -238,17 +204,11 @@ public class SplitDieComponent : DieBaseComponent
         }
     }
 
-    /// <summary>
-    /// 保存原角色 Renderer 在碎裂前的显示状态，回收前按原状态恢复，避免对象池复用时误显示隐藏模型。
-    /// </summary>
     private sealed class RendererState
     {
         public readonly Renderer Renderer;
         public readonly bool WasEnabled;
 
-        /// <summary>
-        /// 保存 Renderer 引用及其原始启用状态。
-        /// </summary>
         public RendererState(Renderer renderer, bool wasEnabled)
         {
             Renderer = renderer;

@@ -1,6 +1,5 @@
-﻿using UnityEngine;
+using UnityEngine;
 
-/// <summary>战斗面板的 UI 聚合入口。</summary>
 public class BattlePanel : BasePanel
 {
     [SerializeField] private BattleScorePanel scorePanel;
@@ -16,10 +15,8 @@ public class BattlePanel : BasePanel
     [SerializeField] private BattlePlayerGiftSortPanel playerGiftSortPanel;
     [SerializeField] private BattlePlayerSendGiftPanel playerSendGiftPanel;
 
-    /// <summary>当前战斗 UI 面板实例。</summary>
     public static BattlePanel Instance { get; private set; }
 
-    /// <summary>清理战斗提示队列和正在播放的展示。</summary>
     public void ClearBattle()
     {
         heroInfoPanel?.ClearBattle();
@@ -34,13 +31,11 @@ public class BattlePanel : BasePanel
         BattleMoviePanel.Instance?.Close();
     }
 
-    /// <summary>停止城门血条抖动，保留当前血量数字。</summary>
     public void StopCityHpShake()
     {
         cityHpPanel?.StopDamageShake();
     }
 
-    /// <summary>注册战斗 UI 面板并订阅全局 UI 数据变化。</summary>
     private void Awake()
     {
         Instance = this;
@@ -54,7 +49,6 @@ public class BattlePanel : BasePanel
         RefreshWaitingSoldierCount();
     }
 
-    /// <summary>从红蓝城门逻辑读取血量并刷新城门血量子面板。</summary>
     public void RefreshCityHp()
     {
         UnitLogicBase redWall = UnitManager.Instance.GetWallLogic(ECampType.Red);
@@ -65,19 +59,17 @@ public class BattlePanel : BasePanel
         }
     }
 
-    /// <summary>解除全局 UI 数据事件并清理面板实例。</summary>
     private void OnDestroy()
     {
         BattleScoreManager.Instance.Changed -= OnScoreChanged;
         if (Instance == this) Instance = null;
     }
 
-    /// <summary>响应积分池变化并转发给积分子面板。</summary>
     private void OnScoreChanged(int totalScore, int victoryPoint)
     {
         SetScore(totalScore);
     }
-    /// <summary>设置全局积分池总数。</summary>
+
     public void SetScore(int totalScore)
     {
         if (scorePanel != null)
@@ -86,7 +78,6 @@ public class BattlePanel : BasePanel
         }
     }
 
-    /// <summary>开始战斗倒计时。</summary>
     public void StartTimer(float seconds)
     {
         if (BattleTimeManager.Instance != null)
@@ -98,39 +89,33 @@ public class BattlePanel : BasePanel
         if (timerPanel != null) timerPanel.StartTimer(seconds);
     }
 
-    /// <summary>暂停战斗倒计时。</summary>
     public void PauseTimer()
     {
         BattleTimeManager.Instance?.PauseTimer();
         if (timerPanel != null) timerPanel.PauseTimer();
     }
 
-    /// <summary>恢复战斗倒计时。</summary>
     public void ResumeTimer()
     {
         BattleTimeManager.Instance?.ResumeTimer();
         if (timerPanel != null) timerPanel.ResumeTimer();
     }
 
-    /// <summary>显示全局计时管理器提供的剩余时间。</summary>
     public void SetTimer(float seconds)
     {
         if (timerPanel != null) timerPanel.SetRemainSeconds(seconds);
     }
 
-    /// <summary>设置红蓝双方城池血量。</summary>
     public void SetCityHp(float redCurrent, float redMax, float blueCurrent, float blueMax)
     {
         if (cityHpPanel != null) cityHpPanel.SetCityHp(redCurrent, redMax, blueCurrent, blueMax);
     }
 
-    /// <summary>设置红蓝双方等待队列士兵数量。</summary>
     public void SetWaitingSoldierCount(int redCount, int blueCount)
     {
         if (soldierQueuePanel != null) soldierQueuePanel.SetWaitingSoldierCount(redCount, blueCount);
     }
 
-    /// <summary>从单位管理器读取红蓝等待士兵数量并刷新子面板。</summary>
     public void RefreshWaitingSoldierCount()
     {
         SetWaitingSoldierCount(
@@ -138,7 +123,6 @@ public class BattlePanel : BasePanel
             UnitManager.Instance.GetWaitingSoldierCount(ECampType.Blue));
     }
 
-    /// <summary>将一次英雄召唤提示加入对应阵营的队列。</summary>
     public void EnqueueHeroCall(ECampType campType, int heroCfgId, BattlePlayer player)
     {
         if (heroInfoPanel != null)
@@ -147,7 +131,6 @@ public class BattlePanel : BasePanel
         }
     }
 
-    /// <summary>将一次英雄技能释放提示加入对应阵营的队列。</summary>
     public void EnqueueHeroSkill(ECampType campType, int heroCfgId, BattlePlayer player, string skillName, Sprite heroIcon = null)
     {
         if (heroOperateSkillPanel != null)
@@ -156,7 +139,6 @@ public class BattlePanel : BasePanel
         }
     }
 
-    /// <summary>将一次玩家使用物品召唤士兵的提示加入对应阵营队列。</summary>
     public void EnqueueSoldierCall(ECampType campType, int soldierCfgId, int count, BattlePlayer player, string iconPath)
     {
         if (soldierCallPanel != null)
@@ -165,7 +147,6 @@ public class BattlePanel : BasePanel
         }
     }
 
-    /// <summary>将英雄死亡或重生事件转发给英雄生存状态子面板。</summary>
     public void EnqueueHeroLive(ECampType campType, int heroCfgId, BattlePlayer player, bool isRevive, float reviveSeconds)
     {
         if (heroLivePanel != null)
@@ -174,7 +155,6 @@ public class BattlePanel : BasePanel
         }
     }
 
-    /// <summary>按最新充值和榜单名次重绘本场玩家送礼排行。</summary>
     public void RefreshPlayerGiftSort()
     {
         if (playerGiftSortPanel != null)
@@ -183,7 +163,6 @@ public class BattlePanel : BasePanel
         }
     }
 
-    /// <summary>将一次玩家送礼详情加入对应阵营的队列。</summary>
     public void EnqueuePlayerSendGift(ECampType campType, BattlePlayer player, int giftCfgId, int giftCount)
     {
         if (playerSendGiftPanel != null)
@@ -192,7 +171,6 @@ public class BattlePanel : BasePanel
         }
     }
 
-    /// <summary>将一次玩家加入阵营的提示加入对应阵营的队列。</summary>
     public void EnqueuePlayerEnter(ECampType campType, BattlePlayer player)
     {
         if (playerEnterPanel != null)
@@ -201,7 +179,6 @@ public class BattlePanel : BasePanel
         }
     }
 
-    /// <summary>将一次英雄升级提示加入对应阵营的队列。</summary>
     public void EnqueueHeroLevelUp(ECampType campType, int heroCfgId, BattlePlayer player, int level, int killCount)
     {
         if (skillUpLvlPanel != null)

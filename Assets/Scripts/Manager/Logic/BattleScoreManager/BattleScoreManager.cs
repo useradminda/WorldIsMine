@@ -1,16 +1,15 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using ZTools;
-/// <summary>直播弹幕对局的全局胜点与积分。积分用于排行，胜点用于释放全局技能。</summary>
+
 public class BattleScoreManager : Singleton<BattleScoreManager>
 {
     public int Score { get; private set; }
-    /// <summary>当前积分池总数。</summary>
+
     public int TotalScore => Score;
     public int VictoryPoint { get; private set; }
     public event Action<int, int> Changed;
 
-    /// <summary>按城池最大血量初始化本场积分池。</summary>
     public void InitializeScorePool(int cityMaxHp)
     {
         Score = Math.Max(0, cityMaxHp);
@@ -18,36 +17,30 @@ public class BattleScoreManager : Singleton<BattleScoreManager>
         NotifyChanged();
     }
 
-    /// <summary>构造全局战绩管理器。</summary>
     public BattleScoreManager()
     {
     }
 
-    /// <summary>增加积分。</summary>
     public void AddScore(int value)
     {
         ChangeScore(value);
     }
 
-    /// <summary>扣除积分，积分不会低于零。</summary>
     public void RemoveScore(int value)
     {
         ChangeScore(-Math.Abs(value));
     }
 
-    /// <summary>增加胜点。</summary>
     public void AddVictoryPoint(int value)
     {
         ChangeVictoryPoint(value);
     }
 
-    /// <summary>扣除胜点，胜点不会低于零。</summary>
     public void RemoveVictoryPoint(int value)
     {
         ChangeVictoryPoint(-Math.Abs(value));
     }
 
-    /// <summary>根据有效伤害增加积分。</summary>
     public void AddDamageReward(int damage, int scorePerDamage = 1)
     {
         if (damage > 0)
@@ -56,7 +49,6 @@ public class BattleScoreManager : Singleton<BattleScoreManager>
         }
     }
 
-    /// <summary>根据受击目标类型增加伤害积分，士兵英雄每点伤害十积分，城池每点伤害一积分。</summary>
     public void AddDamageScore(int damage, EUnitType targetType)
     {
         if (damage <= 0)
@@ -69,21 +61,18 @@ public class BattleScoreManager : Singleton<BattleScoreManager>
         AddScore(score > int.MaxValue ? int.MaxValue : (int)score);
     }
 
-    /// <summary>处理击杀奖励。</summary>
     public void AddKillReward(int victoryPoint, int score)
     {
         AddVictoryPoint(victoryPoint);
         AddScore(score);
     }
 
-    /// <summary>处理关键目标奖励。</summary>
     public void AddObjectiveReward(int victoryPoint, int score)
     {
         AddVictoryPoint(victoryPoint);
         AddScore(score);
     }
 
-    /// <summary>尝试消耗胜点释放全局技能。</summary>
     public bool TryCastGlobalSkill(int cost, Func<bool> skill)
     {
         if (cost < 0 || VictoryPoint < cost || skill == null)
@@ -101,7 +90,6 @@ public class BattleScoreManager : Singleton<BattleScoreManager>
         return true;
     }
 
-    /// <summary>胜方按充值排行瓜分当前积分池，第一名 50%，第二名 30%，第三名 20%。败方保留战斗过程中的积分。</summary>
     public void DistributeScorePool(ECampType winnerCamp)
     {
         List<BattlePlayer> winners = CollectWinnerPlayers(winnerCamp);
@@ -115,7 +103,6 @@ public class BattleScoreManager : Singleton<BattleScoreManager>
         }
     }
 
-    /// <summary>胜方充值玩家发放本场胜点：第一名 5，第二名 3，第三名 2，其余充值玩家 1。败方不加也不扣。</summary>
     public void DistributeVictoryPoints(ECampType winnerCamp)
     {
         List<BattlePlayer> payers = CollectWinnerPayers(winnerCamp);
@@ -128,7 +115,6 @@ public class BattleScoreManager : Singleton<BattleScoreManager>
         }
     }
 
-    /// <summary>收集胜利阵营里本场有充值的玩家。</summary>
     private static List<BattlePlayer> CollectWinnerPayers(ECampType winnerCamp)
     {
         List<BattlePlayer> payers = new List<BattlePlayer>();
@@ -144,7 +130,6 @@ public class BattleScoreManager : Singleton<BattleScoreManager>
         return payers;
     }
 
-    /// <summary>收集已加入胜利阵营的玩家。</summary>
     private static List<BattlePlayer> CollectWinnerPlayers(ECampType winnerCamp)
     {
         List<BattlePlayer> winners = new List<BattlePlayer>();
@@ -161,7 +146,6 @@ public class BattleScoreManager : Singleton<BattleScoreManager>
         return winners;
     }
 
-    /// <summary>胜方瓜分名次按充值从高到低，充值相同再比战斗积分和击杀。</summary>
     private static int CompareWinnerRecharge(BattlePlayer left, BattlePlayer right)
     {
         int result = right.RechargeCount.CompareTo(left.RechargeCount);
@@ -174,7 +158,6 @@ public class BattleScoreManager : Singleton<BattleScoreManager>
         return result != 0 ? result : right.KillCount.CompareTo(left.KillCount);
     }
 
-    /// <summary>重置本场对局的积分和胜点。</summary>
     public void Reset()
     {
         Score = 0;

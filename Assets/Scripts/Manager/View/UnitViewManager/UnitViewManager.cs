@@ -1,5 +1,4 @@
-
-using ZTools;
+﻿using ZTools;
 
 public class UnitViewManager : MonoSingleton<UnitViewManager>, IManager
 {
@@ -20,7 +19,7 @@ public class UnitViewManager : MonoSingleton<UnitViewManager>, IManager
 
     public void ManagerLateUpdate(float dt)
     {
-        //UnitList.AddWaitingList();
+
     }
 
     public void ManagerRefuse()
@@ -32,9 +31,6 @@ public class UnitViewManager : MonoSingleton<UnitViewManager>, IManager
 
     }
 
-    /// <summary>
-    /// 回收当前场景中的全部单位表现对象。
-    /// </summary>
     public void ClearAll()
     {
         for (int i = UnitList.Count - 1; i >= 0; i--)

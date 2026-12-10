@@ -2,17 +2,12 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// 本场玩家送礼排行的单条显示。
-/// 挂在红方或蓝方玩家信息条目上，只显示玩家头像、名称和胜点。
-/// </summary>
 public class BattlePlayerGiftSortItem : MonoBehaviour
 {
     [SerializeField] private RawImage playerAvatar;
     [SerializeField] private TextMeshProUGUI playerNameText;
     [SerializeField] private TextMeshProUGUI winPointText;
 
-    /// <summary>显示一名已入场玩家的头像、名称和胜点。</summary>
     public void SetData(BattlePlayer player)
     {
         if (playerAvatar != null)
@@ -35,7 +30,6 @@ public class BattlePlayerGiftSortItem : MonoBehaviour
         gameObject.SetActive(true);
     }
 
-    /// <summary>清空并隐藏当前条目。</summary>
     public void ClearData()
     {
         if (playerAvatar != null)

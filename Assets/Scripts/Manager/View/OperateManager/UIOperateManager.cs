@@ -1,10 +1,7 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 使用 OnGUI 绘制调试出兵菜单。
-/// </summary>
 public class UIOperateManager : MonoBehaviour
 {
     private const int MinSpawnCount = 1;
@@ -46,15 +43,11 @@ public class UIOperateManager : MonoBehaviour
     private GUIStyle itemLabelStyle;
     private GUIStyle tipStyle;
 
-    /// <summary>
-    /// 缓存配置数据，避免 OnGUI 每次执行时重新读取 JSON。
-    /// </summary>
     private void Awake()
     {
         LoadSoldierConfigs();
     }
 
-    /// <summary>处理左 Ctrl、左 Shift、右 Ctrl、右 Shift 加数字键的快捷召唤。</summary>
     private void Update()
     {
         bool leftCtrl = Input.GetKey(KeyCode.LeftControl);
@@ -90,7 +83,6 @@ public class UIOperateManager : MonoBehaviour
         }
     }
 
-    /// <summary>读取数字键 1～0 并转换为 0～9 的快捷键索引。</summary>
     private bool TryGetShortcutIndex(out int index)
     {
         KeyCode[] keys =
@@ -112,7 +104,6 @@ public class UIOperateManager : MonoBehaviour
         return false;
     }
 
-    /// <summary>按照快捷键配置召唤一组士兵或英雄，并复用现有 UI 召唤流程。</summary>
     private void SpawnShortcutUnit(List<SoldierMenuData> menuDataList, ECampType campType, bool isHero, int index)
     {
         if (index < 0 || index >= menuDataList.Count || !configLoaded)
@@ -130,9 +121,6 @@ public class UIOperateManager : MonoBehaviour
         SpawnSoldier(config.id, config.name, campType, isHero);
     }
 
-    /// <summary>
-    /// 绘制菜单开关以及出兵窗口。
-    /// </summary>
     private void OnGUI()
     {
         EnsureStyles();
@@ -163,7 +151,6 @@ public class UIOperateManager : MonoBehaviour
         GUI.matrix = oldMatrix;
     }
 
-    /// <summary>根据当前分辨率计算整个OnGUI工具界面的统一缩放倍率。</summary>
     private float GetGuiScale()
     {
         float widthScale = Screen.width / ReferenceScreenWidth;
@@ -171,7 +158,6 @@ public class UIOperateManager : MonoBehaviour
         return Mathf.Clamp(Mathf.Min(widthScale, heightScale), MinGuiScale, MaxGuiScale);
     }
 
-    /// <summary>绘制红方、蓝方和全局技能三个页签的统一窗口。</summary>
     private void DrawTabbedWindow(int windowId)
     {
         GUILayout.BeginHorizontal();
@@ -211,7 +197,6 @@ public class UIOperateManager : MonoBehaviour
         GUI.DragWindow(new Rect(0f, 0f, windowRect.width - 45f, 24f));
     }
 
-    /// <summary>绘制单个阵营窗口中的数量输入、士兵网格和英雄网格。</summary>
     private void DrawCampWindowContent(
         ECampType campType,
         List<SoldierMenuData> soldiers,
@@ -247,9 +232,6 @@ public class UIOperateManager : MonoBehaviour
         GUILayout.EndVertical();
     }
 
-    /// <summary>
-    /// 绘制红蓝双方的全局火球释放按钮。
-    /// </summary>
     private void DrawGlobalSkillButtons()
     {
         GUILayout.Space(4f);
@@ -284,7 +266,7 @@ public class UIOperateManager : MonoBehaviour
             CastGlobalWood(ECampType.Blue);
         }
         GUILayout.EndHorizontal();
-       
+
         GUILayout.BeginHorizontal();
         if (GUILayout.Button("红方全军攻击强化", GUILayout.Height(32f)))
         {
@@ -297,9 +279,6 @@ public class UIOperateManager : MonoBehaviour
         GUILayout.EndHorizontal();
     }
 
-    /// <summary>
-    /// 使用对应阵营玩家配置的攻击力释放全局火球。
-    /// </summary>
     private void CastGlobalStone(ECampType campType)
     {
         UnitLogicBase playerLogic = UnitManager.Instance.GetPlayerLogic(campType);
@@ -321,9 +300,6 @@ public class UIOperateManager : MonoBehaviour
             : $"{campName}全局火球释放失败。";
     }
 
-    /// <summary>
-    /// 释放指定阵营的全局滚木奇袭。
-    /// </summary>
     private void CastGlobalWood(ECampType campType)
     {
         int flyObjectCfgId = campType == ECampType.Red ? GlobalWoodRedFlyObjectCfgId : GlobalWoodBlueFlyObjectCfgId;
@@ -337,9 +313,6 @@ public class UIOperateManager : MonoBehaviour
         operationTip = castSuccess ? $"{campName}已释放滚木奇袭。" : $"{campName}滚木奇袭释放失败。";
     }
 
-    /// <summary>
-    /// 释放指定阵营的全局箭雨。
-    /// </summary>
     private void CastGlobalArrow(ECampType campType)
     {
         int flyObjectCfgId = campType == ECampType.Red ? GlobalArrowRedFlyObjectCfgId : GlobalArrowBlueFlyObjectCfgId;
@@ -372,9 +345,7 @@ public class UIOperateManager : MonoBehaviour
         GUILayout.Label($"范围 {MinSpawnCount}-{MaxSpawnCount}");
         GUILayout.EndHorizontal();
     }
-    /// <summary>
-    /// 绘制同一类别的四列单位网格，避免英雄需要横向拖动才能选择。
-    /// </summary>
+
     private void DrawUnitMenuGrid(List<SoldierMenuData> units, ECampType campType, bool isHero)
     {
         float cardWidth = Mathf.Max(90f, (windowRect.width - 40f) / 4f);
@@ -402,9 +373,6 @@ public class UIOperateManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// 根据当前输入数量提交一组士兵创建请求。
-    /// </summary>
     private void SpawnSoldier(int configId, string displayName, ECampType campType, bool isHero)
     {
         string countText;
@@ -461,7 +429,6 @@ public class UIOperateManager : MonoBehaviour
         operationTip = $"已提交：{displayName} × {spawnCount}";
     }
 
-    /// <summary>为本次召唤的阵营玩家播放排行榜入场视频，事件描述使用 RankShow.des。</summary>
     private void PlayRankEntranceMovie(ECampType campType)
     {
         if (BattleEngine.Instance != null && BattleEngine.Instance.IsBattleFinished)
@@ -472,7 +439,6 @@ public class UIOperateManager : MonoBehaviour
         BattlePlayerManager.Instance.GetCampPlayer(campType).PlayRankEntranceMovie();
     }
 
-    /// <summary>将玩家在操作面板中手动召唤的士兵加入士兵召唤提示队列。</summary>
     private void EnqueuePlayerSoldierCall(int soldierCfgId, int count, ECampType campType)
     {
         SoliderCfg soldierCfg = SoliderCfgConfig.Ins.SearchById(soldierCfgId);
@@ -486,7 +452,6 @@ public class UIOperateManager : MonoBehaviour
         PlayUnitMovie(soldierCfg, campType);
     }
 
-    /// <summary>将玩家在操作面板中手动召唤的英雄加入英雄召唤提示队列。</summary>
     private void EnqueuePlayerHeroCall(int heroCfgId, ECampType campType)
     {
         UnitLogicBase playerLogic = UnitManager.Instance.GetPlayerLogic(campType);
@@ -494,7 +459,6 @@ public class UIOperateManager : MonoBehaviour
         PlayUnitMovie(SoliderCfgConfig.Ins.SearchById(heroCfgId), campType);
     }
 
-    /// <summary>按士兵配置播放召唤视频，事件名称优先使用 des。</summary>
     private void PlayUnitMovie(SoliderCfg soldierCfg, ECampType campType)
     {
         if (soldierCfg == null || string.IsNullOrEmpty(soldierCfg.moviePath) || BattleMoviePanel.Instance == null)
@@ -506,9 +470,6 @@ public class UIOperateManager : MonoBehaviour
         BattleMoviePanel.Instance.EnqueueSoldier(soldierCfg.moviePath, eventName, BattlePlayerManager.Instance.GetCampPlayer(campType));
     }
 
-    /// <summary>
-    /// 为手动召唤的英雄创建初始 HUD，英雄初始等级为 1、经验为 0、最大经验为 100、星级为 1。
-    /// </summary>
     private void CreatePlayerHeroHud(IList<UnitLogicBase> createdUnits)
     {
         if (createdUnits == null || BattleHUDPanel.Instance == null)
@@ -530,9 +491,6 @@ public class UIOperateManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// 为手动召唤的玩家士兵刷新该玩家的整组士兵 HUD。
-    /// </summary>
     private void CreatePlayerSoldierHud(IList<UnitLogicBase> createdUnits)
     {
         if (createdUnits == null || createdUnits.Count == 0 || BattleHUDPanel.Instance == null)
@@ -561,9 +519,6 @@ public class UIOperateManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// 解析指定阵营的出兵数量，并限制到有效范围。
-    /// </summary>
     private bool TryGetSpawnCount(ref string countText, out int spawnCount)
     {
         if (!int.TryParse(countText, out spawnCount))
@@ -575,9 +530,7 @@ public class UIOperateManager : MonoBehaviour
         countText = spawnCount.ToString();
         return true;
     }
-    /// <summary>
-    /// 从 SoliderCfg 配置中建立红蓝双方的士兵菜单。
-    /// </summary>
+
     private void LoadSoldierConfigs()
     {
         redSoldiers.Clear();
@@ -625,9 +578,6 @@ public class UIOperateManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// 按当前配置表的 ID 规则识别阵营，同时排除城墙配置。
-    /// </summary>
     private bool TryGetCampByConfigId(int configId, out ECampType campType)
     {
         campType = ECampType.Red;
@@ -651,9 +601,6 @@ public class UIOperateManager : MonoBehaviour
         return false;
     }
 
-    /// <summary>
-    /// 初始化 OnGUI 样式并复用，避免反复创建 GUIStyle。
-    /// </summary>
     private void EnsureStyles()
     {
         if (campTitleStyle != null)
@@ -680,17 +627,11 @@ public class UIOperateManager : MonoBehaviour
         };
     }
 
-    /// <summary>
-    /// 缓存菜单展示文本，避免 OnGUI 中重复拼接字符串。
-    /// </summary>
     private sealed class SoldierMenuData
     {
         public readonly int ConfigId;
         public readonly string DisplayName;
 
-        /// <summary>
-        /// 创建一条士兵菜单数据。
-        /// </summary>
         public SoldierMenuData(int configId, string soldierName)
         {
             ConfigId = configId;

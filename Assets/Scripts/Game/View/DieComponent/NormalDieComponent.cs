@@ -18,7 +18,7 @@ public class NormalDieComponent : DieBaseComponent
     private float elapsed;
     private float freezeDuration;
     private bool animationResumed;
-    // 进入
+
     protected override void EnterDieState()
     {
         this.duration = Mathf.Max(0.5f, mUnitView.ActionFlowComponent.GetAnimLen(EActionType.die) * MovementDurationScale);

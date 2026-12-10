@@ -1,10 +1,6 @@
-
 using System.Collections.Generic;
 using UnityEngine;
-/// <summary>
-/// 固定落点持续范围飞行器。
-/// 适用于火焰区域、毒雾和持续地面伤害，按 damClipTime 周期搜索并结算范围伤害。
-/// </summary>
+
 public class AreaFlyObject : FlyObjectLogicBase
 {
     private float liveTime = 0;
@@ -52,9 +48,6 @@ public class AreaFlyObject : FlyObjectLogicBase
         damagePending = false;
     }
 
-    /// <summary>
-    /// 判断区域伤害是否还可以继续触发，负数表示不限制次数。
-    /// </summary>
     private bool CanTriggerDamage()
     {
         return mFlyObjectCfg.triggerDamageCount < 0 || triggeredDamageCount < mFlyObjectCfg.triggerDamageCount;
@@ -77,7 +70,7 @@ public class AreaFlyObject : FlyObjectLogicBase
     }
 
     private void damage()
-    {      
+    {
         if (resultUnitIndexList.Count > 0)
         {
             for (int i = 0; i < resultUnitIndexList.Count; i++)
@@ -86,7 +79,7 @@ public class AreaFlyObject : FlyObjectLogicBase
                 {
                     continue;
                 }
-                // 区域伤害命中每个单位时，在受击者当前位置播放到达特效。
+
                 CreateArriveEffect(tarUnitLogic.CurPos);
                 BattleLogicDamageTools.DoDamage(mAtkUnitLogic, tarUnitLogic, GetFinalDamage(tarUnitLogic), resultUnitUidList[i], mSkillLogic.SkillCfg.dieType, mTarPos);
                 mSkillLogic.ApplyBuffs(tarUnitLogic);

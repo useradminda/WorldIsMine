@@ -1,19 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 骑士出生冲锋状态。
-/// 骑士创建后沿出生方向高速前进，检测到路径上的敌人或敌方城门后结束冲锋，交回普通移动和攻击流程。
-/// </summary>
 public class KnightChargeState : StateBase
 {
-    // 冲锋移动速度，单位为世界坐标每秒，可直接在代码中调整。
+
     private const float ChargeSpeed = 15f;
-    // 冲锋期间的动画播放倍率，只影响表现速度，不修改逻辑速度和 LogicRatio。
+
     private const float ChargeAnimationSpeed = 1.8f;
-    // 没有命中目标时的最大冲锋持续时间，单位为秒。
+
     private const float ChargeDuration = 5f;
-    // 冲锋特效资源路径，可按项目资源实际路径修改。
+
     private const string ChargeEffectPrefab = "Effects/V1_Fx_骑士冲锋";
 
     private readonly List<int> searchResultList = new List<int>();
@@ -34,9 +30,6 @@ public class KnightChargeState : StateBase
     {
     }
 
-    /// <summary>
-    /// 初始化骑士冲锋方向、Agent 参数和冲锋特效。
-    /// </summary>
     public override void EnterState(params object[] objects)
     {
         finishing = false;
@@ -55,7 +48,7 @@ public class KnightChargeState : StateBase
             UnitLogic.StateMachine.ChangeState(EStateTyep.Move);
             return;
         }
-        // 先清理复用单位可能残留的旧目标，再读取出生时的前进方向。
+
         UnitLogic.SetSearchTarget(null);
         chargeDirection = UnitLogic.TargetForward;
         chargeDirection.y = 0f;
@@ -73,14 +66,11 @@ public class KnightChargeState : StateBase
         CreateChargeEffect();
     }
 
-    /// <summary>
-    /// 推进骑士冲锋移动，搜索请求在 LateUpdateState 中每帧提交。
-    /// </summary>
     public override void UpdateState(float dt)
     {
         if (UnitLogic.IsDead)
         {
-            // 死亡时不再切回移动状态，只清理冲锋特效，等待死亡状态接管单位。
+
             RecycleChargeEffect();
             return;
         }
@@ -111,7 +101,6 @@ public class KnightChargeState : StateBase
 
         ApplyChargeAnimationSpeed();
 
-        // 冲锋直接推进 Agent 位置，绕过前排单位的 RVO 实际速度限制。
         UnitLogic.Agenter.navigationEnabled = false;
         UnitLogic.Agenter.collisionEnabled = false;
         UnitLogic.Agenter.prefVelocity = Vector3.zero;
@@ -121,16 +110,13 @@ public class KnightChargeState : StateBase
         UnitLogic.Agenter.pos = nextPosition;
         if (UnitLogic.UnitView != null)
         {
-            // 同步表现位置，避免直接移动 Agent 后由旧插值起点产生回拉。
+
             UnitLogic.UnitView.SnapToPosition(nextPosition);
         }
         UnitLogic.UnitView.SetForwardForce(chargeDirection);
 
     }
 
-    /// <summary>
-    /// 读取前方搜索结果，命中敌人或敌方城门后结束冲锋。
-    /// </summary>
     public override void LateUpdateState(float dt)
     {
         if (UnitLogic.IsDead)
@@ -153,7 +139,7 @@ public class KnightChargeState : StateBase
             List<UnitLogicBase> enemyTargets = CollectChargeHitTargets();
             if (TryGetReachedEnemyWall(out UnitLogicBase enemyWall) && !enemyTargets.Contains(enemyWall))
             {
-                // 城门不在 MapCellManager 的士兵搜索表中，需要在到达边界时单独加入命中列表。
+
                 enemyTargets.Add(enemyWall);
             }
             if (enemyTargets.Count > 0)
@@ -164,7 +150,6 @@ public class KnightChargeState : StateBase
             }
         }
 
-        // 当前帧消费上一帧结果后，立即提交下一帧的异步搜索请求。
         RequestChargeTargetSearch();
 
         if (TryGetReachedEnemyWall(out UnitLogicBase reachedWall))
@@ -176,9 +161,6 @@ public class KnightChargeState : StateBase
         }
     }
 
-    /// <summary>
-    /// 退出冲锋状态，恢复 Agent 碰撞并回收冲锋特效。
-    /// </summary>
     public override void ExitState()
     {
         RestoreAnimationSpeed();
@@ -194,7 +176,6 @@ public class KnightChargeState : StateBase
         chargeRemainTime = 0f;
     }
 
-    /// <summary>退出冲锋状态时恢复普通动画速度，并保留当前单位的 buff 倍率。</summary>
     private void RestoreAnimationSpeed()
     {
         if (UnitLogic.UnitView != null)
@@ -203,9 +184,6 @@ public class KnightChargeState : StateBase
         }
     }
 
-    /// <summary>
-    /// 搜索骑士前方的小范围区域，避免遍历全场单位。
-    /// </summary>
     private void RequestChargeTargetSearch()
     {
         float searchRadius = Mathf.Max(0.1f, chargeSkill.GetAreaSearchRadius());
@@ -216,9 +194,6 @@ public class KnightChargeState : StateBase
             UnitLogic.OtherCampTypeInt);
     }
 
-    /// <summary>
-    /// 从搜索结果中收集冲锋方向上的全部敌方命中目标，城门也会参与伤害结算。
-    /// </summary>
     private List<UnitLogicBase> CollectChargeHitTargets()
     {
         chargeTargets.Clear();
@@ -251,9 +226,6 @@ public class KnightChargeState : StateBase
         return chargeTargets;
     }
 
-    /// <summary>
-    /// 通过几何距离检测敌方城门，因为城门不是普通士兵，不在 Burst 空间搜索表中。
-    /// </summary>
     private bool TryGetReachedEnemyWall(out UnitLogicBase enemyWall)
     {
         enemyWall = UnitManager.Instance.GetOtherWallLogic(UnitLogic.CampType);
@@ -274,9 +246,6 @@ public class KnightChargeState : StateBase
         return UnitLogic.IsTargetInAttackRange(enemyWall, 0f);
     }
 
-    /// <summary>
-    /// 命中目标后进入短暂等待，随后再切换到普通移动状态。
-    /// </summary>
     private void BeginImpactWait()
     {
         if (finishing)
@@ -296,9 +265,6 @@ public class KnightChargeState : StateBase
         }
     }
 
-    /// <summary>
-    /// 恢复冲锋前的 Agent 移动和碰撞设置。
-    /// </summary>
     private void RestoreAgent()
     {
         if (UnitLogic.Agenter == null || UnitLogic.IsDead)
@@ -313,7 +279,6 @@ public class KnightChargeState : StateBase
         UnitLogic.Agenter.velocity = Vector3.zero;
     }
 
-    /// <summary>应用冲锋动画倍率，并叠加当前单位的加速、减速和冻结逻辑倍率。</summary>
     private void ApplyChargeAnimationSpeed()
     {
         if (UnitLogic.UnitView != null)
@@ -322,9 +287,6 @@ public class KnightChargeState : StateBase
         }
     }
 
-    /// <summary>
-    /// 创建跟随骑士的冲锋特效。
-    /// </summary>
     private void CreateChargeEffect()
     {
         if (UnitLogic.UnitView == null || string.IsNullOrWhiteSpace(ChargeEffectPrefab))
@@ -346,9 +308,6 @@ public class KnightChargeState : StateBase
         chargeEffect.transform.localRotation = Quaternion.identity;
     }
 
-    /// <summary>
-    /// 回收骑士冲锋特效，避免状态结束后特效继续残留。
-    /// </summary>
     private void RecycleChargeEffect()
     {
         if (chargeEffect == null)

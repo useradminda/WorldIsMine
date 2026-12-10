@@ -1,13 +1,9 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 范围城门传送飞行器。
-/// 适用于持续搜索施法者周围敌人并将其传送到各自阵营城门的战场控制技能。
-/// </summary>
 public class TranslateAreaFlyObject : FlyObjectLogicBase
 {
-    // 传送总额度，普通士兵消耗1点，英雄消耗20点。
+
     private const int MaxTranslateCost = 100;
     private const int SoldierTranslateCost = 1;
     private const int HeroTranslateCost = 20;
@@ -49,10 +45,10 @@ public class TranslateAreaFlyObject : FlyObjectLogicBase
             return;
         }
             liveTime -= dt;
-        if (liveTime <= 0f) 
-        { 
-            Die(); 
-            return; 
+        if (liveTime <= 0f)
+        {
+            Die();
+            return;
         }
         if (!searchPending)
         {

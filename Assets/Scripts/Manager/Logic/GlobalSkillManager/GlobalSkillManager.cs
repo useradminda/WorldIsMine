@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using ZTools;
 
@@ -14,15 +14,15 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
     private const float GlobalArrowRandomDistance = 20f;
     public const int GlobalDragonBreathFlyObjectCfgId = 1004;
     public const int GlobalDragonBreathSkillCfgId = 1004;
-    /// <summary>全局滚木默认发射数量。</summary>
+
     public const int GlobalWoodProjectileCount = 15;
-    /// <summary>全局滚木同批次发射的最大随机间隔。</summary>
+
     public const float GlobalWoodLaunchRandomInterval = 1f;
-    /// <summary>全局滚木落点距离敌方城门的默认前移距离。</summary>
+
     public const float GlobalWoodGateDistance = 8f;
-    /// <summary>全局滚木起始点相对己方城门的后移距离。</summary>
+
     public const float GlobalWoodOriginBackwardDistance = 25f;
-    /// <summary>全局滚木起始点高度。</summary>
+
     public const float GlobalWoodOriginHeight = 2f;
 
     private readonly List<CampBuffState> campBuffStateList = new List<CampBuffState>();
@@ -37,7 +37,6 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         public float RemainTime;
     }
 
-    /// <summary>初始化全局技能管理器。</summary>
     public void ManagerInit()
     {
         if (initialized)
@@ -48,19 +47,16 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         initialized = true;
     }
 
-    /// <summary>更新全军Buff剩余时间。</summary>
     public void ManagerUpdate(float dt)
     {
         UpdateCampBuff(dt);
     }
 
-    /// <summary>设置战场出生配置。</summary>
     public void SetBornConfig(BornConfig config)
     {
         bornConfig = config;
     }
 
-    /// <summary>消耗胜点给指定阵营士兵添加移速 Buff，成功后为召唤玩家播放排行榜入场视频。</summary>
     public bool TryCastCampAttackBuff(ECampType campType, int buffId, int victoryPointCost, BattlePlayer caster = null)
     {
         bool success = BattleScoreManager.Instance.TryCastGlobalSkill(
@@ -73,7 +69,6 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         return success;
     }
 
-    /// <summary>给指定阵营当前全部士兵添加移速 Buff，不扣除胜点。</summary>
     public bool ApplyCampAttackBuff(ECampType campType, int buffId)
     {
         buffId = GlobalSoldierBuffId;
@@ -114,7 +109,6 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         return true;
     }
 
-    /// <summary>消耗胜点释放全局火球，成功后为召唤玩家播放排行榜入场视频。</summary>
     public bool TryCastGlobalStone(ECampType casterCamp, int flyObjectCfgId, int skillCfgId, int damage, int victoryPointCost, BattlePlayer caster = null)
     {
         bool success = BattleScoreManager.Instance.TryCastGlobalSkill(
@@ -127,7 +121,6 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         return success;
     }
 
-    /// <summary>创建全局火球批次，并同时发射三发火球。</summary>
     public bool ApplyGlobalStone(ECampType casterCamp, int flyObjectCfgId, int skillCfgId, int damage)
     {
         if (bornConfig == null || damage <= 0)
@@ -180,7 +173,6 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         return createdCount > 0;
     }
 
-    /// <summary>消耗胜点释放滚木奇袭，成功后为召唤玩家播放排行榜入场视频。</summary>
     public bool TryCastGlobalWood(ECampType casterCamp, int flyObjectCfgId, int skillCfgId, int victoryPointCost, BattlePlayer caster = null)
     {
         bool success = BattleScoreManager.Instance.TryCastGlobalSkill(
@@ -193,9 +185,6 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         return success;
     }
 
-    /// <summary>
-    /// 按默认配置从己方城门方向向敌方城门前发射一批滚木。
-    /// </summary>
     public bool ApplyGlobalWood(ECampType casterCamp, int flyObjectCfgId, int skillCfgId)
     {
         return ApplyGlobalWood(
@@ -209,9 +198,6 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
             GlobalWoodLaunchRandomInterval);
     }
 
-    /// <summary>
-    /// 使用指定数量、城门距离和随机间隔创建滚木飞行器批次。
-    /// </summary>
     public bool ApplyGlobalWood(
         ECampType casterCamp,
         int flyObjectCfgId,
@@ -281,9 +267,6 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         return createdCount > 0;
     }
 
-    /// <summary>
-    /// 在战场合法横向范围内为滚木起点或落点添加随机偏移。
-    /// </summary>
     private Vector3 AddRandomLateralOffset(Vector3 position, Vector3 right)
     {
         float halfWidth = Mathf.Max(0f, BattleDefine.AreaTotalWith - 10);
@@ -294,7 +277,6 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         return position + right * offset;
     }
 
-    /// <summary>消耗胜点释放全局箭雨，成功后为召唤玩家播放排行榜入场视频。</summary>
     public bool TryCastGlobalArrow(ECampType casterCamp, int flyObjectCfgId, int skillCfgId, int victoryPointCost, BattlePlayer caster = null)
     {
         bool success = BattleScoreManager.Instance.TryCastGlobalSkill(victoryPointCost, () => ApplyGlobalArrow(casterCamp, flyObjectCfgId, skillCfgId));
@@ -356,9 +338,6 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         return createdCount > 0;
     }
 
-
-    /// <summary>全局技能管理器不需要LateUpdate处理。</summary>
-    /// <summary>消耗胜点释放龙息，成功后为召唤玩家播放排行榜入场视频。</summary>
     public bool TryCastGlobalDragonBreath(ECampType casterCamp, int victoryPointCost, BattlePlayer caster = null)
     {
         bool success = BattleScoreManager.Instance.TryCastGlobalSkill(victoryPointCost, () => ApplyGlobalDragonBreath(casterCamp, GlobalDragonBreathFlyObjectCfgId, GlobalDragonBreathSkillCfgId));
@@ -407,12 +386,10 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
     {
     }
 
-    /// <summary>暂停时预留的管理器接口。</summary>
     public void ManagerRefuse()
     {
     }
 
-    /// <summary>注销事件并清理尚未完成的全局技能任务。</summary>
     public void ManagerDestroy()
     {
         initialized = false;
@@ -421,7 +398,6 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         bornConfig = null;
     }
 
-    /// <summary>更新全军Buff的全局有效时间。</summary>
     private void UpdateCampBuff(float dt)
     {
         for (int i = campBuffStateList.Count - 1; i >= 0; i--)
@@ -434,12 +410,8 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         }
     }
 
-    /// <summary>
-    /// 创建一发火球，并让其从本方出生线飞向敌方随机落点。
-    /// 三发火球使用相同的前进方向，因此轨迹保持平行。
-    /// </summary>
     #if false
-    /* obsolete legacy stone spawner removed */
+
     private bool SpawnGlobalStone(GlobalStoneState state)
     {
         UnitLogicBase enemy = GetRandomEnemy(state.CampType);
@@ -498,7 +470,6 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         return enemyList;
     }
 
-    /// <summary>读取全局投石数量配置，配置无效时使用默认数量。</summary>
     private int ParseProjectileCount(string skillParam, int defaultCount)
     {
         if (int.TryParse(skillParam, out int count) && count > 0)
@@ -509,8 +480,6 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         return defaultCount;
     }
 
-    /// <summary>随机取得一个存活的敌方单位。</summary>
-    /// <summary>查找相同阵营和配置的全军Buff状态。</summary>
     private CampBuffState GetCampBuffState(ECampType campType, int buffId)
     {
         for (int i = 0; i < campBuffStateList.Count; i++)
@@ -524,7 +493,6 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         return null;
     }
 
-    /// <summary>判断士兵是否可以获得指定阵营的全军Buff。</summary>
     private bool CanApplyCampBuff(UnitLogicBase unitLogic, ECampType campType)
     {
         return unitLogic != null

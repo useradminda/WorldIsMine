@@ -2,10 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// 随机位置持续范围飞行器。
-/// 适用于落点不断变化的区域攻击，每次触发时从搜索结果中选择随机单位位置作为表现位置。
-/// </summary>
 public class AreaRandomFlyObject : FlyObjectLogicBase
 {
     private float liveTime = 0;
@@ -55,9 +51,6 @@ public class AreaRandomFlyObject : FlyObjectLogicBase
         damagePending = false;
     }
 
-    /// <summary>
-    /// 判断随机区域伤害是否还可以继续触发，负数表示不限制次数。
-    /// </summary>
     private bool CanTriggerDamage()
     {
         return mFlyObjectCfg.triggerDamageCount < 0 || triggeredDamageCount < mFlyObjectCfg.triggerDamageCount;
@@ -95,7 +88,7 @@ public class AreaRandomFlyObject : FlyObjectLogicBase
                 }
                 CreateArriveEffect(tarUnitLogic.CurPos);
                 BattleLogicDamageTools.DoDamage(mAtkUnitLogic, tarUnitLogic, GetFinalDamage(tarUnitLogic), resultUnitUidList[i], mSkillLogic.SkillCfg.dieType, mTarPos);
-                mSkillLogic.ApplyBuffs(tarUnitLogic); 
+                mSkillLogic.ApplyBuffs(tarUnitLogic);
             }
         }
         DamageEnemyWallInArea(mTarPos, mSkillLogic.SkillCfg.skillArea);

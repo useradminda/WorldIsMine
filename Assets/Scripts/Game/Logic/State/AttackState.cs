@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class AttackState : StateBase
@@ -62,8 +62,7 @@ public class AttackState : StateBase
             if (attackTime <= 0f)
             {
                 attackTime = 0f;
-                // 英雄的攻击动画由 AttackStopComponent 在动画真正结束时切换 wait。
-                // 普通小兵保持原有的逻辑时间切换方式。
+
                 if (!IsHeroNormalAttack())
                 {
                     UnitLogic.UnitView.ActionFlowComponent.PlayAction(EActionType.wait);
@@ -75,7 +74,7 @@ public class AttackState : StateBase
         if (IsHeroOrArcher() && UnitLogic.SearchTarget != null
             && UnitLogic.SearchTarget.UnitType == EUnitType.Wall)
         {
-            // 城门目标每帧尝试提交一次异步搜索；已有请求未完成时由 RequestTargetSearch 自动跳过。
+
             RequestTargetSearch();
             return;
         }
@@ -176,7 +175,6 @@ public class AttackState : StateBase
         UnitLogic.UnitView.ActionFlowComponent.PlayAction(EActionType.wait);
     }
 
-    /// <summary>判断单位是否为需要在攻击城墙期间持续关注城外目标的英雄或弓手。</summary>
     private bool IsHeroOrArcher()
     {
         if (UnitLogic.SoliderCfg == null)
@@ -225,7 +223,7 @@ public class AttackState : StateBase
             }
             else if (previousWallTarget != null)
             {
-                // 城门可能不在本次地图搜索结果列表中；没有城外单位时保留原城门目标，避免回到 MoveState 反复前挪。
+
                 target = previousWallTarget;
                 wallTargetRefreshSearch = false;
                 UnitLogic.SetSearchTarget(previousWallTarget);
@@ -279,7 +277,6 @@ public class AttackState : StateBase
         }
     }
 
-    /// <summary>仅在英雄或弓手以城墙为目标的重搜中，从本次结果里找城墙外敌人。</summary>
     private UnitLogicBase FindNearestOutsideTargetFromRefreshResults()
     {
         UnitLogicBase bestTarget = null;
@@ -331,7 +328,7 @@ public class AttackState : StateBase
         }
 
         ActionFlow actionFlow = UnitLogic.UnitView.ActionFlowComponent;
-        // 普通攻击从动作开始计时，避免红蓝单位的攻击动画长度差异改变实际攻击频率。
+
         normalSkill.StartAttackCooldown();
         actionFlow.PlayAction(string.IsNullOrWhiteSpace(normalSkill.SkillCfg.skillAnim)
             ? EActionType.attack.ToString()
@@ -366,7 +363,6 @@ public class AttackState : StateBase
         }
     }
 
-    /// <summary>请求普通攻击效果；范围普攻以当前主目标位置为圆心搜索附加目标。</summary>
     private void RequestNormalAttackEffect()
     {
         attackEffectTriggered = true;
@@ -377,12 +373,11 @@ public class AttackState : StateBase
         }
 
         if (effectTarget == null)
-        { 
+        {
             attackEffectPending = false;
             return;
         }
 
-        // 投石技能已经进入攻击动作后，即使目标在出手点死亡，也必须继续创建飞行器。
         if (effectTarget.IsDead && !IsStoneNormalSkill())
         {
             attackEffectPending = false;
@@ -425,7 +420,6 @@ public class AttackState : StateBase
         attackEffectPending = false;
     }
 
-    /// <summary>判断当前普通攻击是否使用投石飞行器，供目标死亡后的出手流程继续创建投石。</summary>
     private bool IsStoneNormalSkill()
     {
         if (normalSkill == null || normalSkill.SkillCfg == null)

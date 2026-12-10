@@ -1,18 +1,15 @@
 using System.Collections;
 using System.Collections.Generic;
 
-public class StateMachine 
+public class StateMachine
 {
-    // 当前状态
+
     private StateBase currentState;
-    // 所有状态
+
     private List<StateBase> states;
 
     private Dictionary<EStateTyep, StateBase> statesByEState = new Dictionary<EStateTyep, StateBase>();
 
-    /// <summary>
-    ///  状态切换脏标记
-    /// </summary>
     private bool stateDirty = true;
     public bool StateDirty => stateDirty;
     private bool stateChangedThisFrame;
@@ -34,7 +31,7 @@ public class StateMachine
     }
 
     public void ChangeState(EStateTyep enterStateType, params object[] objects)
-    {     
+    {
         StateBase enterState = GetState(enterStateType);
         if (enterState != currentState)
         {
@@ -72,8 +69,6 @@ public class StateMachine
         stateChangedThisFrame = false;
     }
 
-   
-
     public void ExitState()
     {
         if (currentState != null)
@@ -90,11 +85,11 @@ public class StateMachine
     public StateBase GetState(EStateTyep stateType)
     {
         return statesByEState[stateType];
-        //return states.Find(state => state.StateType == stateType);
+
     }
 
     public void ClearStateDirty()
     {
-        stateDirty = false; 
+        stateDirty = false;
     }
 }

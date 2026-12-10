@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>一组士兵共用的头顶 HUD，显示该组士兵总血量和归属玩家名称。</summary>
 public class BattleSoldierHudItem : MonoBehaviour
 {
     [SerializeField] private Slider redHpSlider;
@@ -23,7 +22,6 @@ public class BattleSoldierHudItem : MonoBehaviour
     private Quaternion lastCameraRotation;
     private bool hasCameraPose;
 
-    /// <summary>绑定一组士兵并初始化总血量显示。</summary>
     public void Bind(IList<UnitLogicBase> logics, BattlePlayer player, float positionRefreshInterval)
     {
         soldierLogics.Clear();
@@ -44,14 +42,12 @@ public class BattleSoldierHudItem : MonoBehaviour
         gameObject.SetActive(true);
     }
 
-    /// <summary>按照士兵所属阵营显示对应血条并隐藏另一阵营血条。</summary>
     private void SetCampVisual(ECampType campType)
     {
         if (redHpSlider != null) redHpSlider.gameObject.SetActive(campType == ECampType.Red);
         if (blueHpSlider != null) blueHpSlider.gameObject.SetActive(campType == ECampType.Blue);
     }
 
-    /// <summary>根据组内存活士兵数量刷新数量血条。</summary>
     public void RefreshHp()
     {
         if (aliveSoldierCount <= 0)
@@ -74,7 +70,6 @@ public class BattleSoldierHudItem : MonoBehaviour
         }
     }
 
-    /// <summary>从当前士兵组中移除指定士兵并刷新总血量。</summary>
     public void RemoveSoldier(UnitLogicBase soldierLogic)
     {
         if (soldierLogics.Remove(soldierLogic))
@@ -84,14 +79,12 @@ public class BattleSoldierHudItem : MonoBehaviour
         RefreshHp();
     }
 
-    /// <summary>每帧刷新士兵组 HUD 的实时中心位置。</summary>
     public void RefreshPosition(float deltaTime)
     {
         if (!gameObject.activeSelf) return;
         RefreshPosition(false, deltaTime);
     }
 
-    /// <summary>将 HUD 放置到所有存活士兵模型位置的平均点。</summary>
     private void RefreshPosition(bool immediate, float deltaTime)
     {
         Vector3 position = Vector3.zero;
@@ -138,7 +131,6 @@ public class BattleSoldierHudItem : MonoBehaviour
         }
     }
 
-    /// <summary>检测镜头是否发生位移或旋转，镜头移动时关闭 HUD 平滑过渡。</summary>
     private bool HasCameraMoved(Camera targetCamera)
     {
         if (targetCamera == null)
@@ -155,7 +147,6 @@ public class BattleSoldierHudItem : MonoBehaviour
         return moved;
     }
 
-    /// <summary>仅在士兵自身移动时平滑跟随，镜头移动时直接贴合目标位置。</summary>
     private Vector3 SmoothPosition(Vector3 current, Vector3 target, bool immediate, float deltaTime)
     {
         if (immediate || !hasPosition || positionLerpSpeed <= 0f)
@@ -169,7 +160,6 @@ public class BattleSoldierHudItem : MonoBehaviour
         return Vector3.LerpUnclamped(current, target, factor);
     }
 
-    /// <summary>清理士兵组绑定并隐藏 HUD。</summary>
     public void Unbind()
     {
         soldierLogics.Clear();

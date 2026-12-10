@@ -1,4 +1,3 @@
-
 public class IdleState : StateBase
 {
     public override EStateTyep StateType { get { return EStateTyep.Idle; }}
@@ -18,7 +17,6 @@ public class IdleState : StateBase
 
     }
 
-
     public override void ExitState()
     {
 
@@ -26,6 +24,6 @@ public class IdleState : StateBase
 
     public override void LateUpdateState(float dt)
     {
-        
+
     }
 }

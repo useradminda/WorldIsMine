@@ -2,10 +2,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-/// <summary>
-/// 黑洞牵引飞行器。
-/// 适用于范围控制技能，按周期搜索范围内敌人并通过 RVO 将其牵引向黑洞中心。
-/// </summary>
 public class BlackHallFlyObject : FlyObjectLogicBase
 {
     private float liveTime;
@@ -106,9 +102,6 @@ public class BlackHallFlyObject : FlyObjectLogicBase
         }
     }
 
-    /// <summary>
-    /// 将单个有效目标的RVO期望速度指向黑洞中心。
-    /// </summary>
     private bool TryPullTarget(UnitLogicBase target)
     {
         Vector3 pullDirection = mTarPos - target.CurPos;

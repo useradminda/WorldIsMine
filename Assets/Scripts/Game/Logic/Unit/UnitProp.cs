@@ -1,4 +1,3 @@
-
 using Unity.Mathematics;
 
 public class UnitProp
@@ -14,7 +13,6 @@ public class UnitProp
     private int maxHp;
     public int MaxHp => maxHp;
 
-    
     public UnitProp(int hp, float radius, float maxSpeed)
     {
         this.hp = hp;
@@ -23,7 +21,6 @@ public class UnitProp
         this.maxSpeed = maxSpeed;
     }
 
-    /// <summary>重新设置最大血量，可选是否同步恢复当前血量。</summary>
     public void SetMaxHp(int value, bool restoreCurrentHp)
     {
         maxHp = math.max(0, value);

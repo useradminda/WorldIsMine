@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 渲染组件
 public class RenderComponent : MonoBehaviour
 {
     private bool singleRender = false;
@@ -17,7 +16,6 @@ public class RenderComponent : MonoBehaviour
             singleRender = false;
         }
     }
-   
 
     private MaterialPropertyBlock propertyBlock;
     public MaterialPropertyBlock PropertyBlock
@@ -46,7 +44,7 @@ public class RenderComponent : MonoBehaviour
         get
         {
             if (renderArray == null)
-                renderArray = GetComponentsInChildren<Renderer>();        
+                renderArray = GetComponentsInChildren<Renderer>();
             return renderArray;
         }
     }
@@ -102,7 +100,6 @@ public class RenderComponent : MonoBehaviour
         }
     }
 
-    // 设置材质
     public void SetMat(Material _mat)
     {
         if (singleRender)
@@ -115,8 +112,8 @@ public class RenderComponent : MonoBehaviour
             for (int i = 0; i < RenderArray.Length; i++)
             {
                 if(RenderArray[i].sharedMaterial.name == "ShadowMat" || RenderArray[i].sharedMaterial.name == "Boom")
-                { 
-                    continue; 
+                {
+                    continue;
                 }
                 RenderArray[i].sharedMaterial = _mat;
             }

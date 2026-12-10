@@ -1,9 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-/// <summary>
-/// 动作组件
-/// </summary>
 [System.Serializable]
 [ExecuteInEditMode]
 public class ActionFlow : MonoBehaviour
@@ -31,27 +28,23 @@ public class ActionFlow : MonoBehaviour
         }
     }
 
-    // 当前动画时间
     public float CurrentAnimTime;
-    // 动画播放速率
+
     private float animPlaySpeedValue = 1;
-    // 当前动作开始计算时间的时间点
+
     private float animationTimeReference;
-    // 当前动作是否循环播放
+
     private bool animationLoop;
-    // 当前动作是否冻结在指定帧
+
     private bool animationPaused;
 
-    // 当前播放的动画
     private ActionData currentActionData;
     public ActionData CurrentActionData => currentActionData;
 
-    // 动作信息
     public List<ActionData> ActionDataList = new List<ActionData>();
-    // 动作信息map，空间换查询时间
+
     public Dictionary<EActionType, ActionData> ActionDataDic = new Dictionary<EActionType, ActionData>();
 
-    // Start is called before the first frame update
     void Awake()
     {
         initActionDataDic();
@@ -61,29 +54,26 @@ public class ActionFlow : MonoBehaviour
     private void Start()
     {
     }
-    
-    // 设置动画信息
+
     public void SetActionData(EActionType actionType, float animLen, Material mat)
     {
         ActionData _data = new ActionData() { ActionType = actionType, AnimLen = animLen, Mat = mat };
         ActionDataList.Add(_data);
     }
 
-    // 清空动画信息
     public void ClearActionData()
     {
         ActionDataDic.Clear();
         ActionDataList.Clear();
     }
 
-    // 播放一个动画
     public void PlayAction(EActionType _actionType)
     {
         if (currentActionData != null && currentActionData.ActionType == _actionType)
             return;
         if(ActionDataDic != null && ActionDataDic.ContainsKey(_actionType))
         {
-            ActionData _actionData = ActionDataDic[_actionType];        
+            ActionData _actionData = ActionDataDic[_actionType];
             currentActionData = _actionData;
             if (_actionData.Mat == null)
             {
@@ -95,7 +85,7 @@ public class ActionFlow : MonoBehaviour
                 RenderComponenter.SetMat(_actionData.Mat);
             }
             setActionAnimLenth(currentActionData);
-            // 死亡动作只播放一次并停在末帧，其他动作继续循环播放。
+
             animationLoop = _actionType != EActionType.die;
             animationPaused = false;
             animationTimeReference = Time.time;
@@ -112,13 +102,10 @@ public class ActionFlow : MonoBehaviour
                 CurrentAnimTime = 0;
                 RenderComponenter.SetPropertyBlockFloat("_CurrentTime", GetShaderStartTime());
                 RenderComponenter.SetPropertyBlockFloat("_TimeSinceLevelLoad", Time.time);
-            }          
+            }
         }
     }
 
-    /// <summary>
-    /// 按配置中的动作名称播放动作。
-    /// </summary>
     public void PlayAction(string actionType)
     {
         if (!string.IsNullOrWhiteSpace(actionType)
@@ -131,7 +118,6 @@ public class ActionFlow : MonoBehaviour
         PlayAction(EActionType.skill);
     }
 
-    // 获取动作时长
     public float GetAnimLen(EActionType _actionType)
     {
         if(ActionDataDic != null && ActionDataDic.ContainsKey(_actionType))
@@ -142,9 +128,6 @@ public class ActionFlow : MonoBehaviour
         return 1;
     }
 
-    /// <summary>
-    /// 使用单位配置覆盖指定动作的动画时长，并同步当前正在播放的动作参数。
-    /// </summary>
     public void SetActionAnimationLength(EActionType actionType, float animationLength)
     {
         if (animationLength <= 0f || ActionDataDic == null || !ActionDataDic.ContainsKey(actionType))
@@ -159,7 +142,7 @@ public class ActionFlow : MonoBehaviour
             setActionAnimLenth(currentActionData);
         }
     }
-    /// <summary>设置当前动作播放速度，负数会按零处理。</summary>
+
     public void SetAnimationSpeed(float speedRatio)
     {
         if (currentActionData != null && !animationPaused)
@@ -184,9 +167,6 @@ public class ActionFlow : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// 将当前动作冻结在指定帧，供卡刀等表现逻辑使用。
-    /// </summary>
     public void FreezeAnimationAt(float animationTime)
     {
         if (currentActionData == null)
@@ -200,7 +180,6 @@ public class ActionFlow : MonoBehaviour
         setPausedAnimationFrame();
     }
 
-    /// <summary>计算当前动作在真实动画时间轴上的帧位置。</summary>
     private float GetCurrentAnimationTime()
     {
         if (currentActionData == null || animationPaused)
@@ -214,7 +193,6 @@ public class ActionFlow : MonoBehaviour
         return animationLoop ? Mathf.Repeat(animationTime, animationLength) : Mathf.Min(animationTime, animationLength);
     }
 
-    /// <summary>冻结当前正在显示的动作帧，供麻痹和冰冻效果使用。</summary>
     public void FreezeCurrentAnimation()
     {
         if (currentActionData == null)
@@ -227,7 +205,6 @@ public class ActionFlow : MonoBehaviour
         setPausedAnimationFrame();
     }
 
-    /// <summary>解除动作冻结并从冻结帧继续播放。</summary>
     public void ResumeAnimation()
     {
         if (currentActionData == null || !animationPaused)
@@ -243,7 +220,6 @@ public class ActionFlow : MonoBehaviour
         RenderComponenter.SetPropertyBlockFloat("_AnimationPaused", 0f);
     }
 
-    /// <summary>把当前帧写入材质属性，并通知 Shader 停止使用全局时间推进。</summary>
     private void setPausedAnimationFrame()
     {
         float animationLength = Mathf.Max(0.0001f, currentActionData.AnimLen);
@@ -253,17 +229,15 @@ public class ActionFlow : MonoBehaviour
         RenderComponenter.SetPropertyBlockFloat("_AnimationPaused", 1f);
     }
 
-    /// <summary>将原始动画时间换算成当前倍率下的起始时间，保证变速前后的帧位置一致。</summary>
     private float GetShaderStartTime()
     {
         float safeSpeedRatio = animPlaySpeedValue > 0f ? animPlaySpeedValue : 0.0001f;
         return CurrentAnimTime / safeSpeedRatio;
     }
 
-    // 设置动画时长
     private void setActionAnimLenth(ActionData _actionData)
     {
-        // Shader 使用时间除以动画长度，速度倍率越大，动画长度需要越短。
+
         float safeSpeedRatio = animPlaySpeedValue > 0f ? animPlaySpeedValue : 0.0001f;
         float _animLenth = _actionData.AnimLen / safeSpeedRatio;
         RenderComponenter.SetPropertyBlockFloat("_AnimLen", _animLenth);
@@ -274,7 +248,7 @@ public class ActionFlow : MonoBehaviour
         for(int i = 0; i < ActionDataList.Count; i++)
         {
             if(!ActionDataDic.ContainsKey(ActionDataList[i].ActionType))
-                ActionDataDic.Add(ActionDataList[i].ActionType, ActionDataList[i]);           
+                ActionDataDic.Add(ActionDataList[i].ActionType, ActionDataList[i]);
         }
     }
 
@@ -286,7 +260,6 @@ public class ActionFlow : MonoBehaviour
 
 }
 
-// 动画信息
 [System.Serializable]
 public class ActionData
 {

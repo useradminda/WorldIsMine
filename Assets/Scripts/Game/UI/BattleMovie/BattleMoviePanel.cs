@@ -6,11 +6,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Video;
 
-/// <summary>
-/// 战场视频播放面板。
-/// 士兵、技能、全局事件和排行榜入场各自使用一条队列和一套根节点。
-/// 四条通道同时播放，互不打断，播放时长可分别配置。
-/// </summary>
 public sealed class BattleMoviePanel : MonoBehaviour
 {
     public static BattleMoviePanel Instance { get; private set; }
@@ -24,14 +19,12 @@ public sealed class BattleMoviePanel : MonoBehaviour
     [Header("排行")]
     [SerializeField] private MovieChannel rankChannel = new MovieChannel();
 
-    /// <summary>一条视频队列数据。</summary>
     private sealed class MovieQueueData
     {
         public readonly string MoviePath;
         public readonly string EventName;
         public readonly BattlePlayer Player;
 
-        /// <summary>创建一条视频数据。</summary>
         public MovieQueueData(string moviePath, string eventName, BattlePlayer player)
         {
             MoviePath = moviePath ?? string.Empty;
@@ -40,10 +33,6 @@ public sealed class BattleMoviePanel : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// 一种视频的播放通道。
-    /// 挂在对应根节点上，独立排队、播放和关闭，不干扰其他三种视频。
-    /// </summary>
     [Serializable]
     private sealed class MovieChannel
     {
@@ -57,10 +46,8 @@ public sealed class BattleMoviePanel : MonoBehaviour
         private readonly Queue<MovieQueueData> queue = new Queue<MovieQueueData>();
         private Coroutine coroutine;
 
-        /// <summary>当前通道是否正在播放。</summary>
         public bool IsPlaying => coroutine != null;
 
-        /// <summary>注册视频自然结束回调。</summary>
         public void RegisterFinished(VideoPlayer.EventHandler finished)
         {
             if (videoPlayer != null)
@@ -69,7 +56,6 @@ public sealed class BattleMoviePanel : MonoBehaviour
             }
         }
 
-        /// <summary>注销视频自然结束回调。</summary>
         public void UnregisterFinished(VideoPlayer.EventHandler finished)
         {
             if (videoPlayer != null)
@@ -78,13 +64,11 @@ public sealed class BattleMoviePanel : MonoBehaviour
             }
         }
 
-        /// <summary>初始时关闭本通道根节点。</summary>
         public void HideRoot()
         {
             SetRootVisible(false);
         }
 
-        /// <summary>把一条视频加入本通道队列，空闲时立即开始播放。</summary>
         public void Enqueue(BattleMoviePanel panel, string moviePath, string eventName, BattlePlayer player)
         {
             if (string.IsNullOrEmpty(moviePath))
@@ -99,7 +83,6 @@ public sealed class BattleMoviePanel : MonoBehaviour
             }
         }
 
-        /// <summary>按本通道配置时长依次播放队列。</summary>
         public IEnumerator Display()
         {
             while (queue.Count > 0)
@@ -115,7 +98,6 @@ public sealed class BattleMoviePanel : MonoBehaviour
             ClearInfo();
         }
 
-        /// <summary>视频提前播完时保持到配置时长，队列已结束则关闭本通道。</summary>
         public void OnVideoFinished()
         {
             if (coroutine != null)
@@ -128,12 +110,11 @@ public sealed class BattleMoviePanel : MonoBehaviour
             ClearInfo();
         }
 
-        /// <summary>停止本通道并清空等待视频。</summary>
         public void Close()
         {
             if (coroutine != null)
             {
-                // 协程由面板统一停止，这里只清状态。
+
                 coroutine = null;
             }
 
@@ -143,13 +124,11 @@ public sealed class BattleMoviePanel : MonoBehaviour
             SetRootVisible(false);
         }
 
-        /// <summary>标记协程已被外部停止。</summary>
         public void ClearCoroutine()
         {
             coroutine = null;
         }
 
-        /// <summary>打开根节点并播放当前视频。</summary>
         private void Show(MovieQueueData data)
         {
             ApplyPlayerInfo(data);
@@ -165,7 +144,6 @@ public sealed class BattleMoviePanel : MonoBehaviour
             videoPlayer.Play();
         }
 
-        /// <summary>把玩家头像、名称和事件名称写到本通道上。</summary>
         private void ApplyPlayerInfo(MovieQueueData data)
         {
             Texture avatar = string.IsNullOrEmpty(data.Player.AvatarAddress)
@@ -187,7 +165,6 @@ public sealed class BattleMoviePanel : MonoBehaviour
             }
         }
 
-        /// <summary>停止本通道播放器。</summary>
         private void StopPlayer()
         {
             if (videoPlayer != null)
@@ -196,7 +173,6 @@ public sealed class BattleMoviePanel : MonoBehaviour
             }
         }
 
-        /// <summary>清空本通道的头像、名称和事件名称。</summary>
         private void ClearInfo()
         {
             if (playerAvatarImage != null)
@@ -215,7 +191,6 @@ public sealed class BattleMoviePanel : MonoBehaviour
             }
         }
 
-        /// <summary>设置本通道根节点显示状态。</summary>
         private void SetRootVisible(bool visible)
         {
             if (root != null)
@@ -225,7 +200,6 @@ public sealed class BattleMoviePanel : MonoBehaviour
         }
     }
 
-    /// <summary>初始化面板单例，并注册四个播放器的结束事件。</summary>
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -245,7 +219,6 @@ public sealed class BattleMoviePanel : MonoBehaviour
         rankChannel.HideRoot();
     }
 
-    /// <summary>注销播放器回调并停止四条视频队列。</summary>
     private void OnDestroy()
     {
         soldierChannel.UnregisterFinished(OnSoldierVideoFinished);
@@ -259,31 +232,26 @@ public sealed class BattleMoviePanel : MonoBehaviour
         }
     }
 
-    /// <summary>将士兵召唤视频加入士兵队列。</summary>
     public void EnqueueSoldier(string moviePath, string eventName, BattlePlayer player)
     {
         soldierChannel.Enqueue(this, moviePath, eventName, player);
     }
 
-    /// <summary>将技能视频加入技能队列。</summary>
     public void EnqueueSkill(string moviePath, string eventName, BattlePlayer player)
     {
         skillChannel.Enqueue(this, moviePath, eventName, player);
     }
 
-    /// <summary>将全局事件视频加入事件队列。</summary>
     public void EnqueueEvent(string moviePath, string eventName, BattlePlayer player)
     {
         eventChannel.Enqueue(this, moviePath, eventName, player);
     }
 
-    /// <summary>将排行榜入场视频加入排行队列。</summary>
     public void EnqueueRank(string moviePath, string eventName, BattlePlayer player)
     {
         rankChannel.Enqueue(this, moviePath, eventName, player);
     }
 
-    /// <summary>停止四条视频队列，并关闭四个根节点。</summary>
     public void Close()
     {
         StopAllCoroutines();
@@ -297,25 +265,21 @@ public sealed class BattleMoviePanel : MonoBehaviour
         rankChannel.Close();
     }
 
-    /// <summary>士兵视频提前播完时，由士兵通道自己决定是否关闭。</summary>
     private void OnSoldierVideoFinished(VideoPlayer source)
     {
         soldierChannel.OnVideoFinished();
     }
 
-    /// <summary>技能视频提前播完时，由技能通道自己决定是否关闭。</summary>
     private void OnSkillVideoFinished(VideoPlayer source)
     {
         skillChannel.OnVideoFinished();
     }
 
-    /// <summary>事件视频提前播完时，由事件通道自己决定是否关闭。</summary>
     private void OnEventVideoFinished(VideoPlayer source)
     {
         eventChannel.OnVideoFinished();
     }
 
-    /// <summary>排行视频提前播完时，由排行通道自己决定是否关闭。</summary>
     private void OnRankVideoFinished(VideoPlayer source)
     {
         rankChannel.OnVideoFinished();

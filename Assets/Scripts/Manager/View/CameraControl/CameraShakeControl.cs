@@ -1,7 +1,6 @@
-using UnityEngine;
+﻿using UnityEngine;
 using ZTools;
 
-/// <summary>相机震动控制器。震动通过相机局部位置和局部角度叠加，不修改 CameraRig。</summary>
 public class CameraShakeControl : MonoSingleton<CameraShakeControl>
 {
     public enum ShakeMode
@@ -44,7 +43,6 @@ public class CameraShakeControl : MonoSingleton<CameraShakeControl>
         }
         if (targetCamera == null) return;
 
-        // 先移除上一帧的叠加值，避免 CameraControl 的缩放/跟随基准被震动偏移污染。
         targetCamera.transform.localPosition -= appliedPositionOffset;
         targetCamera.transform.localEulerAngles -= appliedAngleOffset;
         appliedPositionOffset = Vector3.zero;

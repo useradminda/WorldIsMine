@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 public class ConsoleToScreen : MonoBehaviour
@@ -40,7 +40,7 @@ public class ConsoleToScreen : MonoBehaviour
         {
             _lines.RemoveRange(0, _lines.Count - maxLines);
         }
-        // _lines.Add(stackTrace);
+
         _logStr = string.Join("\n", _lines);
     }
 

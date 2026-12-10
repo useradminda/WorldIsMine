@@ -1,4 +1,4 @@
-using Unity.Burst;
+﻿using Unity.Burst;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
@@ -27,16 +27,8 @@ public struct ProjectileMoveJob : IJobParallelFor
         if (projectile.State != 1)
             return;
 
-        // --------------------------------
-        // 推进进度
-        // --------------------------------
-
         projectile.Progress +=
             deltaTime / projectile.TotalTime;
-
-        // --------------------------------
-        // 到达目标
-        // --------------------------------
 
         if (projectile.Progress >= 1f)
         {
@@ -56,10 +48,6 @@ public struct ProjectileMoveJob : IJobParallelFor
             return;
         }
 
-        // --------------------------------
-        // 当前进度
-        // --------------------------------
-
         float t =
             projectile.Progress;
 
@@ -69,23 +57,11 @@ public struct ProjectileMoveJob : IJobParallelFor
         float3 target =
             projectile.TargetPosition;
 
-        // --------------------------------
-        // 起点 → 目标点
-        // --------------------------------
-
         float3 position =
             math.lerp(
                 start,
                 target,
                 t);
-
-        // --------------------------------
-        // 抛物线
-        //
-        // t = 0   → 0
-        // t = 0.5 → ArcHeight
-        // t = 1   → 0
-        // --------------------------------
 
         float arc =
             4f *
@@ -97,10 +73,6 @@ public struct ProjectileMoveJob : IJobParallelFor
 
         projectile.Position =
             position;
-
-        // --------------------------------
-        // 计算箭头方向
-        // --------------------------------
 
         float nextT =
             math.min(

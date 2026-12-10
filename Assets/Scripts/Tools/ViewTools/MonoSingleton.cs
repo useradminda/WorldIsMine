@@ -1,5 +1,5 @@
-using UnityEngine;
-// mono单例工具
+﻿using UnityEngine;
+
 namespace ZTools
 {
     public class MonoSingleton<T> : MonoBehaviour where T : Component
