@@ -7,7 +7,8 @@ using UnityEngine.SocialPlatforms;
 public static class UnitFactory
 {
 
-    public const int MaxActiveUnitCountPerCamp = 3000;
+    /// <summary>单个阵营允许同时存在的最大普通士兵数量。</summary>
+    public const int MaxActiveUnitCountPerCamp = 5000;
     private static int blueUId = 0;
     private static int redUId = 0;
 

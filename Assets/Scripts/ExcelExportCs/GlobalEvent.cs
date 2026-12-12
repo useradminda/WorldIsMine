@@ -57,5 +57,6 @@ public class GlobalEvent
 	public int[] buffId;
 	public float buffDuration;
 	public string moviePath;
-
+	public string heroDes;
+	
 }
