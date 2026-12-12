@@ -31,9 +31,11 @@ public class SkillState : StateBase
         resultUnitIndexList.Clear();
     }
 
+    /// <summary>技能动作开始后按动画时长停留，结束后再进入攻击和索敌。</summary>
     public override void UpdateState(float dt)
     {
-        if (UnitLogic.IsDead || skillLogic == null || (skillLogic.RequiresEnemyTarget && UnitLogic.SearchTarget == null) || (!executed && skillLogic.CurCD > 0f))
+        bool lostTargetBeforeCast = !executed && skillLogic != null && skillLogic.RequiresEnemyTarget && UnitLogic.SearchTarget == null;
+        if (UnitLogic.IsDead || skillLogic == null || lostTargetBeforeCast || (!executed && skillLogic.CurCD > 0f))
         {
             UnitLogic.StateMachine.ChangeState(EStateTyep.Move);
             return;

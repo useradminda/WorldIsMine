@@ -58,6 +58,31 @@ public class CameraControl : MonoSingleton<CameraControl>
         HandleZoom();
     }
 
+    /// <summary>按设计宽高比计算相机视口，避免拉伸窗口后镜头穿帮。</summary>
+    private void LockDesignViewport()
+    {
+        if (MainCamera == null || Screen.height <= 0)
+        {
+            return;
+        }
+
+        const float designAspect = 900f / 1600f;
+        float windowAspect = (float)Screen.width / Screen.height;
+        Rect viewport = new Rect(0f, 0f, 1f, 1f);
+        if (windowAspect > designAspect)
+        {
+            float width = designAspect / windowAspect;
+            viewport = new Rect((1f - width) * 0.5f, 0f, width, 1f);
+        }
+        else if (windowAspect < designAspect)
+        {
+            float height = windowAspect / designAspect;
+            viewport = new Rect(0f, (1f - height) * 0.5f, 1f, height);
+        }
+
+        MainCamera.rect = viewport;
+    }
+
     private void HandleDrag()
     {
 
@@ -137,9 +162,11 @@ public class CameraControl : MonoSingleton<CameraControl>
 
     }
 
+    /// <summary>同步镜头推拉，并把取景锁在 900×1600。</summary>
     private void LateUpdate()
     {
         lateUpdateZoom();
+        LockDesignViewport();
     }
 
     private void lateUpdateZoom()

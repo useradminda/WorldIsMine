@@ -40,6 +40,8 @@ public class BattleEngine : MonoSingleton<BattleEngine>
     private BattleTimeManager battleTimeManager;
     private BattleHeroReviveManager heroReviveManager;
     private List<UnitLogicBase> collectingCreatedUnits;
+    private int appliedWindowWidth = 900;
+    private int appliedWindowHeight = 1600;
     public event Action<ECampType> BattleFinishedFunction;
     public bool IsBattleStarted => battleStarted;
     public bool IsBattleFinished => battleFinished;
@@ -47,8 +49,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
     private void Awake()
     {
 
-        Screen.fullScreenMode = FullScreenMode.Windowed;
-        Screen.SetResolution(900, 1600, false);
+        ApplyDesignWindow();
 
         gameObject.GetOrAddComponent<UIOperateManager>();
         battleTimeManager = gameObject.GetOrAddComponent<BattleTimeManager>();
@@ -59,8 +60,61 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         StartBattle();
     }
 
+    /// <summary>按设计分辨率 900×1600 打开窗口。</summary>
+    private void ApplyDesignWindow()
+    {
+        Screen.fullScreenMode = FullScreenMode.Windowed;
+        appliedWindowWidth = 900;
+        appliedWindowHeight = 1600;
+        Screen.SetResolution(appliedWindowWidth, appliedWindowHeight, false);
+    }
+
+    /// <summary>玩家拖动窗口后，把宽高修正回 9:16，避免镜头比例被拉开。</summary>
+    private void EnforceDesignAspect()
+    {
+        if (Screen.fullScreen || Screen.height <= 0)
+        {
+            return;
+        }
+
+        const float designAspect = 900f / 1600f;
+        int width = Screen.width;
+        int height = Screen.height;
+        if (Mathf.Abs((float)width / height - designAspect) <= 0.02f)
+        {
+            appliedWindowWidth = width;
+            appliedWindowHeight = height;
+            return;
+        }
+
+        int widthDelta = Mathf.Abs(width - appliedWindowWidth);
+        int heightDelta = Mathf.Abs(height - appliedWindowHeight);
+        int targetWidth;
+        int targetHeight;
+        if (widthDelta >= heightDelta)
+        {
+            targetWidth = Mathf.Max(1, width);
+            targetHeight = Mathf.Max(1, Mathf.RoundToInt(targetWidth / designAspect));
+        }
+        else
+        {
+            targetHeight = Mathf.Max(1, height);
+            targetWidth = Mathf.Max(1, Mathf.RoundToInt(targetHeight * designAspect));
+        }
+
+        if (targetWidth == appliedWindowWidth && targetHeight == appliedWindowHeight)
+        {
+            return;
+        }
+
+        appliedWindowWidth = targetWidth;
+        appliedWindowHeight = targetHeight;
+        Screen.SetResolution(targetWidth, targetHeight, false);
+    }
+
     void Update()
     {
+        EnforceDesignAspect();
         if (battleInit == false)
             return;
         if (battleFinished || !battleStarted)
@@ -547,7 +601,8 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         return bornPoint + right * segmentOffset + columnOffset + rowOffset;
     }
 
-    private Vector3 GetHeroCreatePoint(ECampType campType, Vector3 forward, float unitRadius)
+    /// <summary>计算英雄召唤和复活的出生点：城门逻辑点加左右随机偏移。</summary>
+    public Vector3 GetHeroCreatePoint(ECampType campType, Vector3 forward, float unitRadius)
     {
         Vector3 logicDoorPoint = BornConfigIns.GetCityLogicPoint(campType);
         Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;

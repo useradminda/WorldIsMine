@@ -14,10 +14,15 @@ public class SplitDieComponent : DieBaseComponent
 
     private readonly List<ShardMotion> shardMotions = new List<ShardMotion>();
     private readonly List<RendererState> hiddenRenderers = new List<RendererState>();
+    private const string ShatterMaterialPath = "Effects/IceShatter";
+
     private GameObject piecesRoot;
     private float groundedStayElapsed;
     private float groundY;
     private bool playing;
+    private bool fallbackDie;
+    private float fallbackElapsed;
+    private float fallbackDuration;
 
     protected override void EnterDieState()
     {
@@ -29,11 +34,7 @@ public class SplitDieComponent : DieBaseComponent
                 || mUnitView.UnitLogic.SoliderCfg.id == 108
                 || mUnitView.UnitLogic.SoliderCfg.id == 207
                 || mUnitView.UnitLogic.SoliderCfg.id == 208);
-        Shader shardShader = Shader.Find(SplitShaderName);
-        if (shardShader == null)
-        {
-            shardShader = Shader.Find("Unlit/Color");
-        }
+        Shader shardShader = LoadShatterShader();
         piecesRoot = MeshSplitUtility.AcquirePiecesRoot(mUnitView.name + "_IceShards", transform.position);
         groundY = GroundY;
 
@@ -46,7 +47,7 @@ public class SplitDieComponent : DieBaseComponent
             Random.Range(1, int.MaxValue));
         if (pieces.Count == 0)
         {
-
+            PlayFallbackDie();
             return;
         }
 
@@ -74,8 +75,47 @@ public class SplitDieComponent : DieBaseComponent
         }
     }
 
+    /// <summary>从打包资源读取碎裂着色器。发布后 Shader.Find 找不到未被引用的着色器。</summary>
+    private Shader LoadShatterShader()
+    {
+        Material shatterMaterial = Resources.Load<Material>(ShatterMaterialPath);
+        if (shatterMaterial != null && shatterMaterial.shader != null)
+        {
+            return shatterMaterial.shader;
+        }
+
+        Shader shader = Shader.Find(SplitShaderName);
+        if (shader != null)
+        {
+            return shader;
+        }
+
+        return Shader.Find("Unlit/Color");
+    }
+
+    /// <summary>切不出碎片时改为播放倒地动作，避免身体停在原地后直接消失。</summary>
+    private void PlayFallbackDie()
+    {
+        playing = false;
+        fallbackDie = true;
+        fallbackElapsed = 0f;
+        fallbackDuration = Mathf.Max(0.5f, mUnitView.GetDieTime());
+        PlayDieActionForDuration(fallbackDuration);
+    }
+
     protected override void UpdateDie(float dt)
     {
+        if (fallbackDie)
+        {
+            fallbackElapsed += dt;
+            if (fallbackElapsed >= fallbackDuration)
+            {
+                fallbackDie = false;
+                CycleUnitView();
+            }
+            return;
+        }
+
         if (!playing)
         {
             return;

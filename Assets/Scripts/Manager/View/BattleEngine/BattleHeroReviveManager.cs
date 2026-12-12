@@ -86,7 +86,7 @@ public sealed class BattleHeroReviveManager : MonoBehaviour
         if (BattleEngine.Instance == null || BattleEngine.Instance.IsBattleFinished) return;
 
         Vector3 forward = BattleEngine.Instance.BornConfigIns.GetForward(heroLogic.CampType);
-        Vector3 position = BattleEngine.Instance.BornConfigIns.GetCityLogicPoint(heroLogic.CampType);
+        Vector3 position = BattleEngine.Instance.GetHeroCreatePoint(heroLogic.CampType, forward, heroLogic.Prop.Radius);
         position = RvoManager.Instance.ClampPositionInsideBorder(position, heroLogic.Prop.Radius);
         heroLogic.PrepareForRevive();
 

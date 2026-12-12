@@ -150,5 +150,6 @@ public sealed class BattleResultPanel : MonoBehaviour
     private void onClickCloseBtn()
     {
         BattleEngine.Instance.RestartBattle();
+        BattleEngine.Instance.StartBattle();
     }
 }
