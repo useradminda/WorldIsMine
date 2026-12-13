@@ -400,8 +400,14 @@ public class BattleEngine : MonoSingleton<BattleEngine>
 
     public List<UnitLogicBase> CreateUnit(int cfgId, ECampType campType, int count, BattlePlayer ownerPlayer)
     {
+        return CreateUnit(cfgId, campType, count, ownerPlayer, 0);
+    }
+
+    /// <summary>按数量创建单位。士兵血条组编号会带进当场出生和之后排队补出的士兵。</summary>
+    public List<UnitLogicBase> CreateUnit(int cfgId, ECampType campType, int count, BattlePlayer ownerPlayer, long soldierHudGroupId)
+    {
         collectingCreatedUnits = new List<UnitLogicBase>();
-        CreateUnitInternal(cfgId, campType, count, false, false, Vector3.zero, Vector3.zero, null, ownerPlayer);
+        CreateUnitInternal(cfgId, campType, count, false, false, Vector3.zero, Vector3.zero, null, ownerPlayer, soldierHudGroupId);
         List<UnitLogicBase> result = collectingCreatedUnits;
         collectingCreatedUnits = null;
         return result;
@@ -428,7 +434,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
     }
 
     private void CreateUnitInternal(int cfgId, ECampType campType, int count, bool isReinforcement,
-        bool hasSpawnPoint, Vector3 spawnPoint, Vector3 spawnForward, List<Vector3> spawnPoints = null, BattlePlayer ownerPlayer = null)
+        bool hasSpawnPoint, Vector3 spawnPoint, Vector3 spawnForward, List<Vector3> spawnPoints = null, BattlePlayer ownerPlayer = null, long soldierHudGroupId = 0)
     {
         if (battleFinished == true)
             return;
@@ -437,25 +443,35 @@ public class BattleEngine : MonoSingleton<BattleEngine>
             return;
         }
 
-        if (!isReinforcement && !UnitFactory.IsHero(cfgId) && UnitManager.Instance.HasWaitingRequest(campType))
+        if (!isReinforcement && !UnitFactory.IsHero(cfgId))
         {
-            UnitManager.Instance.EnqueueSpawn(cfgId, campType, count, isReinforcement,
-                hasSpawnPoint, spawnPoint, spawnForward, spawnPoints, ownerPlayer);
-            return;
+            if (UnitManager.Instance.HasWaitingRequest(campType))
+            {
+                UnitManager.Instance.EnqueueSpawn(cfgId, campType, count, isReinforcement,
+                    hasSpawnPoint, spawnPoint, spawnForward, spawnPoints, ownerPlayer, soldierHudGroupId);
+                return;
+            }
+
+            int creatableCount = UnitFactory.GetCreatableUnitCount(cfgId, campType, count, isReinforcement);
+            if (creatableCount < count)
+            {
+                if (creatableCount > 0)
+                {
+                    CreateAvailableUnits(cfgId, campType, creatableCount, isReinforcement,
+                        hasSpawnPoint, spawnPoint, spawnForward, spawnPoints, ownerPlayer, soldierHudGroupId);
+                }
+
+                UnitManager.Instance.EnqueueSpawn(cfgId, campType, count - creatableCount, isReinforcement,
+                    hasSpawnPoint, spawnPoint, spawnForward, spawnPoints, ownerPlayer, soldierHudGroupId);
+                return;
+            }
         }
 
-        if (!isReinforcement && !UnitFactory.CanCreateUnitGroup(cfgId, campType, count, isReinforcement))
-        {
-            UnitManager.Instance.EnqueueSpawn(cfgId, campType, count, isReinforcement,
-                hasSpawnPoint, spawnPoint, spawnForward, spawnPoints, ownerPlayer);
-            return;
-        }
-
-        CreateAvailableUnits(cfgId, campType, count, isReinforcement, hasSpawnPoint, spawnPoint, spawnForward, spawnPoints, ownerPlayer);
+        CreateAvailableUnits(cfgId, campType, count, isReinforcement, hasSpawnPoint, spawnPoint, spawnForward, spawnPoints, ownerPlayer, soldierHudGroupId);
     }
 
     private int CreateAvailableUnits(int cfgId, ECampType campType, int count, bool isReinforcement,
-        bool hasSpawnPoint, Vector3 spawnPoint, Vector3 spawnForward, List<Vector3> spawnPoints = null, BattlePlayer ownerPlayer = null)
+        bool hasSpawnPoint, Vector3 spawnPoint, Vector3 spawnForward, List<Vector3> spawnPoints = null, BattlePlayer ownerPlayer = null, long soldierHudGroupId = 0)
     {
         int creatableCount = UnitFactory.GetCreatableUnitCount(cfgId, campType, count, isReinforcement);
         if (creatableCount <= 0)
@@ -524,6 +540,10 @@ public class BattleEngine : MonoSingleton<BattleEngine>
             if (isHero)
             {
                 BattleHUDPanel.Instance?.CreateHeroHud(unitLogic);
+            }
+            else if (soldierHudGroupId > 0)
+            {
+                BattleHUDPanel.Instance?.AddSoldierToGroup(soldierHudGroupId, unitLogic, ownerPlayer);
             }
 
             unitLogic.InitStateMachine();

@@ -110,7 +110,7 @@ public sealed class GlobalEventManager : MonoBehaviour
             return;
         }
 
-        BattleMoviePanel.Instance.EnqueueEvent(cfg.moviePath, cfg.des, player);
+        BattleMoviePanel.Instance.EnqueueEvent(cfg.moviePath, cfg.movieDes, player);
     }
 
     private void ApplyEventBuff(BattlePlayer player, GlobalEvent cfg)

@@ -44,6 +44,7 @@ public sealed class BattlePlayerManager : Singleton<BattlePlayerManager>
 
         BattlePanel.Instance?.EnqueuePlayerEnter(campType, player);
         BattlePanel.Instance?.RefreshPlayerGiftSort();
+        player.PlayRankEntranceMovie();
         return player;
     }
 

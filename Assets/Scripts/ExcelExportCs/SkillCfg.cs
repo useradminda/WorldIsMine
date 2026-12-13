@@ -70,5 +70,6 @@ public class SkillCfg
 	public string dieType;
 	public string skillParam;
 	public string moviePath;
+	public string movieDes;
 	
 }

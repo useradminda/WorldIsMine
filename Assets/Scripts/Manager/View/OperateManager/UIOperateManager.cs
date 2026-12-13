@@ -449,25 +449,26 @@ public class UIOperateManager : MonoBehaviour
             count,
             playerLogic != null ? playerLogic.PlayerInfo : null,
             soldierCfg != null ? soldierCfg.headImg : string.Empty);
-        PlayUnitMovie(soldierCfg, campType);
+        PlayUnitMovie(soldierCfg, campType, playerLogic != null ? playerLogic.PlayerInfo : null);
     }
 
     private void EnqueuePlayerHeroCall(int heroCfgId, ECampType campType)
     {
         UnitLogicBase playerLogic = UnitManager.Instance.GetPlayerLogic(campType);
         BattlePanel.Instance?.EnqueueHeroCall(campType, heroCfgId, playerLogic != null ? playerLogic.PlayerInfo : null);
-        PlayUnitMovie(SoliderCfgConfig.Ins.SearchById(heroCfgId), campType);
+        PlayUnitMovie(SoliderCfgConfig.Ins.SearchById(heroCfgId), campType, playerLogic != null ? playerLogic.PlayerInfo : null);
     }
 
-    private void PlayUnitMovie(SoliderCfg soldierCfg, ECampType campType)
+    /// <summary>按士兵或英雄配置播放召唤视频，事件名使用 movieDes，名称使用召唤玩家。</summary>
+    private void PlayUnitMovie(SoliderCfg soldierCfg, ECampType campType, BattlePlayer player)
     {
         if (soldierCfg == null || string.IsNullOrEmpty(soldierCfg.moviePath) || BattleMoviePanel.Instance == null)
         {
             return;
         }
 
-        string eventName = string.IsNullOrEmpty(soldierCfg.des) ? soldierCfg.name : soldierCfg.des;
-        BattleMoviePanel.Instance.EnqueueSoldier(soldierCfg.moviePath, eventName, BattlePlayerManager.Instance.GetCampPlayer(campType));
+        BattlePlayer moviePlayer = player != null ? player : BattlePlayerManager.Instance.GetCampPlayer(campType);
+        BattleMoviePanel.Instance.EnqueueSoldier(soldierCfg.moviePath, soldierCfg.movieDes, moviePlayer);
     }
 
     private void CreatePlayerHeroHud(IList<UnitLogicBase> createdUnits)

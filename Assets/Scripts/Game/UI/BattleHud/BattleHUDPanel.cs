@@ -58,6 +58,12 @@ public class BattleHUDPanel : MonoBehaviour
         heroHudPanel?.SetExperience(heroLogic, level, experience, maxExperience, stars);
     }
 
+    /// <summary>按已有组编号挂士兵。同组血条已在就追加，没有就用这个编号创建。</summary>
+    public void AddSoldierToGroup(long groupId, UnitLogicBase soldierLogic, BattlePlayer player)
+    {
+        soldierHudPanel?.AddSoldierToGroup(groupId, soldierLogic, player);
+    }
+
     public long CreateSoldierGroupHud(IList<UnitLogicBase> soldierLogics, BattlePlayer player, float refreshInterval = 0f)
     {
         return soldierHudPanel == null ? 0 : soldierHudPanel.CreateGroupHud(soldierLogics, player, refreshInterval);

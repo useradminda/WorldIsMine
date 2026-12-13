@@ -95,6 +95,7 @@ public class SkillLogicBase
         }
     }
 
+    /// <summary>技能配置了视频时播放，TriggerName 使用 movieDes，PlayerName 使用释放者。</summary>
     private void PlaySkillMovie()
     {
         if (skillCfg == null || string.IsNullOrEmpty(skillCfg.moviePath) || unitLogic.PlayerInfo == null
@@ -103,13 +104,7 @@ public class SkillLogicBase
             return;
         }
 
-        string eventName = string.IsNullOrEmpty(skillCfg.des) ? skillCfg.showName : skillCfg.des;
-        if (string.IsNullOrEmpty(eventName))
-        {
-            eventName = skillCfg.name;
-        }
-
-        BattleMoviePanel.Instance.EnqueueSkill(skillCfg.moviePath, eventName, unitLogic.PlayerInfo);
+        BattleMoviePanel.Instance.EnqueueSkill(skillCfg.moviePath, skillCfg.movieDes, unitLogic.PlayerInfo);
     }
 
     public void SkillDoEffect(UnitLogicBase target, List<int> resultUnitIndexList)

@@ -72,5 +72,6 @@ public class SoliderCfg
 	public string weekSpecialEffect;
 	public string monthSpecialEffect;
 	public string moviePath;
+	public string movieDes;
 	
 }

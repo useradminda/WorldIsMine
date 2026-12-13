@@ -70,6 +70,21 @@ public class BattleSoldierHudItem : MonoBehaviour
         }
     }
 
+    /// <summary>队列里后补出来的同组士兵，加入这条已经存在的血条。</summary>
+    public void AddSoldier(UnitLogicBase soldierLogic)
+    {
+        if (soldierLogic == null || soldierLogics.Contains(soldierLogic))
+        {
+            return;
+        }
+
+        soldierLogics.Add(soldierLogic);
+        initialSoldierCount++;
+        aliveSoldierCount++;
+        gameObject.SetActive(true);
+        RefreshHp();
+    }
+
     public void RemoveSoldier(UnitLogicBase soldierLogic)
     {
         if (soldierLogics.Remove(soldierLogic))

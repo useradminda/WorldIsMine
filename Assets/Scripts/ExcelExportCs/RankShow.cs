@@ -45,18 +45,6 @@ public class RankShowConfig
         }
         return null;
     }
-
-    public RankShow SearchByRank(int rank)
-    {
-        for (int i = 0; i < ConfigDataList.Count; i++)
-        {
-            if (ConfigDataList[i].rank == rank)
-            {
-                return ConfigDataList[i];
-            }
-        }
-        return null;
-    }
 }
 
 public class RankShow
@@ -64,6 +52,6 @@ public class RankShow
 	public int id;
 	public int rank;
 	public string moviePath;
-	public string des;
-
+	public string movieDes;
+	
 }

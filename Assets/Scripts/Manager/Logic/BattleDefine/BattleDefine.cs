@@ -12,6 +12,20 @@
     public const float InfantrySpawnSegmentOffset = 12f;
 
     public const int SearchInterval = 20;
+
+    private static long nextSoldierHudGroupId = 1;
+
+    /// <summary>申请一组士兵血条的唯一编号。同一批送礼的当场士兵和排队补出的士兵共用。</summary>
+    public static long AllocateSoldierHudGroupId()
+    {
+        return nextSoldierHudGroupId++;
+    }
+
+    /// <summary>新一局把士兵血条组编号从头开始计。</summary>
+    public static void ResetSoldierHudGroupId()
+    {
+        nextSoldierHudGroupId = 1;
+    }
 }
 
 public enum ECampType

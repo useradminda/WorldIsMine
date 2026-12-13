@@ -37,6 +37,10 @@ public sealed class BattleMoviePanel : MonoBehaviour
     private sealed class MovieChannel
     {
         [SerializeField] private float duration = 5f;
+        /// <summary>视频开始时从透明淡入的时长，单位为秒。</summary>
+        [SerializeField] private float fadeInDuration = 0.5f;
+        /// <summary>视频结束前渐隐的时长，单位为秒。</summary>
+        [SerializeField] private float fadeOutDuration = 0.5f;
         [SerializeField] private GameObject root;
         [SerializeField] private VideoPlayer videoPlayer;
         [SerializeField] private RawImage playerAvatarImage;
@@ -45,6 +49,8 @@ public sealed class BattleMoviePanel : MonoBehaviour
 
         private readonly Queue<MovieQueueData> queue = new Queue<MovieQueueData>();
         private Coroutine coroutine;
+        private CanvasGroup canvasGroup;
+        private bool retryAudioPrepare;
 
         public bool IsPlaying => coroutine != null;
 
@@ -66,6 +72,12 @@ public sealed class BattleMoviePanel : MonoBehaviour
 
         public void HideRoot()
         {
+            if (videoPlayer != null)
+            {
+                videoPlayer.playOnAwake = false;
+                videoPlayer.Stop();
+            }
+
             SetRootVisible(false);
         }
 
@@ -89,13 +101,60 @@ public sealed class BattleMoviePanel : MonoBehaviour
             {
                 MovieQueueData data = queue.Dequeue();
                 Show(data);
-                yield return new WaitForSecondsRealtime(Mathf.Max(0f, duration));
+                yield return FadeOutAndWait();
             }
 
             coroutine = null;
             StopPlayer();
             SetRootVisible(false);
             ClearInfo();
+            SetAlpha(1f);
+        }
+
+        /// <summary>先按配置淡入，中间保持显示，再按配置淡出。</summary>
+        private IEnumerator FadeOutAndWait()
+        {
+            float playDuration = Mathf.Max(0f, duration);
+            float fadeIn = Mathf.Max(0f, fadeInDuration);
+            float fadeOut = Mathf.Max(0f, fadeOutDuration);
+            float fadeTotal = fadeIn + fadeOut;
+            if (fadeTotal > playDuration && fadeTotal > 0f)
+            {
+                float scale = playDuration / fadeTotal;
+                fadeIn *= scale;
+                fadeOut *= scale;
+            }
+
+            float solidDuration = playDuration - fadeIn - fadeOut;
+            SetAlpha(0f);
+            yield return FadeAlpha(0f, 1f, fadeIn);
+            if (solidDuration > 0f)
+            {
+                yield return new WaitForSecondsRealtime(solidDuration);
+            }
+
+            yield return FadeAlpha(1f, 0f, fadeOut);
+        }
+
+        /// <summary>在指定时间内把根节点透明度从起点变到终点。</summary>
+        private IEnumerator FadeAlpha(float fromAlpha, float toAlpha, float fadeDuration)
+        {
+            if (fadeDuration <= 0f)
+            {
+                SetAlpha(toAlpha);
+                yield break;
+            }
+
+            float elapsed = 0f;
+            while (elapsed < fadeDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float progress = Mathf.Clamp01(elapsed / fadeDuration);
+                SetAlpha(Mathf.Lerp(fromAlpha, toAlpha, progress));
+                yield return null;
+            }
+
+            SetAlpha(toAlpha);
         }
 
         public void OnVideoFinished()
@@ -122,6 +181,7 @@ public sealed class BattleMoviePanel : MonoBehaviour
             StopPlayer();
             ClearInfo();
             SetRootVisible(false);
+            SetAlpha(1f);
         }
 
         public void ClearCoroutine()
@@ -138,10 +198,86 @@ public sealed class BattleMoviePanel : MonoBehaviour
                 return;
             }
 
+            PlayMovie(data.MoviePath);
+        }
+
+        /// <summary>按配置的视频名称加载 Resources/Movie 下的视频并播放。</summary>
+        private void PlayMovie(string movieName)
+        {
+            string resourcePath = ToMovieResourcePath(movieName);
+            VideoClip clip = Resources.Load<VideoClip>(resourcePath);
+            if (clip == null || videoPlayer == null)
+            {
+                Debug.LogError($"视频资源不存在：Resources/{resourcePath}");
+                SetRootVisible(false);
+                return;
+            }
+
+            retryAudioPrepare = false;
+            videoPlayer.prepareCompleted -= OnMoviePrepared;
             videoPlayer.Stop();
-            videoPlayer.source = VideoSource.Url;
-            videoPlayer.url = data.MoviePath;
-            videoPlayer.Play();
+            videoPlayer.playOnAwake = false;
+            videoPlayer.source = VideoSource.VideoClip;
+            videoPlayer.audioOutputMode = VideoAudioOutputMode.Direct;
+            videoPlayer.clip = clip;
+            videoPlayer.controlledAudioTrackCount = (ushort)Mathf.Max(clip.audioTrackCount, 1);
+            videoPlayer.prepareCompleted += OnMoviePrepared;
+            videoPlayer.Prepare();
+        }
+
+        /// <summary>视频准备好后打开直出音轨。运行时接上的音轨默认音量是 0。</summary>
+        private void OnMoviePrepared(VideoPlayer player)
+        {
+            player.prepareCompleted -= OnMoviePrepared;
+            if (!retryAudioPrepare && player.audioTrackCount > player.controlledAudioTrackCount)
+            {
+                retryAudioPrepare = true;
+                player.Stop();
+                player.audioOutputMode = VideoAudioOutputMode.Direct;
+                player.controlledAudioTrackCount = (ushort)player.audioTrackCount;
+                player.prepareCompleted += OnMoviePrepared;
+                player.Prepare();
+                return;
+            }
+
+            OpenMovieAudio(player);
+            player.Play();
+        }
+
+        /// <summary>打开视频自带音轨，并把它的直出音量设为 1。</summary>
+        private static void OpenMovieAudio(VideoPlayer player)
+        {
+            ushort trackCount = player.controlledAudioTrackCount;
+            for (ushort i = 0; i < trackCount; i++)
+            {
+                player.EnableAudioTrack(i, true);
+                player.SetDirectAudioMute(i, false);
+                player.SetDirectAudioVolume(i, 1f);
+            }
+        }
+
+        /// <summary>把配置表中的视频名称拼成 Resources 加载路径，并去掉扩展名。</summary>
+        private static string ToMovieResourcePath(string movieName)
+        {
+            string path = movieName.Replace('\\', '/').Trim();
+            if (path.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase))
+            {
+                path = path.Substring(0, path.Length - 4);
+            }
+
+            const string resourcesPrefix = "Resources/";
+            if (path.StartsWith(resourcesPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                path = path.Substring(resourcesPrefix.Length);
+            }
+
+            const string moviePrefix = "Movie/";
+            if (!path.StartsWith(moviePrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                path = moviePrefix + path;
+            }
+
+            return path;
         }
 
         private void ApplyPlayerInfo(MovieQueueData data)
@@ -161,7 +297,7 @@ public sealed class BattleMoviePanel : MonoBehaviour
 
             if (eventNameText != null)
             {
-                eventNameText.text = data.EventName;
+                eventNameText.text = data.EventName.Replace("%s", data.Player.Name);
             }
         }
 
@@ -169,6 +305,7 @@ public sealed class BattleMoviePanel : MonoBehaviour
         {
             if (videoPlayer != null)
             {
+                videoPlayer.prepareCompleted -= OnMoviePrepared;
                 videoPlayer.Stop();
             }
         }
@@ -197,6 +334,33 @@ public sealed class BattleMoviePanel : MonoBehaviour
             {
                 root.SetActive(visible);
             }
+        }
+
+        /// <summary>设置当前通道根节点的透明度。</summary>
+        private void SetAlpha(float alpha)
+        {
+            CanvasGroup group = GetCanvasGroup();
+            if (group != null)
+            {
+                group.alpha = alpha;
+            }
+        }
+
+        /// <summary>取得根节点上的透明度组件，没有时补一个，方便整段视频一起淡出。</summary>
+        private CanvasGroup GetCanvasGroup()
+        {
+            if (canvasGroup != null || root == null)
+            {
+                return canvasGroup;
+            }
+
+            canvasGroup = root.GetComponent<CanvasGroup>();
+            if (canvasGroup == null)
+            {
+                canvasGroup = root.AddComponent<CanvasGroup>();
+            }
+
+            return canvasGroup;
         }
     }
 

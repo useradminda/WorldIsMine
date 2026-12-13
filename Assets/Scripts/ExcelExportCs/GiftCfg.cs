@@ -58,8 +58,11 @@ public class GiftCfg
 	public string callHeroId;
 	public string callHeroDes;
 	public string heroPrice;
+	public string callSoldierId;
+	public int callSoldierNeedCount;
 	public int callSoldierCount;
 	public string callSoldierDes;
+	public string soldierPrice;
 	public string Img;
 	
 }

@@ -10,12 +10,34 @@ public class BattleSoldierHudPanel : MonoBehaviour
     private readonly Queue<BattleSoldierHudItem> cache = new Queue<BattleSoldierHudItem>();
     private readonly Dictionary<long, BattleSoldierHudItem> activeHuds = new Dictionary<long, BattleSoldierHudItem>();
     private readonly Dictionary<long, BattlePlayer> groupPlayers = new Dictionary<long, BattlePlayer>();
-    private long nextGroupId = 1;
+
+    /// <summary>把士兵放进指定血条组。组还不存在时用这个编号新建，已存在则追加进去。</summary>
+    public void AddSoldierToGroup(long groupId, UnitLogicBase soldierLogic, BattlePlayer player)
+    {
+        if (groupId <= 0 || soldierLogic == null || player == null || hudPrefab == null)
+        {
+            return;
+        }
+
+        if (!activeHuds.TryGetValue(groupId, out BattleSoldierHudItem item))
+        {
+            item = cache.Count > 0 ? cache.Dequeue() : Instantiate(hudPrefab, hudRoot);
+            activeHuds.Add(groupId, item);
+            groupPlayers.Add(groupId, player);
+            item.Bind(new List<UnitLogicBase> { soldierLogic }, player, positionRefreshInterval);
+        }
+        else
+        {
+            item.AddSoldier(soldierLogic);
+        }
+
+        soldierLogic.SetSoldierHudGroupId(groupId);
+    }
 
     public long CreateGroupHud(IList<UnitLogicBase> soldierLogics, BattlePlayer player, float refreshInterval)
     {
         if (soldierLogics == null || soldierLogics.Count == 0 || player == null || hudPrefab == null) return 0;
-        long groupId = nextGroupId++;
+        long groupId = BattleDefine.AllocateSoldierHudGroupId();
         BattleSoldierHudItem item = cache.Count > 0 ? cache.Dequeue() : Instantiate(hudPrefab, hudRoot);
         activeHuds.Add(groupId, item);
         groupPlayers.Add(groupId, player);
@@ -57,6 +79,5 @@ public class BattleSoldierHudPanel : MonoBehaviour
         }
         activeHuds.Clear();
         groupPlayers.Clear();
-        nextGroupId = 1;
     }
 }

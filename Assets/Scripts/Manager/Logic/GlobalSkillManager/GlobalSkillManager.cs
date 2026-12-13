@@ -113,7 +113,7 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
     {
         bool success = BattleScoreManager.Instance.TryCastGlobalSkill(
             victoryPointCost,
-            () => ApplyGlobalStone(casterCamp, flyObjectCfgId, skillCfgId, damage));
+            () => ApplyGlobalStone(casterCamp, flyObjectCfgId, skillCfgId, damage, caster));
         if (success)
         {
             caster?.PlayRankEntranceMovie();
@@ -121,7 +121,7 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         return success;
     }
 
-    public bool ApplyGlobalStone(ECampType casterCamp, int flyObjectCfgId, int skillCfgId, int damage)
+    public bool ApplyGlobalStone(ECampType casterCamp, int flyObjectCfgId, int skillCfgId, int damage, BattlePlayer caster = null)
     {
         if (bornConfig == null || damage <= 0)
         {
@@ -170,6 +170,11 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
             }
         }
 
+        if (createdCount > 0)
+        {
+            PlayGlobalSkillMovie(skillCfg, casterCamp, caster);
+        }
+
         return createdCount > 0;
     }
 
@@ -177,7 +182,7 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
     {
         bool success = BattleScoreManager.Instance.TryCastGlobalSkill(
             victoryPointCost,
-            () => ApplyGlobalWood(casterCamp, flyObjectCfgId, skillCfgId));
+            () => ApplyGlobalWood(casterCamp, flyObjectCfgId, skillCfgId, caster));
         if (success)
         {
             caster?.PlayRankEntranceMovie();
@@ -185,7 +190,7 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         return success;
     }
 
-    public bool ApplyGlobalWood(ECampType casterCamp, int flyObjectCfgId, int skillCfgId)
+    public bool ApplyGlobalWood(ECampType casterCamp, int flyObjectCfgId, int skillCfgId, BattlePlayer caster = null)
     {
         return ApplyGlobalWood(
             casterCamp,
@@ -195,7 +200,8 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
             GlobalWoodGateDistance,
             GlobalWoodOriginBackwardDistance,
             GlobalWoodOriginHeight,
-            GlobalWoodLaunchRandomInterval);
+            GlobalWoodLaunchRandomInterval,
+            caster);
     }
 
     public bool ApplyGlobalWood(
@@ -206,7 +212,8 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         float gateDistance,
         float originBackwardDistance,
         float originHeight,
-        float launchRandomInterval)
+        float launchRandomInterval,
+        BattlePlayer caster = null)
     {
         if (bornConfig == null)
         {
@@ -264,6 +271,11 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
             }
         }
 
+        if (createdCount > 0)
+        {
+            PlayGlobalSkillMovie(skillCfg, casterCamp, caster);
+        }
+
         return createdCount > 0;
     }
 
@@ -279,7 +291,7 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
 
     public bool TryCastGlobalArrow(ECampType casterCamp, int flyObjectCfgId, int skillCfgId, int victoryPointCost, BattlePlayer caster = null)
     {
-        bool success = BattleScoreManager.Instance.TryCastGlobalSkill(victoryPointCost, () => ApplyGlobalArrow(casterCamp, flyObjectCfgId, skillCfgId));
+        bool success = BattleScoreManager.Instance.TryCastGlobalSkill(victoryPointCost, () => ApplyGlobalArrow(casterCamp, flyObjectCfgId, skillCfgId, caster));
         if (success)
         {
             caster?.PlayRankEntranceMovie();
@@ -287,7 +299,7 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         return success;
     }
 
-    public bool ApplyGlobalArrow(ECampType casterCamp, int flyObjectCfgId, int skillCfgId)
+    public bool ApplyGlobalArrow(ECampType casterCamp, int flyObjectCfgId, int skillCfgId, BattlePlayer caster = null)
     {
         if (bornConfig == null)
         {
@@ -335,12 +347,17 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
             }
         }
 
+        if (createdCount > 0)
+        {
+            PlayGlobalSkillMovie(skillCfg, casterCamp, caster);
+        }
+
         return createdCount > 0;
     }
 
     public bool TryCastGlobalDragonBreath(ECampType casterCamp, int victoryPointCost, BattlePlayer caster = null)
     {
-        bool success = BattleScoreManager.Instance.TryCastGlobalSkill(victoryPointCost, () => ApplyGlobalDragonBreath(casterCamp, GlobalDragonBreathFlyObjectCfgId, GlobalDragonBreathSkillCfgId));
+        bool success = BattleScoreManager.Instance.TryCastGlobalSkill(victoryPointCost, () => ApplyGlobalDragonBreath(casterCamp, GlobalDragonBreathFlyObjectCfgId, GlobalDragonBreathSkillCfgId, caster));
         if (success)
         {
             caster?.PlayRankEntranceMovie();
@@ -348,7 +365,7 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         return success;
     }
 
-    public bool ApplyGlobalDragonBreath(ECampType casterCamp, int flyObjectCfgId, int skillCfgId)
+    public bool ApplyGlobalDragonBreath(ECampType casterCamp, int flyObjectCfgId, int skillCfgId, BattlePlayer caster = null)
     {
         if (bornConfig == null)
         {
@@ -379,7 +396,21 @@ public class GlobalSkillManager : Singleton<GlobalSkillManager>, IManager
         {
             return false;
         }
+
+        PlayGlobalSkillMovie(skillCfg, casterCamp, caster);
         return true;
+    }
+
+    /// <summary>全局技能释放成功后播放技能视频，文案使用 movieDes，名称为释放玩家。</summary>
+    private void PlayGlobalSkillMovie(SkillCfg skillCfg, ECampType campType, BattlePlayer caster)
+    {
+        if (skillCfg == null || string.IsNullOrEmpty(skillCfg.moviePath) || BattleMoviePanel.Instance == null)
+        {
+            return;
+        }
+
+        BattlePlayer player = caster ?? BattlePlayerManager.Instance.GetCampPlayer(campType);
+        BattleMoviePanel.Instance.EnqueueSkill(skillCfg.moviePath, skillCfg.movieDes, player);
     }
 
     public void ManagerLateUpdate(float dt)

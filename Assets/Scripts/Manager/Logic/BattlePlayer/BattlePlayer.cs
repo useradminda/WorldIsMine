@@ -137,8 +137,7 @@ public sealed class BattlePlayer
             return;
         }
 
-        int showRank = Rank <= 10 ? Rank : 11;
-        RankShow showCfg = RankShowConfig.Ins.SearchByRank(showRank);
+        RankShow showCfg = Rank <= 10 ? FindRankShow(Rank) : FindLastRankShow();
         if (showCfg == null || string.IsNullOrEmpty(showCfg.moviePath) || rankEntranceMoviePlayed)
         {
             return;
@@ -150,6 +149,33 @@ public sealed class BattlePlayer
         }
 
         rankEntranceMoviePlayed = true;
-        BattleMoviePanel.Instance.EnqueueRank(showCfg.moviePath, showCfg.des, this);
+        BattleMoviePanel.Instance.EnqueueRank(showCfg.moviePath, showCfg.movieDes, this);
+    }
+
+    /// <summary>按名次读取排行入场配置。</summary>
+    private static RankShow FindRankShow(int rank)
+    {
+        System.Collections.Generic.List<RankShow> rankShows = RankShowConfig.Ins.ConfigDataList;
+        for (int i = 0; i < rankShows.Count; i++)
+        {
+            if (rankShows[i].rank == rank)
+            {
+                return rankShows[i];
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>读取排行入场表的最后一条，供 11 到 100 名播放。</summary>
+    private static RankShow FindLastRankShow()
+    {
+        System.Collections.Generic.List<RankShow> rankShows = RankShowConfig.Ins.ConfigDataList;
+        if (rankShows.Count == 0)
+        {
+            return null;
+        }
+
+        return rankShows[rankShows.Count - 1];
     }
 }
