@@ -14,6 +14,7 @@ public sealed class BattlePlayerGiftManager : Singleton<BattlePlayerGiftManager>
     private readonly HashSet<string> recordedEventIds = new HashSet<string>();
     private readonly Dictionary<long, int> soldierProgressByKey = new Dictionary<long, int>();
     private readonly Dictionary<long, int> heroProgressByKey = new Dictionary<long, int>();
+    private readonly HashSet<long> summonedHeroKeys = new HashSet<long>();
 
     /// <summary>清空本局的送礼去重和召唤进度。</summary>
     public void Reset()
@@ -21,6 +22,7 @@ public sealed class BattlePlayerGiftManager : Singleton<BattlePlayerGiftManager>
         recordedEventIds.Clear();
         soldierProgressByKey.Clear();
         heroProgressByKey.Clear();
+        summonedHeroKeys.Clear();
     }
 
     /// <summary>按礼物表结算一次送礼：计入排行价值，并按蜀国、魏国 ID 召唤士兵和英雄。</summary>
@@ -83,7 +85,8 @@ public sealed class BattlePlayerGiftManager : Singleton<BattlePlayerGiftManager>
         }
 
         int heroId = GetCampUnitId(giftCfg.callHeroId, campType);
-        if (heroId > 0)
+        long heroKey = MakeProgressKey(player.UId, giftCfg.id);
+        if (heroId > 0 && !summonedHeroKeys.Contains(heroKey))
         {
             int heroTimes = CollectSummonTimes(
                 heroProgressByKey,
@@ -93,7 +96,8 @@ public sealed class BattlePlayerGiftManager : Singleton<BattlePlayerGiftManager>
                 giftCfg.callHeroNeedCount);
             if (heroTimes > 0)
             {
-                SummonUnits(player, campType, heroId, heroTimes, true);
+                summonedHeroKeys.Add(heroKey);
+                SummonUnits(player, campType, heroId, 1, true);
             }
         }
     }

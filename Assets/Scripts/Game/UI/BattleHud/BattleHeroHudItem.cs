@@ -87,7 +87,7 @@ public class BattleHeroHudItem : MonoBehaviour
         if (playerNameText != null) playerNameText.text = player != null ? player.Name : string.Empty;
         if (playerAvatar != null)
         {
-            playerAvatar.texture = player == null ? null : UITextureFactory.Load(player.AvatarAddress);
+           // playerAvatar.texture = player == null ? null : UITextureFactory.Load(player.AvatarAddress);
         }
     }
 

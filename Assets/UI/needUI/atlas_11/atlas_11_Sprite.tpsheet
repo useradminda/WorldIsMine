@@ -3,17 +3,46 @@
 #
 :format=40300
 :texture=atlas_11_Sprite.png
-:size=2048x4096
+:size=4096x4096
 :pivotpoints=enabled
 :borders=disabled
 :alphahandling=ClearTransparentPixels
-01_ranking_title_banner_red;0;3078;1024;256; 0.5;0.5; 0;0;0;0
-01_ranking_title_banner_red_blue;0;3336;1024;256; 0.5;0.5; 0;0;0;0
-02_ranking_panel_background;0;0;1024;1024; 0.5;0.5; 0;0;0;0
-02_ranking_panel_background_blue;0;1026;1024;1024; 0.5;0.5; 0;0;0;0
-02_ranking_panel_background_neutral;0;2052;1024;1024; 0.5;0.5; 0;0;0;0
-03_ranking_row_brown;1026;0;512;128; 0.5;0.5; 0;0;0;0
-03_ranking_row_brown_blue;1026;130;512;128; 0.5;0.5; 0;0;0;0
-03_ranking_row_brown_neutral;1026;260;512;128; 0.5;0.5; 0;0;0;0
-03_ranking_row_brown_neutral_no_emblem;1026;390;512;128; 0.5;0.5; 0;0;0;0
-04_continue_button_gold;1026;520;512;128; 0.5;0.5; 0;0;0;0
+01_ranking_title_banner_red;2022;1734;576;144; 0.5;0.5; 0;0;0;0
+01_ranking_title_banner_red_blue;3462;578;576;144; 0.5;0.5; 0;0;0;0
+01_ranking_title_banner_red_blue_hd_v1;0;2022;1152;288; 0.5;0.5; 0;0;0;0
+01_ranking_title_banner_red_hd_v1;0;2312;1152;288; 0.5;0.5; 0;0;0;0
+02_ranking_panel_background;3462;0;576;576; 0.5;0.5; 0;0;0;0
+02_ranking_panel_background_blue;0;2602;576;576; 0.5;0.5; 0;0;0;0
+02_ranking_panel_background_blue_hd_v1;0;0;1152;1152; 0.5;0.5; 0;0;0;0
+02_ranking_panel_background_hd_v1;1154;0;1152;1152; 0.5;0.5; 0;0;0;0
+02_ranking_panel_background_neutral;0;3180;576;576; 0.5;0.5; 0;0;0;0
+02_ranking_panel_background_neutral_hd_v1;2308;0;1152;1152; 0.5;0.5; 0;0;0;0
+03_ranking_row_brown;3462;1300;288;72; 0.5;0.5; 0;0;0;0
+03_ranking_row_brown_blue;578;3038;288;72; 0.5;0.5; 0;0;0;0
+03_ranking_row_brown_blue_hd_v1;3462;724;576;144; 0.5;0.5; 0;0;0;0
+03_ranking_row_brown_hd_v1;3462;870;576;144; 0.5;0.5; 0;0;0;0
+03_ranking_row_brown_neutral;3752;1016;288;72; 0.5;0.5; 0;0;0;0
+03_ranking_row_brown_neutral_hd_v1;0;3758;576;144; 0.5;0.5; 0;0;0;0
+03_ranking_row_brown_neutral_no_emblem;3462;1016;288;72; 0.5;0.5; 0;0;0;0
+03_ranking_row_brown_neutral_no_emblem_hd_v1;0;3904;576;144; 0.5;0.5; 0;0;0;0
+04_continue_button_gold;3752;1300;288;72; 0.5;0.5; 0;0;0;0
+04_continue_button_gold_hd_v1;3462;1154;576;144; 0.5;0.5; 0;0;0;0
+continue_button_gold_v2;1154;1444;1152;288; 0.5;0.5; 0;0;0;0
+continue_button_gold_v3;0;1154;1152;576; 0.5;0.5; 0;0;0;0
+ranking_avatar_slot_v2;1154;2604;288;144; 0.5;0.5; 0;0;0;0
+ranking_badge_bronze;578;2602;288;288; 0.5;0.5; 0;0;0;0
+ranking_badge_bronze_isolated_v1;578;3180;288;288; 0.5;0.5; 0;0;0;0
+ranking_badge_bronze_noflag;578;3470;288;288; 0.5;0.5; 0;0;0;0
+ranking_badge_gold;578;3760;288;288; 0.5;0.5; 0;0;0;0
+ranking_badge_gold_clean;578;2892;288;144; 0.5;0.5; 0;0;0;0
+ranking_badge_gold_isolated_v1;3462;1444;288;288; 0.5;0.5; 0;0;0;0
+ranking_badge_gold_noflag;3752;1444;288;288; 0.5;0.5; 0;0;0;0
+ranking_badge_silver;1154;1734;288;288; 0.5;0.5; 0;0;0;0
+ranking_badge_silver_isolated_v1;1154;2024;288;288; 0.5;0.5; 0;0;0;0
+ranking_badge_silver_noflag;1154;2314;288;288; 0.5;0.5; 0;0;0;0
+ranking_row_background_empty_exact_v2;0;1732;1152;288; 0.5;0.5; 0;0;0;0
+ranking_row_background_empty_isolated_v1;2308;1154;1152;288; 0.5;0.5; 0;0;0;0
+ranking_row_background_exact_v1;1154;1154;1152;288; 0.5;0.5; 0;0;0;0
+ranking_row_background_v2;1444;1734;576;144; 0.5;0.5; 0;0;0;0
+ranking_row_component_v1;2308;1444;1152;288; 0.5;0.5; 0;0;0;0
+ranking_score_field_v3;1154;2750;288;72; 0.5;0.5; 0;0;0;0

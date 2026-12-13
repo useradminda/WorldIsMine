@@ -12,9 +12,9 @@ public class BattlePlayerGiftSortItem : MonoBehaviour
     {
         if (playerAvatar != null)
         {
-            playerAvatar.texture = string.IsNullOrEmpty(player.AvatarAddress)
-                ? null
-                : UITextureFactory.Load(player.AvatarAddress);
+            //playerAvatar.texture = string.IsNullOrEmpty(player.AvatarAddress)
+            //    ? null
+            //    : UITextureFactory.Load(player.AvatarAddress);
         }
 
         if (playerNameText != null)
@@ -34,7 +34,7 @@ public class BattlePlayerGiftSortItem : MonoBehaviour
     {
         if (playerAvatar != null)
         {
-            playerAvatar.texture = null;
+            //playerAvatar.texture = null;
         }
 
         if (playerNameText != null)

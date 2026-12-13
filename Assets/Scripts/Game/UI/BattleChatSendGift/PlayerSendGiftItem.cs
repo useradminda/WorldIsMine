@@ -11,6 +11,7 @@ public class PlayerSendGiftItem : MonoBehaviour
 
     public void SetData(BattlePlayer player, int giftCfgId, int giftCount)
     {
+        GiftCfg giftCfg = GiftCfgConfig.Ins.SearchById(giftCfgId);
         if (playerNameText != null)
         {
             playerNameText.text = player.Name;
@@ -18,14 +19,16 @@ public class PlayerSendGiftItem : MonoBehaviour
 
         if (playerAvatar != null)
         {
-            playerAvatar.texture = string.IsNullOrEmpty(player.AvatarAddress)
-                ? null
-                : UITextureFactory.Load(player.AvatarAddress);
+            //playerAvatar.texture = string.IsNullOrEmpty(player.AvatarAddress)
+            //    ? null
+            //    : UITextureFactory.Load(player.AvatarAddress);
         }
 
         if (giftImage != null)
         {
-            giftImage.texture = null;
+            giftImage.texture = giftCfg != null && !string.IsNullOrEmpty(giftCfg.Img)
+                ? UITextureFactory.Load(giftCfg.Img)
+                : null;
         }
 
         if (giftCountText != null)
@@ -45,7 +48,7 @@ public class PlayerSendGiftItem : MonoBehaviour
 
         if (playerAvatar != null)
         {
-            playerAvatar.texture = null;
+            //playerAvatar.texture = null;
         }
 
         if (giftImage != null)

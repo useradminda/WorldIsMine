@@ -51,13 +51,13 @@ public class BattleEngine : MonoSingleton<BattleEngine>
 
         ApplyDesignWindow();
 
-        gameObject.GetOrAddComponent<UIOperateManager>();
+        //gameObject.GetOrAddComponent<UIOperateManager>();
         battleTimeManager = gameObject.GetOrAddComponent<BattleTimeManager>();
         heroReviveManager = gameObject.GetOrAddComponent<BattleHeroReviveManager>();
         gameObject.GetOrAddComponent<GlobalEventManager>();
         battleTimeManager.TimeReached += OnBattleTimeReached;
         battleInit = initBattle();
-        StartBattle();
+        //StartBattle();
     }
 
     /// <summary>按设计分辨率 900×1600 打开窗口。</summary>

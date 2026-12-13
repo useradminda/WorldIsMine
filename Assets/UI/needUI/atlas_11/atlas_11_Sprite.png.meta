@@ -122,10 +122,10 @@ TextureImporter:
       name: 01_ranking_title_banner_red
       rect:
         serializedVersion: 2
-        x: 0
-        y: 3078
-        width: 1024
-        height: 256
+        x: 2022
+        y: 1734
+        width: 576
+        height: 144
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -143,10 +143,10 @@ TextureImporter:
       name: 01_ranking_title_banner_red_blue
       rect:
         serializedVersion: 2
-        x: 0
-        y: 3336
-        width: 1024
-        height: 256
+        x: 3462
+        y: 578
+        width: 576
+        height: 144
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -164,10 +164,10 @@ TextureImporter:
       name: 02_ranking_panel_background
       rect:
         serializedVersion: 2
-        x: 0
+        x: 3462
         y: 0
-        width: 1024
-        height: 1024
+        width: 576
+        height: 576
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -186,9 +186,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 1026
-        width: 1024
-        height: 1024
+        y: 2602
+        width: 576
+        height: 576
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -207,9 +207,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 2052
-        width: 1024
-        height: 1024
+        y: 3180
+        width: 576
+        height: 576
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -227,10 +227,10 @@ TextureImporter:
       name: 03_ranking_row_brown
       rect:
         serializedVersion: 2
-        x: 1026
-        y: 0
-        width: 512
-        height: 128
+        x: 3462
+        y: 1300
+        width: 288
+        height: 72
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -248,10 +248,10 @@ TextureImporter:
       name: 03_ranking_row_brown_blue
       rect:
         serializedVersion: 2
-        x: 1026
-        y: 130
-        width: 512
-        height: 128
+        x: 578
+        y: 3038
+        width: 288
+        height: 72
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -269,10 +269,10 @@ TextureImporter:
       name: 03_ranking_row_brown_neutral
       rect:
         serializedVersion: 2
-        x: 1026
-        y: 260
-        width: 512
-        height: 128
+        x: 3752
+        y: 1016
+        width: 288
+        height: 72
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -290,10 +290,10 @@ TextureImporter:
       name: 04_continue_button_gold
       rect:
         serializedVersion: 2
-        x: 1026
-        y: 520
-        width: 512
-        height: 128
+        x: 3752
+        y: 1300
+        width: 288
+        height: 72
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -311,10 +311,10 @@ TextureImporter:
       name: 03_ranking_row_brown_neutral_no_emblem
       rect:
         serializedVersion: 2
-        x: 1026
-        y: 390
-        width: 512
-        height: 128
+        x: 3462
+        y: 1016
+        width: 288
+        height: 72
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -324,6 +324,615 @@ TextureImporter:
       bones: []
       spriteID: 3688fec24ee8e3e489bafa502235db78
       internalID: -1724520399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_ranking_title_banner_red_blue_hd_v1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2022
+        width: 1152
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5900e39c44c616c46a949cbd11c0a593
+      internalID: -618275942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_ranking_title_banner_red_hd_v1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2312
+        width: 1152
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e762272db95dfe048a8581633de3b733
+      internalID: -668706962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_ranking_panel_background_blue_hd_v1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1152
+        height: 1152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 66e30f5dcf593c84c849a3de7841d696
+      internalID: -610849687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_ranking_panel_background_hd_v1
+      rect:
+        serializedVersion: 2
+        x: 1154
+        y: 0
+        width: 1152
+        height: 1152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7cccf515b31cc9f409fdc3bf321e938b
+      internalID: 1834496979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_ranking_panel_background_neutral_hd_v1
+      rect:
+        serializedVersion: 2
+        x: 2308
+        y: 0
+        width: 1152
+        height: 1152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae11c375601ca224fb71a42e64ee55b7
+      internalID: -610831127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_ranking_row_brown_blue_hd_v1
+      rect:
+        serializedVersion: 2
+        x: 3462
+        y: 724
+        width: 576
+        height: 144
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37e144f7ac178214fb3e066583913a4c
+      internalID: 906631990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_ranking_row_brown_hd_v1
+      rect:
+        serializedVersion: 2
+        x: 3462
+        y: 870
+        width: 576
+        height: 144
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e167a7ebceacd7478c9312aa92a5c45
+      internalID: -1071474095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_ranking_row_brown_neutral_hd_v1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 3758
+        width: 576
+        height: 144
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a6db6880c304ec428dd13e53902d6d5
+      internalID: -1594515548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_ranking_row_brown_neutral_no_emblem_hd_v1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 3904
+        width: 576
+        height: 144
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 748f63510e476184fb1993a3eb9842cd
+      internalID: -593787586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_continue_button_gold_hd_v1
+      rect:
+        serializedVersion: 2
+        x: 3462
+        y: 1154
+        width: 576
+        height: 144
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e11eddd242644384f8262a3e9f980b61
+      internalID: -1469317304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: continue_button_gold_v2
+      rect:
+        serializedVersion: 2
+        x: 1154
+        y: 1444
+        width: 1152
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2f2f29ec36b3f440a35cf7e4dce5482
+      internalID: -1023257725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: continue_button_gold_v3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1154
+        width: 1152
+        height: 576
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bff539955e09a4544bf46f99ca9fcea5
+      internalID: -2122036286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranking_avatar_slot_v2
+      rect:
+        serializedVersion: 2
+        x: 1154
+        y: 2604
+        width: 288
+        height: 144
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb44f8a0b3e38914fb8c2aa33600b3f9
+      internalID: -39288056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranking_badge_bronze
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 2602
+        width: 288
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b20c0efe83b5db940b8da55de226ef4b
+      internalID: -655926927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranking_badge_bronze_isolated_v1
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 3180
+        width: 288
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf3030154dc7433488924d2e067807ec
+      internalID: -1378635685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranking_badge_bronze_noflag
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 3470
+        width: 288
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b51332a71c36d3a46b0868107e271e3e
+      internalID: -1196142633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranking_badge_gold
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 3760
+        width: 288
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e442cb8168d757f4885904765c4779a0
+      internalID: 457211165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranking_badge_gold_clean
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 2892
+        width: 288
+        height: 144
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e6e0bdd32c74fa4bbeec054eb5d9e38
+      internalID: 2009571671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranking_badge_gold_isolated_v1
+      rect:
+        serializedVersion: 2
+        x: 3462
+        y: 1444
+        width: 288
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51f2007f18316af4d92ba09d3ca175ca
+      internalID: 1784550314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranking_badge_gold_noflag
+      rect:
+        serializedVersion: 2
+        x: 3752
+        y: 1444
+        width: 288
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c10d2dd4c5e19642a3049c7db70ab8a
+      internalID: -1186083282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranking_badge_silver
+      rect:
+        serializedVersion: 2
+        x: 1154
+        y: 1734
+        width: 288
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 377560ff015994745b56ec1fe6e79718
+      internalID: -525477192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranking_badge_silver_isolated_v1
+      rect:
+        serializedVersion: 2
+        x: 1154
+        y: 2024
+        width: 288
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ced572f687f42b4aa2df9fb2f9b15f4
+      internalID: -21120068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranking_badge_silver_noflag
+      rect:
+        serializedVersion: 2
+        x: 1154
+        y: 2314
+        width: 288
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18838c02f987b3542927c700c1a059c7
+      internalID: -357825916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranking_row_background_empty_exact_v2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1732
+        width: 1152
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03e88c78ed87fba4599ad5ccf53a068f
+      internalID: 967614648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranking_row_background_empty_isolated_v1
+      rect:
+        serializedVersion: 2
+        x: 2308
+        y: 1154
+        width: 1152
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f64ede39df2c3cf40ad865bd12c552f8
+      internalID: -916518001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranking_row_background_exact_v1
+      rect:
+        serializedVersion: 2
+        x: 1154
+        y: 1154
+        width: 1152
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdad9c7538a8f7147a1e95130d6c68f5
+      internalID: -1250946524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranking_row_background_v2
+      rect:
+        serializedVersion: 2
+        x: 1444
+        y: 1734
+        width: 576
+        height: 144
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 020cd75a9624cdd4f87cae8ec9f1b091
+      internalID: -1320726162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranking_row_component_v1
+      rect:
+        serializedVersion: 2
+        x: 2308
+        y: 1444
+        width: 1152
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 662afbbef7e720b4c96df617547dff7c
+      internalID: 1870089672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ranking_score_field_v3
+      rect:
+        serializedVersion: 2
+        x: 1154
+        y: 2750
+        width: 288
+        height: 72
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76cabbbb08b2f054bbc19f852477907f
+      internalID: -1328829002
       vertices: []
       indices: 
       edges: []
@@ -339,16 +948,45 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
+      ranking_badge_gold_clean: 2009571671
+      ranking_row_background_empty_exact_v2: 967614648
       03_ranking_row_brown_neutral: -1745990572
       04_continue_button_gold: 886575418
+      continue_button_gold_v3: -2122036286
+      continue_button_gold_v2: -1023257725
+      ranking_badge_gold_noflag: -1186083282
+      ranking_avatar_slot_v2: -39288056
+      ranking_badge_silver: -525477192
+      02_ranking_panel_background_neutral_hd_v1: -610831127
+      02_ranking_panel_background_blue_hd_v1: -610849687
+      ranking_row_background_empty_isolated_v1: -916518001
+      ranking_score_field_v3: -1328829002
+      01_ranking_title_banner_red_blue_hd_v1: -618275942
       02_ranking_panel_background_neutral: 1048723810
+      03_ranking_row_brown_hd_v1: -1071474095
+      ranking_badge_bronze_noflag: -1196142633
+      ranking_row_background_exact_v1: -1250946524
+      02_ranking_panel_background_hd_v1: 1834496979
       01_ranking_title_banner_red_blue: -927446988
       02_ranking_panel_background: 1297464801
+      ranking_badge_silver_isolated_v1: -21120068
+      04_continue_button_gold_hd_v1: -1469317304
+      ranking_row_component_v1: 1870089672
+      03_ranking_row_brown_blue_hd_v1: 906631990
+      03_ranking_row_brown_neutral_hd_v1: -1594515548
+      ranking_badge_silver_noflag: -357825916
+      ranking_badge_gold: 457211165
+      ranking_badge_gold_isolated_v1: 1784550314
+      ranking_row_background_v2: -1320726162
       01_ranking_title_banner_red: 308105008
+      01_ranking_title_banner_red_hd_v1: -668706962
       03_ranking_row_brown_neutral_no_emblem: -1724520399
+      03_ranking_row_brown_neutral_no_emblem_hd_v1: -593787586
       03_ranking_row_brown_blue: 1434008654
       02_ranking_panel_background_blue: 475180242
+      ranking_badge_bronze_isolated_v1: -1378635685
       03_ranking_row_brown: -1429159610
+      ranking_badge_bronze: -655926927
   spritePackingTag: 
   pSDRemoveMatte: 0
   userData: 

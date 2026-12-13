@@ -280,40 +280,46 @@ public class UnitLogicBase
         }
 
         heroKillCount++;
-        if (heroLevel >= HeroMaxLevel)
-        {
-
-            heroExperience = HeroExperiencePerLevel;
-            BattleHUDPanel.Instance?.SetHeroExperience(this, HeroMaxLevel, heroExperience, HeroExperiencePerLevel, 1);
-            return;
-        }
-
         heroExperience++;
-        bool leveledUp = false;
-        while (heroExperience >= HeroExperiencePerLevel && heroLevel < HeroMaxLevel)
+        if (heroExperience >= HeroExperiencePerLevel)
         {
-            heroExperience -= HeroExperiencePerLevel;
-            heroLevel++;
-            leveledUp = true;
-        }
-
-        if (heroLevel >= HeroMaxLevel)
-        {
-
-            heroExperience = HeroExperiencePerLevel;
-        }
-
-        if (leveledUp)
-        {
-            int levelHp = SoliderCfg.hp + Mathf.Max(0, SoliderCfg.hpByLvl) * (heroLevel - 1);
-            Prop.SetMaxHp(levelHp, false);
-            if (UnitView != null && !string.IsNullOrWhiteSpace(SoliderCfg.lvUpEffect))
-            {
-                UnitView.PlayHeroLevelUpEffect(SoliderCfg.lvUpEffect, HeroLevelUpEffectDuration);
-            }
-
+            heroExperience = 0;
             BattlePanel.Instance?.EnqueueHeroLevelUp(CampType, SoliderCfg.id, PlayerInfo, heroLevel, heroKillCount);
         }
+
+        // 武将战场升级先屏蔽，后面加回来时打开下面这段。
+        // if (heroLevel >= HeroMaxLevel)
+        // {
+        //     heroExperience = HeroExperiencePerLevel;
+        //     BattleHUDPanel.Instance?.SetHeroExperience(this, HeroMaxLevel, heroExperience, HeroExperiencePerLevel, 1);
+        //     return;
+        // }
+        //
+        // heroExperience++;
+        // bool leveledUp = false;
+        // while (heroExperience >= HeroExperiencePerLevel && heroLevel < HeroMaxLevel)
+        // {
+        //     heroExperience -= HeroExperiencePerLevel;
+        //     heroLevel++;
+        //     leveledUp = true;
+        // }
+        //
+        // if (heroLevel >= HeroMaxLevel)
+        // {
+        //     heroExperience = HeroExperiencePerLevel;
+        // }
+        //
+        // if (leveledUp)
+        // {
+        //     int levelHp = SoliderCfg.hp + Mathf.Max(0, SoliderCfg.hpByLvl) * (heroLevel - 1);
+        //     Prop.SetMaxHp(levelHp, false);
+        //     if (UnitView != null && !string.IsNullOrWhiteSpace(SoliderCfg.lvUpEffect))
+        //     {
+        //         UnitView.PlayHeroLevelUpEffect(SoliderCfg.lvUpEffect, HeroLevelUpEffectDuration);
+        //     }
+        //
+        //     BattlePanel.Instance?.EnqueueHeroLevelUp(CampType, SoliderCfg.id, PlayerInfo, heroLevel, heroKillCount);
+        // }
 
         BattleHUDPanel.Instance?.SetHeroExperience(this, heroLevel, heroExperience, HeroExperiencePerLevel, 1);
         BattleHUDPanel.Instance?.RefreshHeroHp(this);

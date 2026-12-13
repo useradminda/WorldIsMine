@@ -287,7 +287,7 @@ public sealed class BattleMoviePanel : MonoBehaviour
                 : UITextureFactory.Load(data.Player.AvatarAddress);
             if (playerAvatarImage != null)
             {
-                playerAvatarImage.texture = avatar;
+               // playerAvatarImage.texture = avatar;
             }
 
             if (playerNameText != null)
@@ -314,7 +314,7 @@ public sealed class BattleMoviePanel : MonoBehaviour
         {
             if (playerAvatarImage != null)
             {
-                playerAvatarImage.texture = null;
+               // playerAvatarImage.texture = null;
             }
 
             if (playerNameText != null)

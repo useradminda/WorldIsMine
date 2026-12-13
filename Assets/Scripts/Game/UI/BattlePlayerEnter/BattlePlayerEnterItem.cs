@@ -9,10 +9,10 @@ public class BattlePlayerEnterItem : MonoBehaviour
 
     public void SetData(string playerName, string avatarAddress)
     {
-        if (playerAvatar != null)
-        {
-            playerAvatar.texture = string.IsNullOrEmpty(avatarAddress) ? null : UITextureFactory.Load(avatarAddress);
-        }
+        //if (playerAvatar != null)
+        //{
+        //    playerAvatar.texture = string.IsNullOrEmpty(avatarAddress) ? null : UITextureFactory.Load(avatarAddress);
+        //}
 
         if (playerNameText != null)
         {

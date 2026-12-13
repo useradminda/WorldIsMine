@@ -122,10 +122,10 @@ TextureImporter:
       name: 01_summon_panel_diagonal
       rect:
         serializedVersion: 2
-        x: 2052
-        y: 0
-        width: 1024
-        height: 512
+        x: 3076
+        y: 770
+        width: 768
+        height: 384
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -144,9 +144,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 1026
-        width: 1024
-        height: 512
+        y: 3470
+        width: 768
+        height: 384
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -164,10 +164,10 @@ TextureImporter:
       name: 02_avatar_frame
       rect:
         serializedVersion: 2
-        x: 3078
-        y: 0
-        width: 512
-        height: 512
+        x: 770
+        y: 2700
+        width: 384
+        height: 384
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -185,10 +185,10 @@ TextureImporter:
       name: 02_avatar_frame_blue
       rect:
         serializedVersion: 2
-        x: 3078
-        y: 1026
-        width: 512
-        height: 512
+        x: 770
+        y: 3086
+        width: 384
+        height: 384
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -206,10 +206,10 @@ TextureImporter:
       name: 03_lightning_flourish_diagonal
       rect:
         serializedVersion: 2
-        x: 3078
-        y: 514
-        width: 512
-        height: 256
+        x: 770
+        y: 3472
+        width: 384
+        height: 192
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -227,10 +227,10 @@ TextureImporter:
       name: 03_lightning_flourish_diagonal_blue
       rect:
         serializedVersion: 2
-        x: 3078
-        y: 1540
-        width: 512
-        height: 256
+        x: 770
+        y: 3666
+        width: 384
+        height: 192
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -248,10 +248,10 @@ TextureImporter:
       name: hero_levelup_bg_blue
       rect:
         serializedVersion: 2
-        x: 1026
-        y: 1026
-        width: 1024
-        height: 512
+        x: 2308
+        y: 1542
+        width: 768
+        height: 384
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -269,10 +269,10 @@ TextureImporter:
       name: hero_levelup_bg_red
       rect:
         serializedVersion: 2
-        x: 2052
-        y: 1026
-        width: 1024
-        height: 512
+        x: 3078
+        y: 1542
+        width: 768
+        height: 384
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -290,10 +290,10 @@ TextureImporter:
       name: hero_levelup_ink_blue
       rect:
         serializedVersion: 2
-        x: 2052
-        y: 514
-        width: 1024
-        height: 256
+        x: 0
+        y: 3856
+        width: 768
+        height: 192
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -311,10 +311,10 @@ TextureImporter:
       name: hero_levelup_ink_red
       rect:
         serializedVersion: 2
-        x: 0
-        y: 3596
-        width: 1024
-        height: 256
+        x: 1538
+        y: 1928
+        width: 768
+        height: 192
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -332,10 +332,10 @@ TextureImporter:
       name: hero_levelup_plate_blue
       rect:
         serializedVersion: 2
-        x: 1026
-        y: 1540
-        width: 1024
-        height: 256
+        x: 2308
+        y: 1928
+        width: 768
+        height: 192
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -353,10 +353,10 @@ TextureImporter:
       name: hero_levelup_plate_blue_glow
       rect:
         serializedVersion: 2
-        x: 2052
-        y: 1540
-        width: 1024
-        height: 256
+        x: 3078
+        y: 1928
+        width: 768
+        height: 192
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -374,10 +374,10 @@ TextureImporter:
       name: hero_levelup_plate_blue_sides_v2
       rect:
         serializedVersion: 2
-        x: 1026
-        y: 1798
-        width: 1024
-        height: 256
+        x: 1538
+        y: 2122
+        width: 768
+        height: 192
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -395,10 +395,10 @@ TextureImporter:
       name: hero_levelup_plate_red
       rect:
         serializedVersion: 2
-        x: 1026
-        y: 2056
-        width: 1024
-        height: 256
+        x: 1538
+        y: 2316
+        width: 768
+        height: 192
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -416,10 +416,10 @@ TextureImporter:
       name: hero_levelup_plate_red_sides_v2
       rect:
         serializedVersion: 2
-        x: 1026
-        y: 2314
-        width: 1024
-        height: 256
+        x: 1538
+        y: 2510
+        width: 768
+        height: 192
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -437,10 +437,10 @@ TextureImporter:
       name: hero_levelup_simple_blue
       rect:
         serializedVersion: 2
-        x: 1026
-        y: 2572
-        width: 1024
-        height: 256
+        x: 1538
+        y: 2704
+        width: 768
+        height: 192
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -458,10 +458,10 @@ TextureImporter:
       name: hero_levelup_simple_red
       rect:
         serializedVersion: 2
-        x: 1026
-        y: 2830
-        width: 1024
-        height: 256
+        x: 1538
+        y: 2898
+        width: 768
+        height: 192
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -479,10 +479,10 @@ TextureImporter:
       name: hero_advance_bg_blue
       rect:
         serializedVersion: 2
-        x: 0
+        x: 3076
         y: 0
-        width: 1024
-        height: 1024
+        width: 768
+        height: 768
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -500,10 +500,10 @@ TextureImporter:
       name: hero_advance_bg_red
       rect:
         serializedVersion: 2
-        x: 1026
-        y: 0
-        width: 1024
-        height: 1024
+        x: 0
+        y: 2700
+        width: 768
+        height: 768
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -521,10 +521,10 @@ TextureImporter:
       name: hero_advance_ink_blue
       rect:
         serializedVersion: 2
-        x: 0
-        y: 1540
-        width: 1024
-        height: 512
+        x: 1538
+        y: 1156
+        width: 768
+        height: 384
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -542,10 +542,10 @@ TextureImporter:
       name: hero_advance_ink_red
       rect:
         serializedVersion: 2
-        x: 0
-        y: 2054
-        width: 1024
-        height: 512
+        x: 2308
+        y: 1156
+        width: 768
+        height: 384
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -563,10 +563,10 @@ TextureImporter:
       name: hero_advance_ribbon_blue
       rect:
         serializedVersion: 2
-        x: 0
-        y: 2568
-        width: 1024
-        height: 512
+        x: 3078
+        y: 1156
+        width: 768
+        height: 384
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -584,10 +584,10 @@ TextureImporter:
       name: hero_advance_ribbon_red
       rect:
         serializedVersion: 2
-        x: 0
-        y: 3082
-        width: 1024
-        height: 512
+        x: 1538
+        y: 1542
+        width: 768
+        height: 384
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -597,6 +597,174 @@ TextureImporter:
       bones: []
       spriteID: 43f7ac6b1240fa6478d1fca22a379be3
       internalID: 1733944492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: event_trigger_burst_blue
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1536
+        height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92477fe73fcf0cd42818247a4678b6df
+      internalID: -1865171496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: event_trigger_burst_red
+      rect:
+        serializedVersion: 2
+        x: 1538
+        y: 0
+        width: 1536
+        height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 827fe7db56ed9c1429c05aa7bee06db0
+      internalID: 278980276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: event_trigger_ink_blue
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 770
+        width: 1536
+        height: 384
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cf4699575ba9b6468b6010c7584ead5
+      internalID: -1945117840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: event_trigger_ink_red
+      rect:
+        serializedVersion: 2
+        x: 1538
+        y: 770
+        width: 1536
+        height: 384
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 679b783ab22fb8f4cbd28470458462af
+      internalID: 214282717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: event_trigger_ribbon_blue
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1156
+        width: 1536
+        height: 384
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c97c3155bff05bb419c9140cb2824a58
+      internalID: -1043521575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: event_trigger_ribbon_red
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1542
+        width: 1536
+        height: 384
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c576654f59334044194089d3bdbe9b6b
+      internalID: 424762303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: event_trigger_seal_blue
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1928
+        width: 1536
+        height: 384
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f97d73a7d7e55564f830c06600184ea3
+      internalID: -483333819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: event_trigger_seal_red
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2314
+        width: 1536
+        height: 384
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 222fac8a77e61e44f9fd8a67b2ecc016
+      internalID: -1707823403
       vertices: []
       indices: 
       edges: []
@@ -616,20 +784,28 @@ TextureImporter:
       02_avatar_frame_blue: -1608837981
       hero_levelup_ink_red: 1828847681
       hero_levelup_plate_red_sides_v2: -1341706974
+      event_trigger_ink_blue: -1945117840
       03_lightning_flourish_diagonal_blue: 740869723
+      event_trigger_burst_red: 278980276
+      event_trigger_ink_red: 214282717
       hero_advance_bg_blue: 1887524364
       hero_levelup_simple_blue: 275931002
       01_summon_panel_diagonal: -456505154
+      event_trigger_burst_blue: -1865171496
       02_avatar_frame: -1086256666
+      event_trigger_seal_blue: -483333819
       03_lightning_flourish_diagonal: 476544553
       hero_levelup_bg_red: 476796817
       hero_levelup_plate_blue: 251031760
       hero_levelup_plate_blue_sides_v2: 2118024596
       hero_levelup_bg_blue: -1742346847
+      event_trigger_seal_red: -1707823403
       01_summon_panel_diagonal_blue: -947942668
       hero_levelup_plate_blue_glow: -1568465123
+      event_trigger_ribbon_red: 424762303
       hero_levelup_plate_red: 2015675112
       hero_levelup_ink_blue: -1586499590
+      event_trigger_ribbon_blue: -1043521575
       hero_advance_ink_blue: 2141833223
       hero_advance_ink_red: 1595118905
       hero_advance_bg_red: 100428238
