@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>战斗顶部整图与可变图层</title>
+<style>
+body{max-width:1000px;margin:0 auto;padding:4vw;font:16px/1.7 "Microsoft YaHei",sans-serif;color:#e0e6ef;background:#111927}h1,a{color:#ffdb8c}h1{font-size:25px}svg{display:block;margin:22px auto;width:100%;background:linear-gradient(#658eb7,#bbd3de 50%,#afba97);border-radius:5px}label{display:inline-flex;align-items:center;margin:5px 16px 5px 0;gap:8px}input{accent-color:#cdaa62}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:8px 3px;text-align:left;border-bottom:1px solid #354352}p{color:#bdd0e0}code{color:#fee3b4}</style>
+<h1>战斗顶部 · 整体底图与可变图层</h1>
+<a href="../UI_Battle_Panel/HUD_Top_Complete.png">打开透明整图</a>　<a href="SpriteGallery.html">查看全部切图</a>
+<svg viewBox="0 0 900 264"><defs><clipPath id="redClip"><rect id="red" x="133" y="90" width="193" height="28"/></clipPath><clipPath id="blueClip"><rect id="blue" x="601" y="90" width="166" height="28"/></clipPath></defs>
+<image href="../UI_Battle_Panel/HUD_Top_Complete.png" x="0" y="0" width="900" height="264" preserveAspectRatio="none" />
+<g id="layers"><image href="../UI_Battle_Panel/Fill_Red.png" x="133" y="92" width="239" height="24" preserveAspectRatio="none" clip-path="url(#redClip)"/><image href="../UI_Battle_Panel/Fill_Blue.png" x="528" y="92" width="239" height="24" preserveAspectRatio="none" clip-path="url(#blueClip)"/>
+<image href="../UI_Battle_Panel/Btn_Rank.png" x="765" y="0" width="54" height="47" preserveAspectRatio="none" /><image href="../UI_Battle_Panel/Btn_Settings.png" x="828" y="0" width="54" height="47" preserveAspectRatio="none" />
+<image href="../UI_Battle_Panel/Avatar_Square.png" x="52" y="182" width="62" height="62" preserveAspectRatio="none" /><image href="../UI_Battle_Panel/Avatar_Square.png" x="182" y="182" width="62" height="62" preserveAspectRatio="none" /><image href="../UI_Battle_Panel/Avatar_Square.png" x="312" y="182" width="62" height="62" preserveAspectRatio="none" /><image href="../UI_Battle_Panel/Avatar_Square.png" x="482" y="182" width="62" height="62" preserveAspectRatio="none" /><image href="../UI_Battle_Panel/Avatar_Square.png" x="612" y="182" width="62" height="62" preserveAspectRatio="none" /><image href="../UI_Battle_Panel/Avatar_Square.png" x="742" y="182" width="62" height="62" preserveAspectRatio="none" /></g></svg>
+<label><input type="checkbox" checked onchange="document.querySelector('#layers').style.display=this.checked?'':'none'">显示独立图层</label><label>红方<input type="range" value="81" oninput="document.querySelector('#red').setAttribute('width',239*this.value/100)"></label><label>蓝方<input type="range" value="69" oninput="let b=document.querySelector('#blue');b.setAttribute('width',239*this.value/100);b.setAttribute('x',767-239*this.value/100)"></label>
+<p>底图已合并城楼、红蓝战旗、金边、计分框和排行底板。示例里的蓝色渐变只用于预览透明区域。设置、排行按钮、头像框和进度填充单独叠加，文字可用 TextMeshProUGUI。头像框位置为示意，右侧留给昵称和积分。</p>
+<table><thead><tr><th>图层</th><th>左上角坐标</th><th>建议尺寸</th></tr></thead><tbody>
+<tr><td>HUD_Top_Complete</td><td>0，0</td><td>900 × 264</td></tr>
+<tr><td>Fill_Red</td><td>133，92</td><td>239 × 24</td></tr>
+<tr><td>Fill_Blue</td><td>528，92</td><td>239 × 24</td></tr>
+<tr><td>Btn_Rank / Btn_Settings</td><td>765，0 / 828，0</td><td>54 × 47</td></tr>
+<tr><td>Avatar_Square</td><td>横坐标 52、182、312、482、612、742，纵坐标 182</td><td>62 × 62</td></tr></tbody></table>
+<p>按 900 × 1600 设计，坐标以顶部底图左上角为原点，向右和向下为正。Unity 使用左上锚点与左上轴心时，anchoredPosition 的 Y 取负值。两侧填充使用 Image 的 Filled 类型，选择 Horizontal，红方从左填充，蓝方从右填充。</p></html>

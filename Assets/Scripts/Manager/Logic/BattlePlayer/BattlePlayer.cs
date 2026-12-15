@@ -25,6 +25,8 @@ public sealed class BattlePlayer
 
     public int Rank { get; private set; }
 
+    public int VipLevel { get; private set; }
+
     private bool rankEntranceMoviePlayed;
 
     private bool campEntered;
@@ -128,6 +130,14 @@ public sealed class BattlePlayer
     public void SetRank(int rank)
     {
         Rank = System.Math.Max(0, rank);
+    }
+
+    /// <summary>
+    /// 设置玩家 VIP 等级。用于信息界面展示，没有配置来源时保持 0。
+    /// </summary>
+    public void SetVipLevel(int vipLevel)
+    {
+        VipLevel = System.Math.Max(0, vipLevel);
     }
 
     public void PlayRankEntranceMovie()

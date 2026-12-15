@@ -30,6 +30,7 @@ public class UnitLogicBase
         heroLevel = 1;
         heroExperience = 0;
         heroKillCount = 0;
+        heroStar = 0;
         for (int i = 0; i < skillList.Count; i++)
         {
             skillList[i]?.ClearBattleRuntime();
@@ -147,6 +148,8 @@ public class UnitLogicBase
 
     private int heroKillCount;
 
+    private int heroStar;
+
     private const int HeroExperiencePerLevel = 100;
 
     private const int HeroMaxLevel = 100;
@@ -158,6 +161,8 @@ public class UnitLogicBase
     public int HeroExperience => heroExperience;
 
     public int HeroKillCount => heroKillCount;
+
+    public int HeroStar => heroStar;
 
     public int HeroMaxExperience => HeroExperiencePerLevel;
 
@@ -321,8 +326,46 @@ public class UnitLogicBase
         //     BattlePanel.Instance?.EnqueueHeroLevelUp(CampType, SoliderCfg.id, PlayerInfo, heroLevel, heroKillCount);
         // }
 
-        BattleHUDPanel.Instance?.SetHeroExperience(this, heroLevel, heroExperience, HeroExperiencePerLevel, 1);
+        BattleHUDPanel.Instance?.SetHeroExperience(this, heroLevel, heroExperience, HeroExperiencePerLevel, heroStar);
         BattleHUDPanel.Instance?.RefreshHeroHp(this);
+    }
+
+    /// <summary>
+    /// 将英雄等级提升一级，并按等级刷新最大生命。已达上限时不变化。
+    /// </summary>
+    public void UpgradeHeroLevel()
+    {
+        if (SoliderCfg == null || !UnitFactory.IsHero(SoliderCfg.id) || heroLevel >= HeroMaxLevel)
+        {
+            return;
+        }
+
+        heroLevel++;
+        RefreshHeroMaxHpForLevel(false);
+        BattleHUDPanel.Instance?.SetHeroExperience(this, heroLevel, heroExperience, HeroExperiencePerLevel, heroStar);
+        BattleHUDPanel.Instance?.RefreshHeroHp(this);
+    }
+
+    /// <summary>
+    /// 设置英雄星级。星级配置尚未接入，调用方传入当前要显示的星级。
+    /// </summary>
+    public void SetHeroStar(int star)
+    {
+        heroStar = star < 0 ? 0 : star;
+        BattleHUDPanel.Instance?.SetHeroExperience(this, heroLevel, heroExperience, HeroExperiencePerLevel, heroStar);
+    }
+
+    /// <summary>
+    /// 英雄升星。星级消耗数据尚未接入，当前只把星级加一。
+    /// </summary>
+    public void UpgradeHeroStar()
+    {
+        if (SoliderCfg == null || !UnitFactory.IsHero(SoliderCfg.id))
+        {
+            return;
+        }
+
+        SetHeroStar(heroStar + 1);
     }
 
     public void RefreshHeroMaxHpForLevel(bool restoreCurrentHp)

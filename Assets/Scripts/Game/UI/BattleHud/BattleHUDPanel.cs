@@ -38,7 +38,7 @@ public class BattleHUDPanel : MonoBehaviour
             level = heroLogic.HeroLevel;
             experience = heroLogic.HeroExperience;
             maxExperience = heroLogic.HeroMaxExperience;
-            stars = 1;
+            stars = heroLogic.HeroStar;
         }
         return heroHudPanel == null ? null : heroHudPanel.CreateHud(heroLogic, level, experience, maxExperience, stars);
     }
