@@ -37,7 +37,8 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: -1467550294611711057, guid: ed3f96650de80c54b8ebbfa913c8eddf, type: 2}
+        m_Texture: {fileID: -1467550294611711057, guid: ed3f96650de80c54b8ebbfa913c8eddf,
+          type: 2}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _OutlineTex:
@@ -74,9 +75,9 @@ Material:
     - _OutlineWidth: 0.146
     - _PerspectiveFilter: 0.875
     - _Reflectivity: 10
-    - _ScaleRatioA: 1
-    - _ScaleRatioB: 1
-    - _ScaleRatioC: 1
+    - _ScaleRatioA: 0.9
+    - _ScaleRatioB: 0.67455
+    - _ScaleRatioC: 0.67455
     - _ScaleX: 1
     - _ScaleY: 1
     - _ShaderFlags: 0

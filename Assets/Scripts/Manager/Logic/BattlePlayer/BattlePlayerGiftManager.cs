@@ -9,7 +9,7 @@ public sealed class BattlePlayerGiftManager : Singleton<BattlePlayerGiftManager>
 {
     private const int LuckyCubeGiftId = 1;
     private const int LuckyCubeMinGiftId = 2;
-    private const int LuckyCubeMaxGiftId = 5;
+    private const int LuckyCubeMaxGiftId = 6;
 
     private readonly HashSet<string> recordedEventIds = new HashSet<string>();
     private readonly Dictionary<long, int> soldierProgressByKey = new Dictionary<long, int>();
@@ -45,7 +45,7 @@ public sealed class BattlePlayerGiftManager : Singleton<BattlePlayerGiftManager>
         ApplySummon(player, campType, giftCfg, count);
     }
 
-    /// <summary>幸运魔方每次随机变成 2 到 5 号礼物的召唤效果，价值仍按魔方本身计算。</summary>
+    /// <summary>幸运魔方每次随机变成 2 到 6 号礼物的召唤效果，价值仍按魔方本身计算。</summary>
     private void ApplyLuckyCube(BattlePlayer player, ECampType campType, int giftCount)
     {
         for (int i = 0; i < giftCount; i++)
