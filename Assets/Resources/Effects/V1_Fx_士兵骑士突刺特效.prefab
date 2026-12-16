@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6436394238021827715}
+  - component: {fileID: 6334909020516267090}
   m_Layer: 0
   m_Name: "V1_Fx_\u58EB\u5175\u9A91\u58EB\u7A81\u523A\u7279\u6548"
   m_TagString: Untagged
@@ -32,6 +33,19 @@ Transform:
   - {fileID: 3822778910399271532}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6334909020516267090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2301307217278686387}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 887cec72919f81d45b970c5f98288aeb, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  recycleTimeOverride: 0.7
 --- !u!1 &6860006893457256821
 GameObject:
   m_ObjectHideFlags: 0

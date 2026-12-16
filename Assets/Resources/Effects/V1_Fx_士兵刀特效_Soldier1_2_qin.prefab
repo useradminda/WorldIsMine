@@ -4918,6 +4918,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1404398591809022419}
+  - component: {fileID: 6992105931091967792}
   m_Layer: 0
   m_Name: "V1_Fx_\u58EB\u5175\u5200\u7279\u6548_Soldier1_2_qin"
   m_TagString: Untagged
@@ -4941,3 +4942,16 @@ Transform:
   - {fileID: 5112283427622253531}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6992105931091967792
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4315861908683205110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 887cec72919f81d45b970c5f98288aeb, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  recycleTimeOverride: 0.4

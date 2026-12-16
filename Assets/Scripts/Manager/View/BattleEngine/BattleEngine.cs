@@ -137,8 +137,10 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         OperateManager.Instance.UpdateInput();
     }
 
+    /// <summary>先处理到期特效，确保结算界面期间仍可回收，再执行战斗帧末逻辑。</summary>
     private void LateUpdate()
     {
+        EffectRecycleManager.Tick(Time.timeAsDouble);
         if (battleInit == false)
             return;
         if (battleFinished || !battleStarted)
@@ -272,6 +274,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         }
     }
 
+    /// <summary>清理本局战斗数据及表现，在单位回池前归还定时特效。</summary>
     public void ClearBattle()
     {
         if (!battleInit)
@@ -291,6 +294,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         ProjectileJobManager.Instance.ManagerDestroy();
         GlobalSkillManager.Instance.ManagerDestroy();
         MapCellManager.Instance.ManagerDestroy();
+        EffectRecycleManager.ClearBattle();
         UnitManager.Instance.ClearBattleUnits();
         BattlePanel.Instance?.RefreshCityHp();
         BattleHUDPanel.Instance?.ClearAll();
