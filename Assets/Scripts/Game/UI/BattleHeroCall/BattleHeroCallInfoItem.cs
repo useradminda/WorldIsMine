@@ -56,7 +56,7 @@ public class BattleHeroCallInfoItem : MonoBehaviour
 
         if (playerNameText != null)
         {
-            playerNameText.text = player != null ? player.Name : string.Empty;
+            playerNameText.text = player != null ?  player.Name + "еїей" : string.Empty;
         }
 
         if (heroIcon != null && heroCfg != null && !string.IsNullOrWhiteSpace(heroCfg.bigImg))

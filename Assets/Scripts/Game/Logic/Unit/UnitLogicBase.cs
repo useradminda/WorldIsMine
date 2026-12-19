@@ -22,9 +22,11 @@ public class UnitLogicBase
         ownerPlayer = player;
     }
 
+    /// <summary>清场时释放上一局的状态机和运行数据，保留单位供下一局复用。</summary>
     public void ClearBattleRuntime()
     {
         stateMachine?.ExitState();
+        stateMachine = null;
         buffLogicMachine?.Die();
         prop?.SetMaxHp(0, false);
         heroLevel = 1;
@@ -412,19 +414,17 @@ public class UnitLogicBase
         soldierHudGroupId = groupId;
     }
 
+    /// <summary>只更新已初始化状态机的单位，跳过清场后仍在等待复用的单位。</summary>
     public void UnitUpdate(float dt)
     {
-        if (UnitType == EUnitType.Solider)
+        if (UnitType == EUnitType.Solider && stateMachine != null)
         {
             if (Agenter == null)
             {
                 Debug.LogError("UnitLogicBase Agent missing.");
                 return;
             }
-            if (stateMachine != null)
-            {
-                stateMachine.UpdateState(dt);
-            }
+            stateMachine.UpdateState(dt);
             ApplyExternalPull(dt);
             if (buffLogicMachine != null)
             {

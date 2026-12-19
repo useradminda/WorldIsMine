@@ -40,12 +40,22 @@ public class BattleEngine : MonoSingleton<BattleEngine>
     private BattleTimeManager battleTimeManager;
     private BattleHeroReviveManager heroReviveManager;
     private List<UnitLogicBase> collectingCreatedUnits;
-    private int appliedWindowWidth = 900;
-    private int appliedWindowHeight = 1600;
+    private const double WindowResizeDelay = 0.12;
+    private Vector2Int appliedWindowSize;
+    private Vector2Int observedWindowSize;
+    private double resizeDeadline;
+
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+    /// <summary>读取系统鼠标键状态，拖动窗口边框时鼠标事件由 Windows 接收。</summary>
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern short GetAsyncKeyState(int virtualKey);
+#endif
+
     public event Action<ECampType> BattleFinishedFunction;
     public bool IsBattleStarted => battleStarted;
     public bool IsBattleFinished => battleFinished;
 
+    /// <summary>设置初始窗口并初始化战斗组件。</summary>
     private void Awake()
     {
 
@@ -63,55 +73,60 @@ public class BattleEngine : MonoSingleton<BattleEngine>
     /// <summary>按设计分辨率 900×1600 打开窗口。</summary>
     private void ApplyDesignWindow()
     {
-        Screen.fullScreenMode = FullScreenMode.Windowed;
-        appliedWindowWidth = 900;
-        appliedWindowHeight = 1600;
-        Screen.SetResolution(appliedWindowWidth, appliedWindowHeight, false);
+        appliedWindowSize = new Vector2Int(900, 1600);
+        observedWindowSize = appliedWindowSize;
+        Screen.SetResolution(appliedWindowSize.x, appliedWindowSize.y, FullScreenMode.Windowed);
     }
 
-    /// <summary>玩家拖动窗口后，把宽高修正回 9:16，避免镜头比例被拉开。</summary>
+    /// <summary>等拖动结束且尺寸稳定后只校正一次，避免在拖动过程中反复重设窗口。</summary>
     private void EnforceDesignAspect()
     {
-        if (Screen.fullScreen || Screen.height <= 0)
+        Vector2Int size = new Vector2Int(Screen.width, Screen.height);
+        if (Screen.fullScreen || size.x <= 0 || size.y <= 0)
         {
+            observedWindowSize = Vector2Int.zero;
+            resizeDeadline = 0;
             return;
         }
 
-        const float designAspect = 900f / 1600f;
-        int width = Screen.width;
-        int height = Screen.height;
-        if (Mathf.Abs((float)width / height - designAspect) <= 0.02f)
+        if (size != observedWindowSize)
         {
-            appliedWindowWidth = width;
-            appliedWindowHeight = height;
+            observedWindowSize = size;
+            resizeDeadline = Time.unscaledTimeAsDouble + WindowResizeDelay;
             return;
         }
 
-        int widthDelta = Mathf.Abs(width - appliedWindowWidth);
-        int heightDelta = Mathf.Abs(height - appliedWindowHeight);
-        int targetWidth;
-        int targetHeight;
-        if (widthDelta >= heightDelta)
-        {
-            targetWidth = Mathf.Max(1, width);
-            targetHeight = Mathf.Max(1, Mathf.RoundToInt(targetWidth / designAspect));
-        }
-        else
-        {
-            targetHeight = Mathf.Max(1, height);
-            targetWidth = Mathf.Max(1, Mathf.RoundToInt(targetHeight * designAspect));
-        }
-
-        if (targetWidth == appliedWindowWidth && targetHeight == appliedWindowHeight)
+        if (resizeDeadline <= 0 || Time.unscaledTimeAsDouble < resizeDeadline)
         {
             return;
         }
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+        // 兼容左右键互换，按住边框暂停移动时也要等松手。
+        if (GetAsyncKeyState(0x01) < 0 || GetAsyncKeyState(0x02) < 0)
+        {
+            return;
+        }
+#endif
 
-        appliedWindowWidth = targetWidth;
-        appliedWindowHeight = targetHeight;
-        Screen.SetResolution(targetWidth, targetHeight, false);
+        resizeDeadline = 0;
+        appliedWindowSize = GetDesignWindowSize(size, appliedWindowSize);
+        if (size != appliedWindowSize)
+        {
+            Screen.SetResolution(appliedWindowSize.x, appliedWindowSize.y, FullScreenMode.Windowed);
+        }
     }
 
+    /// <summary>按拖动幅度较大的边取整到最近的 9×16 倍数，确保窗口像素宽高比精确。</summary>
+    private static Vector2Int GetDesignWindowSize(Vector2Int size, Vector2Int previous)
+    {
+        int widthDelta = Mathf.Abs(size.x - previous.x);
+        int heightDelta = Mathf.Abs(size.y - previous.y);
+        int scale = widthDelta >= heightDelta ? (size.x + 4) / 9 : (size.y + 8) / 16;
+        scale = Mathf.Max(1, scale);
+        return new Vector2Int(9 * scale, 16 * scale);
+    }
+
+    /// <summary>处理窗口尺寸变化，并在战斗进行中更新各管理器。</summary>
     void Update()
     {
         EnforceDesignAspect();
