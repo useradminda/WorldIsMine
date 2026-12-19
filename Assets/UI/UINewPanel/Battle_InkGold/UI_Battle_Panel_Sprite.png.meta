@@ -1,0 +1,1236 @@
+fileFormatVersion: 2
+guid: 4027e0422a25f264583d534ebb81f4d6
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 12
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMasterTextureLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 0
+    wrapV: 0
+    wrapW: 0
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Server
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Avatar_Square
+      rect:
+        serializedVersion: 2
+        x: 3742
+        y: 638
+        width: 352
+        height: 344
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2dec1491a5df07f4493d1404b84b6d2e
+      internalID: 1246080991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Border_Hp
+      rect:
+        serializedVersion: 2
+        x: 2050
+        y: 2809
+        width: 1132
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 216ae3fd4cc523c45b8faedcc45a64e7
+      internalID: -824842933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Btn_Blank
+      rect:
+        serializedVersion: 2
+        x: 3204
+        y: 1755
+        width: 328
+        height: 284
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2da1e6e8a1c23e042af8203921503e21
+      internalID: 1481439800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Btn_Rank
+      rect:
+        serializedVersion: 2
+        x: 1604
+        y: 3803
+        width: 328
+        height: 284
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 221790479c9e83445b4c219e074d5e88
+      internalID: 934600714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Btn_Settings
+      rect:
+        serializedVersion: 2
+        x: 3534
+        y: 1755
+        width: 324
+        height: 284
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d2594159f3c5ec4e9dd74f9b5fb2558
+      internalID: -610965204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CampIcon_Blue
+      rect:
+        serializedVersion: 2
+        x: 1198
+        y: 3485
+        width: 404
+        height: 360
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b99d81ae73f05a4f87dff08d2ccdd12
+      internalID: 2050186184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CampIcon_Red
+      rect:
+        serializedVersion: 2
+        x: 1608
+        y: 3063
+        width: 404
+        height: 360
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2600b3c9bd53f6e4cb4f0c50da87f2b4
+      internalID: 1808948592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CityBar_Blue
+      rect:
+        serializedVersion: 2
+        x: 2050
+        y: 3583
+        width: 960
+        height: 104
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a82d086f1cb8e3644a74d2b914cee724
+      internalID: 476548134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CityBar_Red
+      rect:
+        serializedVersion: 2
+        x: 2050
+        y: 3477
+        width: 960
+        height: 104
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0900bcb27913a704b8b4b700cd46767e
+      internalID: -1944141556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlot
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 3499
+        width: 1180
+        height: 116
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1195a5c14b17fc64d8f4437174bce507
+      internalID: -1901136449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Drum_Blue
+      rect:
+        serializedVersion: 2
+        x: 1604
+        y: 3485
+        width: 392
+        height: 316
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87b6a9ba4cc6327408a094f04aed2623
+      internalID: 552396824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Drum_Red
+      rect:
+        serializedVersion: 2
+        x: 1652
+        y: 2269
+        width: 392
+        height: 316
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 662d476bc2af6224cb6564173b7906d8
+      internalID: -429082659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Feed_Blue
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2739
+        width: 1220
+        height: 160
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01b6396ac5714e044ad89b7ad4639332
+      internalID: 103466773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Feed_Red
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2901
+        width: 1220
+        height: 160
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 074ab66481180274680458e9820a0031
+      internalID: 8956318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fill_Blue
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 3617
+        width: 1160
+        height: 112
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ac36dd8edfcc9542bfe565153344830
+      internalID: 465653182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Fill_Red
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 3731
+        width: 1160
+        height: 112
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f8f2ae65defabc48923aae85a3806a0
+      internalID: 1789943406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Flag_Blue
+      rect:
+        serializedVersion: 2
+        x: 3526
+        y: 3129
+        width: 368
+        height: 504
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6422edc107702240b8d1f9a84503bbd
+      internalID: -2141591907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Flag_Red
+      rect:
+        serializedVersion: 2
+        x: 3156
+        y: 3129
+        width: 368
+        height: 504
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 527dcacfed52a6d4f85707836946fb71
+      internalID: 1052444442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gift_Drum
+      rect:
+        serializedVersion: 2
+        x: 2050
+        y: 2611
+        width: 1132
+        height: 196
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d84a247f946410140a53600462f440a1
+      internalID: -1773041434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HealthSlot
+      rect:
+        serializedVersion: 2
+        x: 2050
+        y: 2291
+        width: 1144
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b43dd366e122b9449a1ccc04e0c2f688
+      internalID: -1077064790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HUD_Top_Base
+      rect:
+        serializedVersion: 2
+        x: 2050
+        y: 1755
+        width: 1152
+        height: 316
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c235fc2fe89bf346b38bdb85283d7f9
+      internalID: 209950449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HUD_Top_Complete
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 2168
+        height: 636
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f59e4811fbbd0af47a2295cebc4b2df2
+      internalID: -1281142828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Join_Flag
+      rect:
+        serializedVersion: 2
+        x: 2050
+        y: 3129
+        width: 1104
+        height: 188
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55b333a3c257f28459aaf5a92b878e2e
+      internalID: 1030576622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JoinButton_Blue
+      rect:
+        serializedVersion: 2
+        x: 3292
+        y: 1241
+        width: 800
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34a2b96efbd2b794784defaf19fe840f
+      internalID: 1792810210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: JoinButton_Red
+      rect:
+        serializedVersion: 2
+        x: 3292
+        y: 1435
+        width: 800
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 942d1a782e0b3474f90f715c011fb4fc
+      internalID: 1495820148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Keycap_Gold
+      rect:
+        serializedVersion: 2
+        x: 2766
+        y: 3689
+        width: 320
+        height: 312
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94e249905c0692c42a94488e6a789560
+      internalID: 313808844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: KillFeed_Blue
+      rect:
+        serializedVersion: 2
+        x: 2050
+        y: 2073
+        width: 1152
+        height: 216
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8edbcf79677507c41b2b570f30dff75c
+      internalID: -154101848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: KillFeed_Red
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 3845
+        width: 1152
+        height: 216
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80fee5010ddc09749846f17ab98b6e15
+      internalID: -1757469818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PlayerPlate_Blue
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 3063
+        width: 1196
+        height: 216
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c834a7c4426463946935f76676c297ba
+      internalID: 2045325201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PlayerPlate_Red
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 3281
+        width: 1196
+        height: 216
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02aff1b02441c824baf6a2628135bb49
+      internalID: -1256603387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Portrait_Blue
+      rect:
+        serializedVersion: 2
+        x: 1198
+        y: 3063
+        width: 408
+        height: 420
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a128cb88e1157a4fb24daf5d656e675
+      internalID: -1777031611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Portrait_Red
+      rect:
+        serializedVersion: 2
+        x: 1242
+        y: 2269
+        width: 408
+        height: 420
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fa801d278c62cb4188959541e736e3f
+      internalID: 1606246447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ScorePanel
+      rect:
+        serializedVersion: 2
+        x: 3308
+        y: 638
+        width: 432
+        height: 420
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09aceebbf507b394cac3b16af12c8b77
+      internalID: -957900612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SkillBanner_Blue
+      rect:
+        serializedVersion: 2
+        x: 2050
+        y: 1241
+        width: 1240
+        height: 468
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d54dbb7a7bcdb84daca93e57be4c43d
+      internalID: -1302384249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SkillBanner_Red
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2269
+        width: 1240
+        height: 468
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f705253d8fd62440ac9f7cda317db14
+      internalID: 143403314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soldier_Blue
+      rect:
+        serializedVersion: 2
+        x: 2050
+        y: 3689
+        width: 356
+        height: 356
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2aaac7587b708c745aadebfc529fc2fc
+      internalID: 1718938041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Soldier_Red
+      rect:
+        serializedVersion: 2
+        x: 2408
+        y: 3689
+        width: 356
+        height: 356
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0650bddf4f24a4d4bb58e86501c94a90
+      internalID: -1097779421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Summon_Blue
+      rect:
+        serializedVersion: 2
+        x: 2170
+        y: 0
+        width: 1256
+        height: 592
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1becddf5b87768479ff01089160ecc5
+      internalID: 163573564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Summon_Red
+      rect:
+        serializedVersion: 2
+        x: 2050
+        y: 638
+        width: 1256
+        height: 592
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d7ee374bb96ef04b999b4063315babf
+      internalID: -1494983382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UnitName_Blue
+      rect:
+        serializedVersion: 2
+        x: 3428
+        y: 0
+        width: 628
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e987a60eadd7db14db1409849303a84b
+      internalID: -751344412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UnitName_Red
+      rect:
+        serializedVersion: 2
+        x: 3428
+        y: 130
+        width: 628
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f0d5e81cfe91d54ba5eabc0caac23ee
+      internalID: 513098550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UpgradeArrow
+      rect:
+        serializedVersion: 2
+        x: 3156
+        y: 3635
+        width: 320
+        height: 308
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6631f3e35934f6746abf2b6bd5571cee
+      internalID: 2081573720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Wait_Brush
+      rect:
+        serializedVersion: 2
+        x: 2050
+        y: 3319
+        width: 996
+        height: 156
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6db37a3a29399d44894e3fe0af76e70
+      internalID: 1605797832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HUD_Top_Complete_all
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 638
+        width: 2048
+        height: 601
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cae3170da4caac144a9e752eef57d51c
+      internalID: 1710925804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gift_Drum_Blue
+      rect:
+        serializedVersion: 2
+        x: 2050
+        y: 2413
+        width: 1132
+        height: 196
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3c889935ddf03f41b9d8c16e9a592cd
+      internalID: -840381683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Join_Flag_Red
+      rect:
+        serializedVersion: 2
+        x: 2050
+        y: 2939
+        width: 1104
+        height: 188
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e67682062c9830548837b015b5be01a6
+      internalID: 1789103623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: KillFeed_Blue_BG
+      rect:
+        serializedVersion: 2
+        x: 3428
+        y: 390
+        width: 512
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8fc92830463574f49b38aab71bc26186
+      internalID: -2072900672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: KillFeed_Red_BG
+      rect:
+        serializedVersion: 2
+        x: 3428
+        y: 260
+        width: 512
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53dfb68558600b744b434edf565ddc88
+      internalID: 244512309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: KillFeed_Blue_BG_HD
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1755
+        width: 2048
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88bebfa2df8bab94d898264d51f9736c
+      internalID: -467593095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: KillFeed_Red_BG_HD
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1241
+        width: 2048
+        height: 512
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 685fb309a864564499f28736f678342b
+      internalID: -507567898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: cf2b418f3260c984594775c61857ea0f
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      PlayerPlate_Blue: 2045325201
+      Flag_Red: 1052444442
+      Wait_Brush: 1605797832
+      HUD_Top_Complete_all: 1710925804
+      Drum_Blue: 552396824
+      UpgradeArrow: 2081573720
+      Btn_Settings: -610965204
+      HUD_Top_Base: 209950449
+      UnitName_Red: 513098550
+      KillFeed_Red: -1757469818
+      PlayerPlate_Red: -1256603387
+      Join_Flag_Red: 1789103623
+      Soldier_Red: -1097779421
+      Summon_Red: -1494983382
+      Btn_Rank: 934600714
+      Drum_Red: -429082659
+      Portrait_Red: 1606246447
+      KillFeed_Blue_BG_HD: -467593095
+      JoinButton_Red: 1495820148
+      CampIcon_Blue: 2050186184
+      Summon_Blue: 163573564
+      KillFeed_Red_BG_HD: -507567898
+      Btn_Blank: 1481439800
+      Gift_Drum: -1773041434
+      SkillBanner_Red: 143403314
+      Soldier_Blue: 1718938041
+      HealthSlot: -1077064790
+      Flag_Blue: -2141591907
+      Keycap_Gold: 313808844
+      Feed_Red: 8956318
+      CityBar_Red: -1944141556
+      KillFeed_Blue_BG: -2072900672
+      KillFeed_Red_BG: 244512309
+      UnitName_Blue: -751344412
+      HUD_Top_Complete: -1281142828
+      ScorePanel: -957900612
+      Avatar_Square: 1246080991
+      Border_Hp: -824842933
+      KillFeed_Blue: -154101848
+      Join_Flag: 1030576622
+      Portrait_Blue: -1777031611
+      CityBar_Blue: 476548134
+      CampIcon_Red: 1808948592
+      Feed_Blue: 103466773
+      Fill_Blue: 465653182
+      Fill_Red: 1789943406
+      JoinButton_Blue: 1792810210
+      SkillBanner_Blue: -1302384249
+      CitySlot: -1901136449
+      Gift_Drum_Blue: -840381683
+  spritePackingTag: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -45,16 +45,23 @@ public class BattleChatSendGiftPanel : MonoBehaviour
     public void SimulateSendGift(BattlePlayer player, ECampType campType, int giftCfgId, int giftCount)
     {
         int count = giftCount > 0 ? giftCount : 1;
-        CreateChatGift(player, giftCfgId, count);
+        CreateChatItem().SetData(player.Name, giftCfgId, count);
         BattlePanel.Instance?.EnqueuePlayerSendGift(campType, player, giftCfgId, count);
         BattlePlayerGiftManager.Instance.ApplyGift(player, campType, giftCfgId, count);
     }
 
-    private void CreateChatGift(BattlePlayer player, int giftCfgId, int giftCount)
+    /// <summary>向聊天列表追加普通评论，不触发送礼播报和召唤结算。</summary>
+    public void ShowComment(string playerName, string comment)
+    {
+        CreateChatItem().SetComment(playerName, comment);
+    }
+
+    /// <summary>在同一个聊天列表末尾创建评论或送礼条目。</summary>
+    private BattleChatSendGiftItem CreateChatItem()
     {
         BattleChatSendGiftItem item = Instantiate(chatGiftItemPrefab, chatGiftRoot);
         item.gameObject.SetActive(true);
-        item.SetData(player.Name, giftCfgId, giftCount);
+        return item;
     }
 
 }

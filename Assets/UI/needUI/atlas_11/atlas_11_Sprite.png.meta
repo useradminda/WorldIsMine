@@ -25,7 +25,7 @@ TextureImporter:
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
-  ignoreMipmapLimit: 0
+  ignoreMasterTextureLimit: 0
   grayScaleToAlpha: 0
   generateCubemap: 6
   cubemapConvolution: 0
@@ -77,7 +77,6 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -90,7 +89,6 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -103,7 +101,6 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -116,7 +113,6 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
@@ -952,46 +948,46 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      01_ranking_title_banner_red: 308105008
-      01_ranking_title_banner_red_blue: -927446988
-      01_ranking_title_banner_red_blue_hd_v1: -618275942
-      01_ranking_title_banner_red_hd_v1: -668706962
-      02_ranking_panel_background: 1297464801
-      02_ranking_panel_background_blue: 475180242
-      02_ranking_panel_background_blue_hd_v1: -610849687
-      02_ranking_panel_background_hd_v1: 1834496979
-      02_ranking_panel_background_neutral: 1048723810
-      02_ranking_panel_background_neutral_hd_v1: -610831127
-      03_ranking_row_brown: -1429159610
-      03_ranking_row_brown_blue: 1434008654
-      03_ranking_row_brown_blue_hd_v1: 906631990
-      03_ranking_row_brown_hd_v1: -1071474095
+      ranking_badge_gold_clean: 2009571671
+      ranking_row_background_empty_exact_v2: 967614648
       03_ranking_row_brown_neutral: -1745990572
+      04_continue_button_gold: 886575418
+      continue_button_gold_v3: -2122036286
+      continue_button_gold_v2: -1023257725
+      ranking_badge_gold_noflag: -1186083282
+      ranking_avatar_slot_v2: -39288056
+      ranking_badge_silver: -525477192
+      02_ranking_panel_background_neutral_hd_v1: -610831127
+      02_ranking_panel_background_blue_hd_v1: -610849687
+      ranking_row_background_empty_isolated_v1: -916518001
+      ranking_score_field_v3: -1328829002
+      01_ranking_title_banner_red_blue_hd_v1: -618275942
+      02_ranking_panel_background_neutral: 1048723810
+      03_ranking_row_brown_hd_v1: -1071474095
+      ranking_badge_bronze_noflag: -1196142633
+      ranking_row_background_exact_v1: -1250946524
+      02_ranking_panel_background_hd_v1: 1834496979
+      01_ranking_title_banner_red_blue: -927446988
+      02_ranking_panel_background: 1297464801
+      ranking_badge_silver_isolated_v1: -21120068
+      04_continue_button_gold_hd_v1: -1469317304
+      ranking_row_component_v1: 1870089672
+      03_ranking_row_brown_blue_hd_v1: 906631990
       03_ranking_row_brown_neutral_hd_v1: -1594515548
+      ranking_badge_silver_noflag: -357825916
+      ranking_badge_gold: 457211165
+      ranking_badge_gold_isolated_v1: 1784550314
+      ranking_row_background_v2: -1320726162
+      01_ranking_title_banner_red: 308105008
+      01_ranking_title_banner_red_hd_v1: -668706962
       03_ranking_row_brown_neutral_no_emblem: -1724520399
       03_ranking_row_brown_neutral_no_emblem_hd_v1: -593787586
-      04_continue_button_gold: 886575418
-      04_continue_button_gold_hd_v1: -1469317304
-      continue_button_gold_v2: -1023257725
-      continue_button_gold_v3: -2122036286
-      ranking_avatar_slot_v2: -39288056
-      ranking_badge_bronze: -655926927
+      03_ranking_row_brown_blue: 1434008654
+      02_ranking_panel_background_blue: 475180242
       ranking_badge_bronze_isolated_v1: -1378635685
-      ranking_badge_bronze_noflag: -1196142633
-      ranking_badge_gold: 457211165
-      ranking_badge_gold_clean: 2009571671
-      ranking_badge_gold_isolated_v1: 1784550314
-      ranking_badge_gold_noflag: -1186083282
-      ranking_badge_silver: -525477192
-      ranking_badge_silver_isolated_v1: -21120068
-      ranking_badge_silver_noflag: -357825916
-      ranking_row_background_empty_exact_v2: 967614648
-      ranking_row_background_empty_isolated_v1: -916518001
-      ranking_row_background_exact_v1: -1250946524
-      ranking_row_background_v2: -1320726162
-      ranking_row_component_v1: 1870089672
-      ranking_score_field_v3: -1328829002
-  mipmapLimitGroupName: 
+      03_ranking_row_brown: -1429159610
+      ranking_badge_bronze: -655926927
+  spritePackingTag: 
   pSDRemoveMatte: 0
   userData: 
   assetBundleName: 

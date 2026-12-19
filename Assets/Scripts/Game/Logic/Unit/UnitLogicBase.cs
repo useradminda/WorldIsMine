@@ -30,6 +30,7 @@ public class UnitLogicBase
         heroLevel = 1;
         heroExperience = 0;
         heroKillCount = 0;
+        heroUnitKillCount = 0;
         heroStar = 0;
         for (int i = 0; i < skillList.Count; i++)
         {
@@ -148,9 +149,13 @@ public class UnitLogicBase
 
     private int heroKillCount;
 
+    private int heroUnitKillCount;
+
     private int heroStar;
 
     private const int HeroExperiencePerLevel = 100;
+
+    private const int KillNoticeInterval = 100;
 
     private const int HeroMaxLevel = 100;
 
@@ -277,7 +282,8 @@ public class UnitLogicBase
         UnitFactory.RecycleId(CampType, Index, UnitFactory.IsHero(SoliderCfg.id), IsReinforcement);
     }
 
-    public void AddHeroKillExperience()
+    /// <summary>记录武将总击杀，士兵和武将各计一次百杀进度，城墙不计入进度。</summary>
+    public void RecordHeroKill(bool targetIsWall, bool targetIsHero)
     {
         if (SoliderCfg == null || !UnitFactory.IsHero(SoliderCfg.id) || IsDead)
         {
@@ -285,12 +291,22 @@ public class UnitLogicBase
         }
 
         heroKillCount++;
-        heroExperience++;
-        if (heroExperience >= HeroExperiencePerLevel)
+        if (!targetIsWall)
         {
-            heroExperience = 0;
-            BattlePanel.Instance?.EnqueueHeroLevelUp(CampType, SoliderCfg.id, PlayerInfo, heroLevel, heroKillCount);
+            heroUnitKillCount++;
+            if (heroUnitKillCount % KillNoticeInterval == 0)
+            {
+                BattlePanel.Instance?.EnqueueHeroLevelUp(CampType, SoliderCfg.id, PlayerInfo, heroLevel, heroUnitKillCount);
+            }
         }
+
+        // 只有击杀武将或摧毁城墙才保留原有经验奖励。
+        if (!targetIsHero && !targetIsWall)
+        {
+            return;
+        }
+
+        heroExperience = (heroExperience + 1) % HeroExperiencePerLevel;
 
         // 武将战场升级先屏蔽，后面加回来时打开下面这段。
         // if (heroLevel >= HeroMaxLevel)
@@ -322,8 +338,6 @@ public class UnitLogicBase
         //     {
         //         UnitView.PlayHeroLevelUpEffect(SoliderCfg.lvUpEffect, HeroLevelUpEffectDuration);
         //     }
-        //
-        //     BattlePanel.Instance?.EnqueueHeroLevelUp(CampType, SoliderCfg.id, PlayerInfo, heroLevel, heroKillCount);
         // }
 
         BattleHUDPanel.Instance?.SetHeroExperience(this, heroLevel, heroExperience, HeroExperiencePerLevel, heroStar);

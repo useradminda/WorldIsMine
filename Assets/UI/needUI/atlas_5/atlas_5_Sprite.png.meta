@@ -25,7 +25,7 @@ TextureImporter:
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
-  ignoreMipmapLimit: 0
+  ignoreMasterTextureLimit: 0
   grayScaleToAlpha: 0
   generateCubemap: 6
   cubemapConvolution: 0
@@ -77,7 +77,6 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -90,7 +89,6 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -103,7 +101,6 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -116,7 +113,6 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
-    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
@@ -784,38 +780,38 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      01_summon_panel_diagonal: -456505154
-      01_summon_panel_diagonal_blue: -947942668
-      02_avatar_frame: -1086256666
+      hero_advance_ribbon_blue: 1867060943
       02_avatar_frame_blue: -1608837981
-      03_lightning_flourish_diagonal: 476544553
-      03_lightning_flourish_diagonal_blue: 740869723
-      event_trigger_burst_blue: -1865171496
-      event_trigger_burst_red: 278980276
+      hero_levelup_ink_red: 1828847681
+      hero_levelup_plate_red_sides_v2: -1341706974
       event_trigger_ink_blue: -1945117840
+      03_lightning_flourish_diagonal_blue: 740869723
+      event_trigger_burst_red: 278980276
       event_trigger_ink_red: 214282717
-      event_trigger_ribbon_blue: -1043521575
-      event_trigger_ribbon_red: 424762303
-      event_trigger_seal_blue: -483333819
-      event_trigger_seal_red: -1707823403
       hero_advance_bg_blue: 1887524364
-      hero_advance_bg_red: 100428238
+      hero_levelup_simple_blue: 275931002
+      01_summon_panel_diagonal: -456505154
+      event_trigger_burst_blue: -1865171496
+      02_avatar_frame: -1086256666
+      event_trigger_seal_blue: -483333819
+      03_lightning_flourish_diagonal: 476544553
+      hero_levelup_bg_red: 476796817
+      hero_levelup_plate_blue: 251031760
+      hero_levelup_plate_blue_sides_v2: 2118024596
+      hero_levelup_bg_blue: -1742346847
+      event_trigger_seal_red: -1707823403
+      01_summon_panel_diagonal_blue: -947942668
+      hero_levelup_plate_blue_glow: -1568465123
+      event_trigger_ribbon_red: 424762303
+      hero_levelup_plate_red: 2015675112
+      hero_levelup_ink_blue: -1586499590
+      event_trigger_ribbon_blue: -1043521575
       hero_advance_ink_blue: 2141833223
       hero_advance_ink_red: 1595118905
-      hero_advance_ribbon_blue: 1867060943
+      hero_advance_bg_red: 100428238
       hero_advance_ribbon_red: 1733944492
-      hero_levelup_bg_blue: -1742346847
-      hero_levelup_bg_red: 476796817
-      hero_levelup_ink_blue: -1586499590
-      hero_levelup_ink_red: 1828847681
-      hero_levelup_plate_blue: 251031760
-      hero_levelup_plate_blue_glow: -1568465123
-      hero_levelup_plate_blue_sides_v2: 2118024596
-      hero_levelup_plate_red: 2015675112
-      hero_levelup_plate_red_sides_v2: -1341706974
-      hero_levelup_simple_blue: 275931002
       hero_levelup_simple_red: -1592322517
-  mipmapLimitGroupName: 
+  spritePackingTag: 
   pSDRemoveMatte: 0
   userData: 
   assetBundleName: 

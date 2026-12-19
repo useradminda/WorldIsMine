@@ -24,12 +24,15 @@ public sealed class BattleMoviePanel : MonoBehaviour
         public readonly string MoviePath;
         public readonly string EventName;
         public readonly BattlePlayer Player;
+        public readonly ECampType? CampType;
 
+        /// <summary>记录视频触发时的玩家阵营，避免排队期间阵营变化影响背景。</summary>
         public MovieQueueData(string moviePath, string eventName, BattlePlayer player)
         {
             MoviePath = moviePath ?? string.Empty;
             EventName = eventName ?? string.Empty;
             Player = player;
+            CampType = player.FormationInfo?.CampType;
         }
     }
 
@@ -42,6 +45,8 @@ public sealed class BattleMoviePanel : MonoBehaviour
         /// <summary>视频结束前渐隐的时长，单位为秒。</summary>
         [SerializeField] private float fadeOutDuration = 0.5f;
         [SerializeField] private GameObject root;
+        [SerializeField] private GameObject redBg;
+        [SerializeField] private GameObject blueBg;
         [SerializeField] private VideoPlayer videoPlayer;
         [SerializeField] private RawImage playerAvatarImage;
         [SerializeField] private TextMeshProUGUI playerNameText;
@@ -189,10 +194,11 @@ public sealed class BattleMoviePanel : MonoBehaviour
             coroutine = null;
         }
 
+        /// <summary>播放队列中的下一段视频前，刷新玩家信息和当前通道的阵营背景。</summary>
         private void Show(MovieQueueData data)
         {
             ApplyPlayerInfo(data);
-            SetRootVisible(true);
+            SetRootVisible(true, data.CampType);
             if (videoPlayer == null)
             {
                 return;
@@ -328,8 +334,17 @@ public sealed class BattleMoviePanel : MonoBehaviour
             }
         }
 
-        private void SetRootVisible(bool visible)
+        /// <summary>按阵营互斥显示红蓝背景，关闭通道或阵营未知时隐藏两张背景。</summary>
+        private void SetRootVisible(bool visible, ECampType? campType = null)
         {
+            if (redBg != null)
+            {
+                redBg.SetActive(visible && campType == ECampType.Red);
+            }
+            if (blueBg != null)
+            {
+                blueBg.SetActive(visible && campType == ECampType.Blue);
+            }
             if (root != null)
             {
                 root.SetActive(visible);

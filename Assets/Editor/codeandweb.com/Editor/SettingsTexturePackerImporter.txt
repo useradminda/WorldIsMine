@@ -309,7 +309,6 @@ tpsheetFileNames:
 - Assets/UI/10_TroopSummon/10_TroopSummon_Sprite.tpsheet
 - Assets/UI/11_BattleAnnouncements/11_BattleAnnouncements_Sprite.tpsheet
 - Assets/UI/12_Results/12_Results_Sprite.tpsheet
-- Assets/UI/GeneratedUI/01_Loading/01_Loading_Sprite.tpsheet
 - Assets/UI/needUI/atlas_1/atlas_1_Sprite.tpsheet
 - Assets/UI/needUI/atlas_10/atlas_10_Sprite.tpsheet
 - Assets/UI/needUI/atlas_11/atlas_11_Sprite.tpsheet
@@ -321,7 +320,32 @@ tpsheetFileNames:
 - Assets/UI/needUI/atlas_7/atlas_7_Sprite.tpsheet
 - Assets/UI/needUI/Common/Common_Sprite.tpsheet
 - Assets/UI/needUI/Generated_ThreeKingdoms_Qin_Sprite.tpsheet
-- Assets/UI/UI_Clean_5_Styles/Clean_5_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold/Battle_Wait_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold/Movie_Event_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold/Movie_Rank_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold/Movie_Skill_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold/Movie_Soldier_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold/Result_Shu_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold/Result_Wei_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold/StarGame_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold/UI_Battle_Panel_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Accents_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Buttons_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Event_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Flags_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/FullName_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Gifts_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Heroes_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Hud_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/MovieEvent_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/MovieSkill_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/MovieTroop_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Rank_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Result_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Skill_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Start_Sprite.tpsheet
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Troops_Sprite.tpsheet
 textureFileNames:
 - Assets/Art/UI/Atlas/hd/ui_activity_01.png
 - Assets/Art/UI/Atlas/hd/ui_activity_02.png
@@ -632,7 +656,6 @@ textureFileNames:
 - Assets/UI/10_TroopSummon/10_TroopSummon_Sprite.png
 - Assets/UI/11_BattleAnnouncements/11_BattleAnnouncements_Sprite.png
 - Assets/UI/12_Results/12_Results_Sprite.png
-- Assets/UI/GeneratedUI/01_Loading/01_Loading_Sprite.png
 - Assets/UI/needUI/atlas_1/atlas_1_Sprite.png
 - Assets/UI/needUI/atlas_10/atlas_10_Sprite.png
 - Assets/UI/needUI/atlas_11/atlas_11_Sprite.png
@@ -644,8 +667,57 @@ textureFileNames:
 - Assets/UI/needUI/atlas_7/atlas_7_Sprite.png
 - Assets/UI/needUI/Common/Common_Sprite.png
 - Assets/UI/needUI/Generated_ThreeKingdoms_Qin_Sprite.png
-- Assets/UI/UI_Clean_5_Styles/Clean_5_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold/Battle_Wait_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold/Movie_Event_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold/Movie_Rank_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold/Movie_Skill_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold/Movie_Soldier_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold/Result_Shu_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold/Result_Wei_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold/StarGame_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold/UI_Battle_Panel_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Accents_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Buttons_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Event_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Flags_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/FullName_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Gifts_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Heroes_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Hud_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/MovieEvent_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/MovieSkill_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/MovieTroop_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Rank_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Result_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Skill_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Start_Sprite.png
+- Assets/UI/UINewPanel/Battle_InkGold_Type/Sprites/Troops_Sprite.png
 normalmapFileNames:
+- 
+- 
+- 
+- 
+- 
+- 
+- 
+- 
+- 
+- 
+- 
+- 
+- 
+- 
+- 
+- 
+- 
+- 
+- 
+- 
+- 
+- 
+- 
+- 
 - 
 - 
 - 

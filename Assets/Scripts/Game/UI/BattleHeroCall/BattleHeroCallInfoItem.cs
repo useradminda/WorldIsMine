@@ -51,7 +51,7 @@ public class BattleHeroCallInfoItem : MonoBehaviour
     {
         if (heroNameText != null)
         {
-            heroNameText.text = heroCfg != null ? "еїей" + heroCfg.name : heroCfgId.ToString();
+            heroNameText.text = heroCfg != null ?  heroCfg.name : heroCfgId.ToString();
         }
 
         if (playerNameText != null)

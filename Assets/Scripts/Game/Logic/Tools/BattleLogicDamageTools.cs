@@ -2,6 +2,7 @@ using UnityEngine;
 
 public static class BattleLogicDamageTools
 {
+    /// <summary>结算伤害、击杀和反伤，仅在目标首次死亡时记录击杀。</summary>
     public static void DoDamage(UnitLogicBase atkUnit, UnitLogicBase beAtkedUnit, int finalDamage, int beAtkedUid, string dieTyp, Vector3 beHitPoint)
     {
         if (beAtkedUnit == null || (atkUnit != null && atkUnit.CampType == beAtkedUnit.CampType))
@@ -15,17 +16,19 @@ public static class BattleLogicDamageTools
             int hpBeforeDamage = beAtkedUnit.Prop.Hp;
             int counterDamage = beAtkedUnit.ChangeHp(finalDamage, dieTyp, beHitPoint);
             int actualDamage = Mathf.Max(0, hpBeforeDamage - beAtkedUnit.Prop.Hp);
+            bool isWall = beAtkedUnit.UnitType == EUnitType.Wall;
+            bool isHero = !isWall && UnitFactory.IsHero(beAtkedUnit.SoliderCfg.id);
             BattleScoreManager.Instance.AddDamageScore(actualDamage, beAtkedUnit.UnitType);
             if (atkUnit != null && atkUnit.PlayerInfo != null && actualDamage > 0)
             {
-                int score = beAtkedUnit.UnitType == EUnitType.Wall ? actualDamage : actualDamage * 10;
+                int score = isWall ? actualDamage : actualDamage * 10;
                 atkUnit.PlayerInfo.AddSharedScore(score);
             }
-            if (beAtkedUnit.UnitType == EUnitType.Wall)
+            if (isWall)
             {
                 BattlePanel.Instance?.RefreshCityHp();
             }
-            else if (UnitFactory.IsHero(beAtkedUnit.SoliderCfg.id))
+            else if (isHero)
             {
                 BattleHUDPanel.Instance?.RefreshHeroHp(beAtkedUnit);
             }
@@ -33,7 +36,7 @@ public static class BattleLogicDamageTools
             {
                 if (atkUnit != null && atkUnit.PlayerInfo != null)
                 {
-                    atkUnit.AddHeroKillExperience();
+                    atkUnit.RecordHeroKill(isWall, isHero);
                     atkUnit.PlayerInfo.AddKillCount();
                 }
             }

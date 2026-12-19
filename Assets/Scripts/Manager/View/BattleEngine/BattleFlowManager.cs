@@ -194,9 +194,12 @@ public sealed class BattleFlowManager : MonoBehaviour
         PlayGift(step);
     }
 
-    /// <summary>按配置的名称、阵营、时间和排行创建玩家并加入阵营。</summary>
+    /// <summary>模拟红方评论 1、蓝方评论 2，再按配置创建玩家并加入对应阵营。</summary>
     private void PlayJoinCamp(BattleFlowStep step)
     {
+        string comment = step.campType == ECampType.Red ? "1" : "2";
+        BattleChatSendGiftPanel.Instance?.ShowComment(step.playerName, comment);
+
         int uid = nextFlowPlayerUid;
         nextFlowPlayerUid++;
         BattlePlayer player = new BattlePlayer(uid, step.playerName, string.Empty, 0, new BattleFormationInfo(step.campType));
