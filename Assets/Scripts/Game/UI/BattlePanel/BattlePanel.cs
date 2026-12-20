@@ -179,10 +179,12 @@ public class BattlePanel : BasePanel
         }
     }
 
-    public void EnqueueHeroLevelUp(ECampType campType, int heroCfgId, BattlePlayer player, int level, int killCount)
+    /// <summary>百杀提示读取玩家的最新武将等级，不依赖战斗单位保存养成信息。</summary>
+    public void EnqueueHeroLevelUp(ECampType campType, int heroCfgId, BattlePlayer player, int killCount)
     {
         if (skillUpLvlPanel != null)
         {
+            int level = player.Growth.GetHero(heroCfgId).Level;
             skillUpLvlPanel.EnqueueLevelUp(campType, heroCfgId, player, level, killCount);
         }
     }

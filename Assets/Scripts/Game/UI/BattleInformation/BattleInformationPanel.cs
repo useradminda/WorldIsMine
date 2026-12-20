@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 战场信息总界面。战斗中查看玩家和英雄信息时使用，开发者挂到信息界面根节点，并挂上关闭按钮和两个子界面。
+/// 玩家与武将信息总界面。仅需玩家记录和武将编号，不要求战场已创建。
 /// </summary>
 public class BattleInformationPanel : MonoBehaviour
 {
@@ -39,19 +39,19 @@ public class BattleInformationPanel : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// 打开信息界面，并写入当前玩家和英雄。
-    /// </summary>
-    public void Show(BattlePlayer player, UnitLogicBase hero)
+    /// <summary>按玩家和武将配置编号打开养成界面，未召唤或未进入战斗时也可以使用。</summary>
+    public void Show(BattlePlayer player, int heroCfgId)
     {
+        if (!heroInfoPanel.SetHeroInfo(player, heroCfgId))
+        {
+            Close();
+            return;
+        }
         gameObject.SetActive(true);
         playerInfoPanel.SetPlayerInfo(player);
-        heroInfoPanel.SetHeroInfo(hero);
     }
 
-    /// <summary>
-    /// 关闭信息界面。
-    /// </summary>
+    /// <summary>关闭信息界面。</summary>
     public void Close()
     {
         gameObject.SetActive(false);

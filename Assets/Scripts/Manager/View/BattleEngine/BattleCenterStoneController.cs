@@ -2,11 +2,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>敌军首次越过战场中线时，由守方按阵营独立冷却释放火球。</summary>
 public class BattleCenterStoneController : MonoBehaviour
 {
     private const float GlobalStoneOriginHeight = 25f;
     private const float GlobalStoneFlightDistance = 80f;
 
+    /// <summary>配置单个阵营的自动投石技能、冷却及连发参数。</summary>
     [Serializable]
     private class CampStoneConfig
     {
@@ -41,11 +43,10 @@ public class BattleCenterStoneController : MonoBehaviour
     private float blueRemainTime;
     private bool redPending;
     private bool bluePending;
-    private Vector3 redPendingPosition;
-    private Vector3 bluePendingPosition;
     private bool initialized;
     private bool battleFinished;
 
+    /// <summary>开局或重开时重新计算中线并清空双方的冷却和待发请求。</summary>
     public void Initialize(BattleEngine engine)
     {
         if (battleEngine != null)
@@ -80,6 +81,7 @@ public class BattleCenterStoneController : MonoBehaviour
         initialized = true;
     }
 
+    /// <summary>注册供单位更新时调用的越线控制器。</summary>
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -91,6 +93,7 @@ public class BattleCenterStoneController : MonoBehaviour
         Instance = this;
     }
 
+    /// <summary>推进双方冷却并处理冷却期间的越线请求。</summary>
     private void Update()
     {
         if (!initialized || battleFinished || battleEngine == null || !battleEngine.IsBattleStarted)
@@ -104,21 +107,23 @@ public class BattleCenterStoneController : MonoBehaviour
         TryProcessPending(ECampType.Blue);
     }
 
+    /// <summary>触发和索敌都按越线单位自身的进攻方向判断，覆盖整条中线。</summary>
+    private bool IsAcrossCenter(ECampType unitCamp, Vector3 position)
+    {
+        Vector3 forward = unitCamp == ECampType.Red ? redForward : blueForward;
+        return Vector3.Dot(position - centerPoint, forward) >= centerCrossPadding;
+    }
+
+    /// <summary>每个存活士兵首次越线时通知守方，由守方决定是否立即发射。</summary>
     public void CheckUnitCrossing(UnitLogicBase unit)
     {
-
         if (!initialized || battleFinished || unit == null || unit.IsDead || unit.UnitType != EUnitType.Solider
             || unit.HasCrossedBattleCenter)
         {
             return;
         }
 
-        Vector3 offset = unit.CurPos - centerPoint;
-        offset.y = 0f;
-        Vector3 campForward = unit.CampType == ECampType.Red ? redForward : blueForward;
-        float depth = Vector3.Dot(offset, campForward);
-        bool crossed = depth >= centerCrossPadding;
-        if (!crossed)
+        if (!IsAcrossCenter(unit.CampType, unit.CurPos))
         {
             return;
         }
@@ -126,49 +131,44 @@ public class BattleCenterStoneController : MonoBehaviour
         unit.MarkCrossedBattleCenter();
 
         ECampType casterCamp = unit.CampType == ECampType.Red ? ECampType.Blue : ECampType.Red;
-        NotifyCrossing(casterCamp, unit.CurPos);
+        NotifyCrossing(casterCamp);
     }
 
-    private void NotifyCrossing(ECampType campType, Vector3 position)
+    /// <summary>冷却中的多次越线合并为一次待发请求，落点在实际释放时确定。</summary>
+    private void NotifyCrossing(ECampType campType)
     {
-        if (campType == ECampType.Red)
+        if (campType == ECampType.Red && redRemainTime > 0f)
         {
-            if (redRemainTime > 0f)
-            {
-                redPending = true;
-                redPendingPosition = position;
-                return;
-            }
-
-            TryCastStone(campType, position);
+            redPending = true;
             return;
         }
 
-        if (blueRemainTime > 0f)
+        if (campType == ECampType.Blue && blueRemainTime > 0f)
         {
             bluePending = true;
-            bluePendingPosition = position;
             return;
         }
 
-        TryCastStone(campType, position);
+        TryCastStone(campType);
     }
 
+    /// <summary>冷却结束后重新索敌，敌军已撤回或死亡时不向旧落点发射。</summary>
     private void TryProcessPending(ECampType campType)
     {
         if (campType == ECampType.Red && redRemainTime <= 0f && redPending)
         {
             redPending = false;
-            TryCastStone(campType, redPendingPosition);
+            TryCastStone(campType);
         }
         else if (campType == ECampType.Blue && blueRemainTime <= 0f && bluePending)
         {
             bluePending = false;
-            TryCastStone(campType, bluePendingPosition);
+            TryCastStone(campType);
         }
     }
 
-    private void TryCastStone(ECampType campType, Vector3 targetPosition)
+    /// <summary>向当前最近的越线敌人发射一批火球，创建成功后才开始冷却。</summary>
+    private void TryCastStone(ECampType campType)
     {
         CampStoneConfig config = campType == ECampType.Red ? redStone : blueStone;
         if (config == null || config.skillId <= 0 || globalStoneFlyObjectId <= 0)
@@ -207,6 +207,7 @@ public class BattleCenterStoneController : MonoBehaviour
         }
     }
 
+    /// <summary>从已越线的敌军中选择距守方城门最近的目标，横向距离只参与排序。</summary>
     private bool TryFindNearestEnemyPosition(ECampType casterCamp, Vector3 searchCenter, out Vector3 enemyPosition)
     {
         enemyPosition = Vector3.zero;
@@ -214,9 +215,6 @@ public class BattleCenterStoneController : MonoBehaviour
         List<UnitLogicBase> enemyUnits = UnitManager.Instance.GetCampUnitList(targetCamp);
         UnitLogicBase nearestEnemy = null;
         float nearestDistance = float.MaxValue;
-        Vector3 campForward = casterCamp == ECampType.Red ? redForward : blueForward;
-        float searchRadius = Vector3.Distance(searchCenter, centerPoint);
-        float searchRadiusSqr = searchRadius * searchRadius;
         for (int i = 0; i < enemyUnits.Count; i++)
         {
             UnitLogicBase enemy = enemyUnits[i];
@@ -225,20 +223,15 @@ public class BattleCenterStoneController : MonoBehaviour
                 continue;
             }
 
-            Vector3 centerOffset = enemy.CurPos - centerPoint;
-            centerOffset.y = 0f;
-            if (Vector3.Dot(centerOffset, campForward) < centerCrossPadding)
+            Vector3 position = enemy.CurPos;
+            if (!IsAcrossCenter(enemy.CampType, position))
             {
                 continue;
             }
 
-            Vector3 searchOffset = enemy.CurPos - searchCenter;
+            Vector3 searchOffset = position - searchCenter;
             searchOffset.y = 0f;
             float distance = searchOffset.sqrMagnitude;
-            if (distance > searchRadiusSqr)
-            {
-                continue;
-            }
 
             if (distance < nearestDistance)
             {
@@ -256,6 +249,7 @@ public class BattleCenterStoneController : MonoBehaviour
         return true;
     }
 
+    /// <summary>读取技能和飞行物配置，创建单枚火球并设置发射延迟。</summary>
     private bool ApplySingleGlobalStoneAtPosition(
         ECampType casterCamp,
         int skillId,
@@ -296,11 +290,13 @@ public class BattleCenterStoneController : MonoBehaviour
         return true;
     }
 
+    /// <summary>结算时停止越线检测和待发请求。</summary>
     private void OnBattleFinished(ECampType winnerCamp)
     {
         battleFinished = true;
     }
 
+    /// <summary>销毁时解除战斗事件订阅并清空实例引用。</summary>
     private void OnDestroy()
     {
         if (battleEngine != null)

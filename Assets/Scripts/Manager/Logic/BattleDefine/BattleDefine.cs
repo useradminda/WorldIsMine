@@ -1,5 +1,11 @@
 ﻿public class BattleDefine
 {
+    /// <summary>只按配置判定武将，供养成和战斗共用，不要求已创建单位。</summary>
+    public static bool IsHeroConfig(SoliderCfg cfg)
+    {
+        return cfg != null && cfg.unitType == 101;
+    }
+
     public const int FootManWithCount = 20;
     public const float FootManHeightSegDis = 1.5f;
     public const float AreaTotalWith = 40f;

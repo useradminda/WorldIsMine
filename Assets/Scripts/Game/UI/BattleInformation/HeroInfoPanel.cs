@@ -2,76 +2,120 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// 英雄信息子界面。挂在战场信息界面下，展示英雄属性和升级、升星操作。动态立绘放在 HeroImgParent 下。
-/// </summary>
+/// <summary>按玩家和武将编号展示常驻属性、处理养成，不读取战场状态。</summary>
 public class HeroInfoPanel : MonoBehaviour
 {
     [SerializeField] private Transform HeroImgParent;
     [SerializeField] private TextMeshProUGUI hpText;
+    [SerializeField] private Image hpFill;
     [SerializeField] private TextMeshProUGUI attackText;
     [SerializeField] private TextMeshProUGUI attackRangeText;
     [SerializeField] private TextMeshProUGUI moveSpeedText;
     [SerializeField] private TextMeshProUGUI attackDistanceText;
+    [SerializeField] private TextMeshProUGUI skillPowerText;
+    [SerializeField] private TextMeshProUGUI experienceText;
+    [SerializeField] private TextMeshProUGUI levelText;
     [SerializeField] private TextMeshProUGUI starText;
+    [SerializeField] private Image[] starImages;
+    [SerializeField] private Sprite[] starSteps;
     [SerializeField] private TextMeshProUGUI fragmentText;
     [SerializeField] private Button upgradeButton;
     [SerializeField] private Button starUpButton;
 
-    private UnitLogicBase heroLogic;
+    private PlayerHeroGrowth growth;
+    private HeroProgress progress;
+    private int displayedLevel, displayedStar, displayedExperience, displayedFragments;
 
-    /// <summary>
-    /// 绑定升级和升星按钮。
-    /// </summary>
+    /// <summary>绑定养成操作。选定有效武将前禁止扣费。</summary>
     private void Awake()
     {
-        upgradeButton.onClick.RemoveAllListeners();
         upgradeButton.onClick.AddListener(Upgrade);
-        starUpButton.onClick.RemoveAllListeners();
         starUpButton.onClick.AddListener(StarUp);
+        if (progress == null) upgradeButton.interactable = starUpButton.interactable = false;
     }
 
-    /// <summary>
-    /// 用英雄逻辑刷新血量、攻击、范围、速度、距离、星级。碎片数据尚未接入，先显示 0。
-    /// </summary>
-    public void SetHeroInfo(UnitLogicBase hero)
+    /// <summary>按玩家和武将编号打开养成信息，无需创建战斗单位或加入阵营。</summary>
+    public bool SetHeroInfo(BattlePlayer player, int heroCfgId)
     {
-        heroLogic = hero;
+        growth = player?.Growth;
+        progress = growth?.GetHero(heroCfgId);
+        if (progress == null)
+        {
+            upgradeButton.interactable = starUpButton.interactable = false;
+            HeroImgParent.gameObject.SetActive(false);
+            return false;
+        }
+
         HeroImgParent.gameObject.SetActive(true);
-        RefreshView();
+        RefreshSkillRange();
+        RefreshGrowth();
+        return true;
     }
 
-    /// <summary>
-    /// 英雄升级，并刷新当前界面。
-    /// </summary>
+    /// <summary>从武将配置读取普攻范围和攻击距离，沿用战斗初始化时的普攻标记。</summary>
+    private void RefreshSkillRange()
+    {
+        SkillCfg normal = null;
+        foreach (int skillId in progress.Config.skill)
+        {
+            SkillCfg skill = SkillCfgConfig.Ins.SearchById(skillId);
+            if (skill != null && skill.normal == 1) normal = skill;
+        }
+        attackRangeText.text = normal != null ? normal.searchRange.ToString() : "0";
+        attackDistanceText.text = normal != null ? normal.atkRange.ToString() : "0";
+    }
+
+    /// <summary>其他界面操作、送礼或发放经验时，同步当前武将的资产和成长信息。</summary>
+    private void LateUpdate()
+    {
+        if (progress == null) return;
+        if (displayedLevel != progress.Level || displayedStar != progress.Star)
+            RefreshGrowth();
+        else if (displayedExperience != growth.Experience || displayedFragments != progress.Fragments)
+            RefreshResources();
+    }
+
+    /// <summary>用玩家共享的经验丹提升所选武将的等级。</summary>
     public void Upgrade()
     {
-        heroLogic.UpgradeHeroLevel();
-        RefreshView();
+        if (progress != null && growth.TryLevelUp(progress.Config.id)) RefreshGrowth();
     }
 
-    /// <summary>
-    /// 英雄升星，并刷新当前界面。星级消耗数据尚未接入。
-    /// </summary>
+    /// <summary>只扣除所选武将自己的碎片。</summary>
     public void StarUp()
     {
-        heroLogic.UpgradeHeroStar();
-        RefreshView();
+        if (progress != null && growth.TryStarUp(progress.Config.id)) RefreshGrowth();
     }
 
-    /// <summary>
-    /// 按当前英雄逻辑重写界面文本。
-    /// </summary>
-    private void RefreshView()
+    /// <summary>只显示已养成的常驻属性，血量显示生命上限，忽略受伤及临时增益。</summary>
+    private void RefreshGrowth()
     {
-        hpText.text = heroLogic.Prop.Hp + "/" + heroLogic.Prop.MaxHp;
-        attackText.text = heroLogic.GetAttackDamage(1f).ToString();
-        moveSpeedText.text = heroLogic.SoliderCfg.moveSpeed.ToString();
-        starText.text = heroLogic.HeroStar.ToString();
-        fragmentText.text = "0";
+        displayedLevel = progress.Level;
+        displayedStar = progress.Star;
+        levelText.text = "Lv." + displayedLevel;
+        starText.text = displayedStar + "/" + StarUpCfgConfig.Ins.ConfigDataList.Count;
+        for (int i = 0; i < starImages.Length; i++)
+        {
+            starImages[i].sprite = starSteps[Mathf.Clamp(displayedStar - 5 * i, 0, 5)];
+        }
+        hpText.text = progress.MaxHp.ToString();
+        hpFill.fillAmount = 1f;
+        attackText.text = progress.Attack.ToString("0.##");
+        moveSpeedText.text = progress.MoveSpeed.ToString("0.###");
+        skillPowerText.text = (progress.SkillPower * 100f).ToString("0.##") + "%";
+        RefreshResources();
+    }
 
-        SkillCfg skillCfg = heroLogic.NormalSkill != null ? heroLogic.NormalSkill.SkillCfg : null;
-        attackRangeText.text = skillCfg != null ? skillCfg.searchRange.ToString() : "0";
-        attackDistanceText.text = skillCfg != null ? skillCfg.atkRange.ToString() : "0";
+    /// <summary>显示持有量与下一次消耗，资源不足或达到上限时禁用按钮。</summary>
+    private void RefreshResources()
+    {
+        displayedExperience = growth.Experience;
+        displayedFragments = progress.Fragments;
+        int expCost = progress.LevelCost;
+        int fragmentCost = progress.StarCost;
+        experienceText.text = displayedExperience + (expCost > 0 ? "/" + expCost : " 满级");
+        fragmentText.text = displayedFragments + (fragmentCost > 0 ? "/" + fragmentCost : " 满星");
+        upgradeButton.interactable = expCost > 0 && displayedExperience >= expCost;
+        starUpButton.interactable = fragmentCost > 0 && displayedFragments >= fragmentCost;
     }
 }

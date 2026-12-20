@@ -63,10 +63,10 @@ public static class UnitFactory
         return campType == ECampType.Red ? redActiveCount : blueActiveCount;
     }
 
+    /// <summary>按配置编号判断单位是否为武将。</summary>
     public static bool IsHero(int cfgId)
     {
-        SoliderCfg soliderCfg = SoliderCfgConfig.Ins.SearchById(cfgId);
-        return soliderCfg != null && soliderCfg.unitType == 101;
+        return BattleDefine.IsHeroConfig(SoliderCfgConfig.Ins.SearchById(cfgId));
     }
 
     public static bool CanCreateUnit(int cfgId, ECampType campType, bool isReinforcement = false)

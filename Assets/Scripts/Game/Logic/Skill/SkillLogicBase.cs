@@ -351,9 +351,10 @@ public class SkillLogicBase
         curCD = 0f;
     }
 
+    /// <summary>在技能命中或发射前记录伤害，普通攻击不享受技能强度。</summary>
     public int GetAttackDamageSnapshot()
     {
-        return unitLogic.GetAttackDamage(skillCfg.skillDamageRate);
+        return unitLogic.GetAttackDamage(skillCfg.skillDamageRate, BNormalSkill);
     }
 
     protected int GetFinalDamage(int attackDamage, UnitLogicBase target)

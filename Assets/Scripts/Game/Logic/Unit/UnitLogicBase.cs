@@ -17,9 +17,10 @@ public class UnitLogicBase
 
     public BattlePlayer PlayerInfo => ownerPlayer;
 
+    /// <summary>切换所属玩家，保留当前出场的战斗属性。</summary>
     public void SetOwnerPlayer(BattlePlayer player)
     {
-        ownerPlayer = player;
+        ownerPlayer = player ?? BattlePlayerManager.Instance.GetCampPlayer(CampType);
     }
 
     /// <summary>清场时释放上一局的状态机和运行数据，保留单位供下一局复用。</summary>
@@ -29,11 +30,8 @@ public class UnitLogicBase
         stateMachine = null;
         buffLogicMachine?.Die();
         prop?.SetMaxHp(0, false);
-        heroLevel = 1;
-        heroExperience = 0;
         heroKillCount = 0;
         heroUnitKillCount = 0;
-        heroStar = 0;
         for (int i = 0; i < skillList.Count; i++)
         {
             skillList[i]?.ClearBattleRuntime();
@@ -145,33 +143,14 @@ public class UnitLogicBase
 
     private float logicRatio = 1;
 
-    private int heroLevel = 1;
-
-    private int heroExperience;
-
     private int heroKillCount;
-
     private int heroUnitKillCount;
-
-    private int heroStar;
-
-    private const int HeroExperiencePerLevel = 100;
-
     private const int KillNoticeInterval = 100;
 
-    private const int HeroMaxLevel = 100;
-
-    private const float HeroLevelUpEffectDuration = 2f;
-
-    public int HeroLevel => heroLevel;
-
-    public int HeroExperience => heroExperience;
-
     public int HeroKillCount => heroKillCount;
-
-    public int HeroStar => heroStar;
-
-    public int HeroMaxExperience => HeroExperiencePerLevel;
+    public float SkillPowerValue => Prop.SkillPower;
+    public float PermanentAttack => Prop.PermanentAttack;
+    public float Attack => Mathf.Max(0f, PermanentAttack + attackBuffValue);
 
     public int HeroMaxHp => Prop != null ? Prop.MaxHp : 0;
 
@@ -206,6 +185,7 @@ public class UnitLogicBase
         initSkills();
     }
 
+    /// <summary>复用单位时重新绑定本局玩家，清空旧武将的击杀记录与临时状态。</summary>
     public void CycleUse(int cfgId, int uid, Vector3 moveForward, bool isReinforcement = false, BattlePlayer ownerPlayer = null)
     {
         UnitView = null;
@@ -220,7 +200,8 @@ public class UnitLogicBase
         catchForward = Vector3.zero;
         DirtyForward = true;
         this.isReinforcement = isReinforcement;
-        this.ownerPlayer = ownerPlayer ?? this.ownerPlayer ?? BattlePlayerManager.Instance.GetCampPlayer(campType);
+        heroKillCount = heroUnitKillCount = 0;
+        this.ownerPlayer = ownerPlayer ?? BattlePlayerManager.Instance.GetCampPlayer(campType);
         soliderCfg = SoliderCfgConfig.Ins.SearchById(cfgId);
         logicRatio = 1f;
         attackBuffValue = 0;
@@ -284,7 +265,7 @@ public class UnitLogicBase
         UnitFactory.RecycleId(CampType, Index, UnitFactory.IsHero(SoliderCfg.id), IsReinforcement);
     }
 
-    /// <summary>记录武将总击杀，士兵和武将各计一次百杀进度，城墙不计入进度。</summary>
+    /// <summary>士兵和武将各计一次百杀进度，城墙不计入。战场击杀不会改变玩家经验资产。</summary>
     public void RecordHeroKill(bool targetIsWall, bool targetIsHero)
     {
         if (SoliderCfg == null || !UnitFactory.IsHero(SoliderCfg.id) || IsDead)
@@ -298,106 +279,16 @@ public class UnitLogicBase
             heroUnitKillCount++;
             if (heroUnitKillCount % KillNoticeInterval == 0)
             {
-                BattlePanel.Instance?.EnqueueHeroLevelUp(CampType, SoliderCfg.id, PlayerInfo, heroLevel, heroUnitKillCount);
+                BattlePanel.Instance?.EnqueueHeroLevelUp(CampType, SoliderCfg.id, PlayerInfo, heroUnitKillCount);
             }
         }
-
-        // 只有击杀武将或摧毁城墙才保留原有经验奖励。
-        if (!targetIsHero && !targetIsWall)
-        {
-            return;
-        }
-
-        heroExperience = (heroExperience + 1) % HeroExperiencePerLevel;
-
-        // 武将战场升级先屏蔽，后面加回来时打开下面这段。
-        // if (heroLevel >= HeroMaxLevel)
-        // {
-        //     heroExperience = HeroExperiencePerLevel;
-        //     BattleHUDPanel.Instance?.SetHeroExperience(this, HeroMaxLevel, heroExperience, HeroExperiencePerLevel, 1);
-        //     return;
-        // }
-        //
-        // heroExperience++;
-        // bool leveledUp = false;
-        // while (heroExperience >= HeroExperiencePerLevel && heroLevel < HeroMaxLevel)
-        // {
-        //     heroExperience -= HeroExperiencePerLevel;
-        //     heroLevel++;
-        //     leveledUp = true;
-        // }
-        //
-        // if (heroLevel >= HeroMaxLevel)
-        // {
-        //     heroExperience = HeroExperiencePerLevel;
-        // }
-        //
-        // if (leveledUp)
-        // {
-        //     int levelHp = SoliderCfg.hp + Mathf.Max(0, SoliderCfg.hpByLvl) * (heroLevel - 1);
-        //     Prop.SetMaxHp(levelHp, false);
-        //     if (UnitView != null && !string.IsNullOrWhiteSpace(SoliderCfg.lvUpEffect))
-        //     {
-        //         UnitView.PlayHeroLevelUpEffect(SoliderCfg.lvUpEffect, HeroLevelUpEffectDuration);
-        //     }
-        // }
-
-        BattleHUDPanel.Instance?.SetHeroExperience(this, heroLevel, heroExperience, HeroExperiencePerLevel, heroStar);
-        BattleHUDPanel.Instance?.RefreshHeroHp(this);
     }
 
-    /// <summary>
-    /// 将英雄等级提升一级，并按等级刷新最大生命。已达上限时不变化。
-    /// </summary>
-    public void UpgradeHeroLevel()
-    {
-        if (SoliderCfg == null || !UnitFactory.IsHero(SoliderCfg.id) || heroLevel >= HeroMaxLevel)
-        {
-            return;
-        }
-
-        heroLevel++;
-        RefreshHeroMaxHpForLevel(false);
-        BattleHUDPanel.Instance?.SetHeroExperience(this, heroLevel, heroExperience, HeroExperiencePerLevel, heroStar);
-        BattleHUDPanel.Instance?.RefreshHeroHp(this);
-    }
-
-    /// <summary>
-    /// 设置英雄星级。星级配置尚未接入，调用方传入当前要显示的星级。
-    /// </summary>
-    public void SetHeroStar(int star)
-    {
-        heroStar = star < 0 ? 0 : star;
-        BattleHUDPanel.Instance?.SetHeroExperience(this, heroLevel, heroExperience, HeroExperiencePerLevel, heroStar);
-    }
-
-    /// <summary>
-    /// 英雄升星。星级消耗数据尚未接入，当前只把星级加一。
-    /// </summary>
-    public void UpgradeHeroStar()
-    {
-        if (SoliderCfg == null || !UnitFactory.IsHero(SoliderCfg.id))
-        {
-            return;
-        }
-
-        SetHeroStar(heroStar + 1);
-    }
-
-    public void RefreshHeroMaxHpForLevel(bool restoreCurrentHp)
-    {
-        if (SoliderCfg == null || !UnitFactory.IsHero(SoliderCfg.id))
-        {
-            return;
-        }
-
-        int levelHp = SoliderCfg.hp + Mathf.Max(0, SoliderCfg.hpByLvl) * (heroLevel - 1);
-        Prop.SetMaxHp(levelHp, restoreCurrentHp);
-    }
+    /// <summary>按武将当前等级和星阶满血复活并重置临时状态。</summary>
     public void PrepareForRevive()
     {
-        RefreshHeroMaxHpForLevel(true);
         BuffLogicMachine.Die();
+        initProp();
         SetSearchTarget(null);
         logicRatio = 1f;
         DirtyForward = true;
@@ -629,7 +520,7 @@ public class UnitLogicBase
 
         Agenter.pos = position;
         Agenter.DirtyPos = true;
-        Agenter.prefVelocity = flatForward * SoliderCfg.moveSpeed * LogicRatio;
+        Agenter.prefVelocity = flatForward * Prop.MaxSpeed * LogicRatio;
         Agenter.velocity = Agenter.prefVelocity;
         Agenter.navigationEnabled = true;
         Agenter.collisionEnabled = true;
@@ -706,7 +597,7 @@ public class UnitLogicBase
             }
             forward = escapeForward.normalized;
         }
-        Agenter.prefVelocity = forward * SoliderCfg.moveSpeed * LogicRatio;
+        Agenter.prefVelocity = forward * Prop.MaxSpeed * LogicRatio;
     }
 
     public bool AddBuff(int buffCfgId, float duration = -1f)
@@ -758,10 +649,11 @@ public class UnitLogicBase
         attackBuffValue += value;
     }
 
-    public int GetAttackDamage(float skillDamageRate)
+    /// <summary>成长攻击力加上临时增益后乘伤害倍率，非普攻再乘技能强度，只在最终结算时取整。</summary>
+    public int GetAttackDamage(float skillDamageRate, bool isNormalAttack = false)
     {
-        int finalAttack = Mathf.Max(0, SoliderCfg.atk + attackBuffValue);
-        return System.Convert.ToInt32(Mathf.Max(0, finalAttack * skillDamageRate));
+        float power = isNormalAttack ? 0f : SkillPowerValue;
+        return Mathf.RoundToInt(Mathf.Max(0f, Attack * skillDamageRate * (1f + power)));
     }
 
     public void SetSearchTarget(UnitLogicBase logic)
@@ -942,9 +834,11 @@ public class UnitLogicBase
         return targetDepth < -halfDepth;
     }
 
+    /// <summary>仅在首次创建、对象池重新出场或复活时，按当前养成记录建立满血属性。</summary>
     private void initProp()
     {
-        prop = new UnitProp(soliderCfg.hp, soliderCfg.radius, soliderCfg.moveSpeed);
+        HeroProgress growth = BattleDefine.IsHeroConfig(soliderCfg) ? ownerPlayer.Growth.GetHero(soliderCfg.id) : null;
+        prop = new UnitProp(soliderCfg, growth);
     }
 
     private void initSkills()

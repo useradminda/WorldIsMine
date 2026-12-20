@@ -31,15 +31,9 @@ public class BattleHUDPanel : MonoBehaviour
         soldierHudPanel?.RefreshPositions(deltaTime);
     }
 
+    /// <summary>创建武将头顶信息，等级和星阶由对应条目订阅玩家的养成记录。</summary>
     public BattleHeroHudItem CreateHeroHud(UnitLogicBase heroLogic, int level = 1, int experience = 0, int maxExperience = 1, int stars = 0)
     {
-        if (heroLogic != null && heroLogic.SoliderCfg != null && UnitFactory.IsHero(heroLogic.SoliderCfg.id))
-        {
-            level = heroLogic.HeroLevel;
-            experience = heroLogic.HeroExperience;
-            maxExperience = heroLogic.HeroMaxExperience;
-            stars = heroLogic.HeroStar;
-        }
         return heroHudPanel == null ? null : heroHudPanel.CreateHud(heroLogic, level, experience, maxExperience, stars);
     }
 

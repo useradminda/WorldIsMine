@@ -86,7 +86,7 @@ public sealed class BattlePlayerGiftManager : Singleton<BattlePlayerGiftManager>
 
         int heroId = GetCampUnitId(giftCfg.callHeroId, campType);
         long heroKey = MakeProgressKey(player.UId, giftCfg.id);
-        if (heroId > 0 && !summonedHeroKeys.Contains(heroKey))
+        if (heroId > 0)
         {
             int heroTimes = CollectSummonTimes(
                 heroProgressByKey,
@@ -94,10 +94,15 @@ public sealed class BattlePlayerGiftManager : Singleton<BattlePlayerGiftManager>
                 giftCfg.id,
                 giftCount,
                 giftCfg.callHeroNeedCount);
+            // 每局第一份召唤武将，其余完整份数兑换碎片，零头继续由本局进度保存。
+            if (heroTimes > 0 && summonedHeroKeys.Add(heroKey))
+            {
+                SummonUnits(player, campType, heroId, 1, true);
+                heroTimes--;
+            }
             if (heroTimes > 0)
             {
-                summonedHeroKeys.Add(heroKey);
-                SummonUnits(player, campType, heroId, 1, true);
+                player.AddHeroFragments(heroId, heroTimes);
             }
         }
     }

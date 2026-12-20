@@ -12,6 +12,7 @@ public class AttackBuffLogic : BuffLogicBase
     {
     }
 
+    /// <summary>以成长后的常驻攻击力计算临时加成，避免多个增益相互放大。</summary>
     public override void Enter()
     {
         if (mUnitLogic.SoliderCfg == null)
@@ -21,7 +22,7 @@ public class AttackBuffLogic : BuffLogicBase
         }
 
         attackValue = Mathf.RoundToInt(
-            mUnitLogic.SoliderCfg.atk * BuffCfg.value);
+            mUnitLogic.PermanentAttack * BuffCfg.value);
         mUnitLogic.ChangeAttackBuffValue(attackValue);
         if (CfgId == 2)
         {

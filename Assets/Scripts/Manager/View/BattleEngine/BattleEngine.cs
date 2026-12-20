@@ -39,6 +39,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
     private int blueInfantrySpawnSegment;
     private BattleTimeManager battleTimeManager;
     private BattleHeroReviveManager heroReviveManager;
+    private DoorEnviromentEffectManager doorEffects;
     private List<UnitLogicBase> collectingCreatedUnits;
     private const double WindowResizeDelay = 0.12;
     private Vector2Int appliedWindowSize;
@@ -61,9 +62,10 @@ public class BattleEngine : MonoSingleton<BattleEngine>
 
         ApplyDesignWindow();
 
-        //gameObject.GetOrAddComponent<UIOperateManager>();
+        gameObject.GetOrAddComponent<UIOperateManager>();
         battleTimeManager = gameObject.GetOrAddComponent<BattleTimeManager>();
         heroReviveManager = gameObject.GetOrAddComponent<BattleHeroReviveManager>();
+        doorEffects = gameObject.GetOrAddComponent<DoorEnviromentEffectManager>();
         gameObject.GetOrAddComponent<GlobalEventManager>();
         battleTimeManager.TimeReached += OnBattleTimeReached;
         battleInit = initBattle();
@@ -289,7 +291,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         }
     }
 
-    /// <summary>清理本局战斗数据及表现，在单位回池前归还定时特效。</summary>
+    /// <summary>清理本局战斗数据及表现，在单位回池前归还城门火焰和定时特效。</summary>
     public void ClearBattle()
     {
         if (!battleInit)
@@ -299,6 +301,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
 
         battleStarted = false;
         battleFinished = true;
+        doorEffects.ClearBattle();
         BattlePanel.Instance?.ClearBattle();
         redInfantrySpawnSegment = 0;
         blueInfantrySpawnSegment = 0;
@@ -387,6 +390,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         return BornConfigIns != null ? BornConfigIns.GetCityDoorForward(campType) : Vector3.forward;
     }
 
+    /// <summary>创建阵营城门视图，使用本次实例的挂点和城门实际血量驱动火焰。</summary>
     private void CreateWallView(ECampType campType)
     {
         UnitLogicBase wallLogic = UnitManager.Instance.GetWallLogic(campType);
@@ -405,6 +409,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
             wallLogic);
         UnitViewManager.Instance.AddUnitViewImmediately(wallView, true);
         wallLogic.BindUnitView(wallView);
+        doorEffects.BindDoor(campType, wallView.transform, wallLogic.Prop);
         BattlePanel.Instance?.RefreshCityHp();
     }
 

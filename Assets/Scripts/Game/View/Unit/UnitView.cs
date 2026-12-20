@@ -342,11 +342,6 @@ public class UnitView : IView
         go.GetOrAddComponent<RecycleGobComponent>().SetRecycleGobTime(time, prefabName);
     }
 
-    public void PlayHeroLevelUpEffect(string prefabName, float time)
-    {
-        PlayAttachEffect(prefabName, time, Vector3.zero);
-    }
-
     public void PlayNoAttachEffect(string prefabName, float time)
     {
         if (string.IsNullOrWhiteSpace(prefabName))

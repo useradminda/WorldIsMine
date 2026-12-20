@@ -5,7 +5,17 @@ public sealed class BattlePlayer
 
     public string AvatarAddress { get; private set; }
 
-    public int UId { get; private set; }
+    internal PlayerHeroGrowth Growth { get; }
+    public System.Collections.Generic.IReadOnlyDictionary<int, HeroProgress> Heroes => Growth.Heroes;
+    public int ExperiencePoints => Growth.Experience;
+
+    /// <summary>给玩家增加共享经验点，领取时不自动消耗或提升任何武将。</summary>
+    public void AddExperiencePoints(int amount)
+    {
+        Growth.AddExperience(amount);
+    }
+
+    public ulong UId { get; private set; }
 
     public string Name { get; private set; }
 
@@ -35,13 +45,15 @@ public sealed class BattlePlayer
 
     public BattleFormationInfo FormationInfo { get; private set; }
 
-    public BattlePlayer(int uid, string name, string avatarAddress, int victoryPoint = 0, BattleFormationInfo formationInfo = null)
+    /// <summary>创建本局玩家，按玩家编号关联本次运行中的资产。</summary>
+    public BattlePlayer(ulong uid, string name, string avatarAddress, int victoryPoint = 0, BattleFormationInfo formationInfo = null)
     {
         UId = uid;
         Name = name ?? string.Empty;
         AvatarAddress = avatarAddress ?? string.Empty;
         VictoryPoint = victoryPoint < 0 ? 0 : victoryPoint;
         FormationInfo = formationInfo;
+        Growth = BattlePlayerManager.Instance.BindProfile(this);
     }
 
     public void AddVictoryPoint(int value)
