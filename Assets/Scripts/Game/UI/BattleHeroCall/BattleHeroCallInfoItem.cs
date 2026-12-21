@@ -2,15 +2,18 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>展示红蓝阵营出场武将、等级与征召玩家，并控制立绘溶解效果。</summary>
+/// <summary>展示红蓝阵营出场武将、等级、星级与征召玩家，并控制立绘溶解效果。</summary>
 public class BattleHeroCallInfoItem : MonoBehaviour
 {
     [SerializeField] private Image heroIcon;
     [SerializeField] private TextMeshProUGUI heroNameText;
     [SerializeField] private TextMeshProUGUI playerNameText;
     [SerializeField] private TextMeshProUGUI levelText;
-    [SerializeField, Range(0f, 0.95f)] private float dissolveProgress;
+    [SerializeField] private BattleHeroStarRow starRow;
+    [SerializeField] private CanvasGroup starGroup;
+    [SerializeField, Range(0f, MaxDissolve)] private float dissolveProgress;
 
+    private const float MaxDissolve = 0.95f;
     private Material runtimeHeroMaterial;
     private static readonly int DissolveProgressId = Shader.PropertyToID("_DissolveProgress");
 
@@ -19,7 +22,7 @@ public class BattleHeroCallInfoItem : MonoBehaviour
         get => dissolveProgress;
         set
         {
-            dissolveProgress = Mathf.Clamp(value, 0f, 0.95f);
+            dissolveProgress = Mathf.Clamp(value, 0f, MaxDissolve);
             ApplyDissolveProgress();
         }
     }
@@ -52,11 +55,12 @@ public class BattleHeroCallInfoItem : MonoBehaviour
         }
     }
 
-    /// <summary>从征召玩家的成长记录读取武将等级并刷新立绘。</summary>
+    /// <summary>从征召玩家的成长记录读取武将等级和星级，并刷新立绘。</summary>
     public void SetData(int heroCfgId, SoliderCfg heroCfg, BattlePlayer player)
     {
         HeroProgress progress = player == null ? null : BattlePlayerManager.Instance.GetHero(player.UId, heroCfgId);
         levelText.text = "Lv." + (progress?.Level ?? 1);
+        starRow.SetStars(progress?.Star ?? 0);
         if (heroNameText != null)
         {
             heroNameText.text = heroCfg != null ?  heroCfg.name : heroCfgId.ToString();
@@ -89,6 +93,7 @@ public class BattleHeroCallInfoItem : MonoBehaviour
     public void ClearData()
     {
         levelText.text = string.Empty;
+        starRow.SetStars(0);
         if (heroNameText != null) heroNameText.text = string.Empty;
         if (playerNameText != null) playerNameText.text = string.Empty;
         if (heroIcon != null) heroIcon.sprite = null;
@@ -101,12 +106,14 @@ public class BattleHeroCallInfoItem : MonoBehaviour
         gameObject.SetActive(true);
     }
 
-    /// <summary>将当前进度传递给材质。</summary>
+    /// <summary>按征召动画的溶解进度同步立绘材质和整排星级的显隐。</summary>
     private void ApplyDissolveProgress()
     {
+        float amount = Mathf.Clamp(dissolveProgress, 0f, MaxDissolve);
+        starGroup.alpha = 1f - amount / MaxDissolve;
         if (runtimeHeroMaterial != null && runtimeHeroMaterial.HasProperty(DissolveProgressId))
         {
-            runtimeHeroMaterial.SetFloat(DissolveProgressId, Mathf.Clamp(dissolveProgress, 0f, 0.95f));
+            runtimeHeroMaterial.SetFloat(DissolveProgressId, amount);
         }
     }
 }

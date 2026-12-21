@@ -2,12 +2,13 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>战场武将的头顶信息条，跟随单位并显示所属玩家的武将成长进度。</summary>
 public class BattleHeroHudItem : MonoBehaviour
 {
     [SerializeField] private Slider redHpSlider;
     [SerializeField] private Slider blueHpSlider;
     [SerializeField] private Slider experienceSlider;
-    [SerializeField] private TextMeshProUGUI starText;
+    [SerializeField] private BattleHeroStarRow starRow;
     [SerializeField] private RawImage playerAvatar;
     [SerializeField] private TextMeshProUGUI levelText;
     [SerializeField] private TextMeshProUGUI playerNameText;
@@ -47,6 +48,7 @@ public class BattleHeroHudItem : MonoBehaviour
         gameObject.SetActive(true);
     }
 
+    /// <summary>切换所属阵营的血条和头像框。</summary>
     private void SetCampVisual(ECampType campType)
     {
         if (redHeadImg != null) redHeadImg.SetActive(campType == ECampType.Red);
@@ -55,6 +57,7 @@ public class BattleHeroHudItem : MonoBehaviour
         if (blueHpSlider != null) blueHpSlider.gameObject.SetActive(campType == ECampType.Blue);
     }
 
+    /// <summary>同步两种阵营血条的当前值和上限。</summary>
     public void SetHp(int currentHp, int maxHp)
     {
         float safeMaxHp = Mathf.Max(1, maxHp);
@@ -73,10 +76,11 @@ public class BattleHeroHudItem : MonoBehaviour
         }
     }
 
+    /// <summary>更新头顶等级、经验和星角显示。</summary>
     public void SetExperience(int level, int experience, int maxExperience, int stars)
     {
         if (levelText != null) levelText.text = "Lv." + level.ToString();
-        if (starText != null) starText.text = stars.ToString();
+        starRow.SetStars(stars);
         if (experienceSlider != null)
         {
             experienceSlider.minValue = 0f;
@@ -119,6 +123,10 @@ public class BattleHeroHudItem : MonoBehaviour
             progress.Changed += RefreshProgress;
             RefreshProgress();
         }
+        else
+        {
+            starRow.SetStars(0);
+        }
         if (playerNameText != null) playerNameText.text = player != null ? player.Name : string.Empty;
         if (playerAvatar != null)
         {
@@ -126,6 +134,7 @@ public class BattleHeroHudItem : MonoBehaviour
         }
     }
 
+    /// <summary>根据当前战斗单位刷新血条。</summary>
     public void RefreshHp()
     {
         if (heroLogic != null) SetHp(heroLogic.Prop.Hp, heroLogic.Prop.MaxHp);
@@ -142,6 +151,7 @@ public class BattleHeroHudItem : MonoBehaviour
         RefreshPosition(true);
     }
 
+    /// <summary>将武将的世界坐标转换为头顶信息条的显示位置。</summary>
     private void RefreshPosition(bool immediate)
     {
         if (heroLogic == null || heroLogic.UnitView == null) return;
