@@ -184,7 +184,7 @@ public class BattlePanel : BasePanel
     {
         if (skillUpLvlPanel != null)
         {
-            int level = player.Growth.GetHero(heroCfgId).Level;
+            int level = BattlePlayerManager.Instance.GetHero(player.UId, heroCfgId)?.Level ?? 1;
             skillUpLvlPanel.EnqueueLevelUp(campType, heroCfgId, player, level, killCount);
         }
     }

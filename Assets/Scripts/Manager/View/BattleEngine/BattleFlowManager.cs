@@ -49,7 +49,7 @@ public sealed class BattleFlowManager : MonoBehaviour
     [SerializeField] private List<BattleFlowStep> steps = new List<BattleFlowStep>();
 
     private readonly List<BattleFlowStep> orderedSteps = new List<BattleFlowStep>();
-    private int nextFlowPlayerUid = 40001;
+    private ulong nextFlowPlayerUid = 40001;
     private float elapsed;
     private int nextStepIndex;
     private bool flowRunning;
@@ -200,8 +200,7 @@ public sealed class BattleFlowManager : MonoBehaviour
         string comment = step.campType == ECampType.Red ? "1" : "2";
         BattleChatSendGiftPanel.Instance?.ShowComment(step.playerName, comment);
 
-        int uid = nextFlowPlayerUid;
-        nextFlowPlayerUid++;
+        ulong uid = nextFlowPlayerUid++;
         BattlePlayer player = new BattlePlayer(uid, step.playerName, string.Empty, 0, new BattleFormationInfo(step.campType));
         player.SetRank(step.playerRank);
         BattlePlayerManager.Instance.RegisterPlayer(player);

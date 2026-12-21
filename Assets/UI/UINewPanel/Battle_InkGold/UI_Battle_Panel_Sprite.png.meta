@@ -25,7 +25,7 @@ TextureImporter:
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
-  ignoreMasterTextureLimit: 0
+  ignoreMipmapLimit: 0
   grayScaleToAlpha: 0
   generateCubemap: 6
   cubemapConvolution: 0
@@ -77,6 +77,7 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -89,6 +90,7 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -101,6 +103,7 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
@@ -113,6 +116,7 @@ TextureImporter:
     crunchedCompression: 0
     allowsAlphaSplitting: 0
     overridden: 0
+    ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
@@ -1179,57 +1183,57 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      PlayerPlate_Blue: 2045325201
-      Flag_Red: 1052444442
-      Wait_Brush: 1605797832
-      HUD_Top_Complete_all: 1710925804
-      Drum_Blue: 552396824
-      UpgradeArrow: 2081573720
-      Btn_Settings: -610965204
-      HUD_Top_Base: 209950449
-      UnitName_Red: 513098550
-      KillFeed_Red: -1757469818
-      PlayerPlate_Red: -1256603387
-      Join_Flag_Red: 1789103623
-      Soldier_Red: -1097779421
-      Summon_Red: -1494983382
-      Btn_Rank: 934600714
-      Drum_Red: -429082659
-      Portrait_Red: 1606246447
-      KillFeed_Blue_BG_HD: -467593095
-      JoinButton_Red: 1495820148
-      CampIcon_Blue: 2050186184
-      Summon_Blue: 163573564
-      KillFeed_Red_BG_HD: -507567898
-      Btn_Blank: 1481439800
-      Gift_Drum: -1773041434
-      SkillBanner_Red: 143403314
-      Soldier_Blue: 1718938041
-      HealthSlot: -1077064790
-      Flag_Blue: -2141591907
-      Keycap_Gold: 313808844
-      Feed_Red: 8956318
-      CityBar_Red: -1944141556
-      KillFeed_Blue_BG: -2072900672
-      KillFeed_Red_BG: 244512309
-      UnitName_Blue: -751344412
-      HUD_Top_Complete: -1281142828
-      ScorePanel: -957900612
       Avatar_Square: 1246080991
       Border_Hp: -824842933
-      KillFeed_Blue: -154101848
-      Join_Flag: 1030576622
-      Portrait_Blue: -1777031611
-      CityBar_Blue: 476548134
+      Btn_Blank: 1481439800
+      Btn_Rank: 934600714
+      Btn_Settings: -610965204
+      CampIcon_Blue: 2050186184
       CampIcon_Red: 1808948592
+      CityBar_Blue: 476548134
+      CityBar_Red: -1944141556
+      CitySlot: -1901136449
+      Drum_Blue: 552396824
+      Drum_Red: -429082659
       Feed_Blue: 103466773
+      Feed_Red: 8956318
       Fill_Blue: 465653182
       Fill_Red: 1789943406
-      JoinButton_Blue: 1792810210
-      SkillBanner_Blue: -1302384249
-      CitySlot: -1901136449
+      Flag_Blue: -2141591907
+      Flag_Red: 1052444442
+      Gift_Drum: -1773041434
       Gift_Drum_Blue: -840381683
-  spritePackingTag: 
+      HUD_Top_Base: 209950449
+      HUD_Top_Complete: -1281142828
+      HUD_Top_Complete_all: 1710925804
+      HealthSlot: -1077064790
+      JoinButton_Blue: 1792810210
+      JoinButton_Red: 1495820148
+      Join_Flag: 1030576622
+      Join_Flag_Red: 1789103623
+      Keycap_Gold: 313808844
+      KillFeed_Blue: -154101848
+      KillFeed_Blue_BG: -2072900672
+      KillFeed_Blue_BG_HD: -467593095
+      KillFeed_Red: -1757469818
+      KillFeed_Red_BG: 244512309
+      KillFeed_Red_BG_HD: -507567898
+      PlayerPlate_Blue: 2045325201
+      PlayerPlate_Red: -1256603387
+      Portrait_Blue: -1777031611
+      Portrait_Red: 1606246447
+      ScorePanel: -957900612
+      SkillBanner_Blue: -1302384249
+      SkillBanner_Red: 143403314
+      Soldier_Blue: 1718938041
+      Soldier_Red: -1097779421
+      Summon_Blue: 163573564
+      Summon_Red: -1494983382
+      UnitName_Blue: -751344412
+      UnitName_Red: 513098550
+      UpgradeArrow: 2081573720
+      Wait_Brush: 1605797832
+  mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
   assetBundleName: 

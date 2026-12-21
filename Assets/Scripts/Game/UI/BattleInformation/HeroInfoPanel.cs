@@ -22,7 +22,7 @@ public class HeroInfoPanel : MonoBehaviour
     [SerializeField] private Button upgradeButton;
     [SerializeField] private Button starUpButton;
 
-    private PlayerHeroGrowth growth;
+    private BattlePlayer owner;
     private HeroProgress progress;
     private int displayedLevel, displayedStar, displayedExperience, displayedFragments;
 
@@ -37,8 +37,8 @@ public class HeroInfoPanel : MonoBehaviour
     /// <summary>按玩家和武将编号打开养成信息，无需创建战斗单位或加入阵营。</summary>
     public bool SetHeroInfo(BattlePlayer player, int heroCfgId)
     {
-        growth = player?.Growth;
-        progress = growth?.GetHero(heroCfgId);
+        owner = player;
+        progress = player == null ? null : BattlePlayerManager.Instance.GetHero(player.UId, heroCfgId);
         if (progress == null)
         {
             upgradeButton.interactable = starUpButton.interactable = false;
@@ -71,20 +71,20 @@ public class HeroInfoPanel : MonoBehaviour
         if (progress == null) return;
         if (displayedLevel != progress.Level || displayedStar != progress.Star)
             RefreshGrowth();
-        else if (displayedExperience != growth.Experience || displayedFragments != progress.Fragments)
+        else if (displayedExperience != owner.ExperiencePoints || displayedFragments != progress.Fragments)
             RefreshResources();
     }
 
     /// <summary>用玩家共享的经验丹提升所选武将的等级。</summary>
     public void Upgrade()
     {
-        if (progress != null && growth.TryLevelUp(progress.Config.id)) RefreshGrowth();
+        if (progress != null && BattlePlayerManager.Instance.TryLevelUp(progress.PlayerUid, progress.HeroCfgId)) RefreshGrowth();
     }
 
     /// <summary>只扣除所选武将自己的碎片。</summary>
     public void StarUp()
     {
-        if (progress != null && growth.TryStarUp(progress.Config.id)) RefreshGrowth();
+        if (progress != null && BattlePlayerManager.Instance.TryStarUp(progress.PlayerUid, progress.HeroCfgId)) RefreshGrowth();
     }
 
     /// <summary>只显示已养成的常驻属性，血量显示生命上限，忽略受伤及临时增益。</summary>
@@ -109,7 +109,7 @@ public class HeroInfoPanel : MonoBehaviour
     /// <summary>显示持有量与下一次消耗，资源不足或达到上限时禁用按钮。</summary>
     private void RefreshResources()
     {
-        displayedExperience = growth.Experience;
+        displayedExperience = owner.ExperiencePoints;
         displayedFragments = progress.Fragments;
         int expCost = progress.LevelCost;
         int fragmentCost = progress.StarCost;

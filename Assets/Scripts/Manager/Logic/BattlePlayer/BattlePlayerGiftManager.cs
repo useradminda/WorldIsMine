@@ -12,9 +12,9 @@ public sealed class BattlePlayerGiftManager : Singleton<BattlePlayerGiftManager>
     private const int LuckyCubeMaxGiftId = 6;
 
     private readonly HashSet<string> recordedEventIds = new HashSet<string>();
-    private readonly Dictionary<long, int> soldierProgressByKey = new Dictionary<long, int>();
-    private readonly Dictionary<long, int> heroProgressByKey = new Dictionary<long, int>();
-    private readonly HashSet<long> summonedHeroKeys = new HashSet<long>();
+    // 礼物进度只在本局有效，保留完整玩家编号，避免高位不同的玩家共用进度。
+    private readonly Dictionary<(ulong, int), int> soldierProgressByKey = new Dictionary<(ulong, int), int>();
+    private readonly Dictionary<(ulong, int), int> heroProgressByKey = new Dictionary<(ulong, int), int>();
 
     /// <summary>清空本局的送礼去重和召唤进度。</summary>
     public void Reset()
@@ -22,7 +22,6 @@ public sealed class BattlePlayerGiftManager : Singleton<BattlePlayerGiftManager>
         recordedEventIds.Clear();
         soldierProgressByKey.Clear();
         heroProgressByKey.Clear();
-        summonedHeroKeys.Clear();
     }
 
     /// <summary>按礼物表结算一次送礼：计入排行价值，并按蜀国、魏国 ID 召唤士兵和英雄。</summary>
@@ -35,7 +34,7 @@ public sealed class BattlePlayerGiftManager : Singleton<BattlePlayerGiftManager>
         }
 
         int count = giftCount > 0 ? giftCount : 1;
-        RecordGift((ulong)player.UId, giftCfg.price, count, string.Empty);
+        RecordGift(player.UId, giftCfg.price, count, string.Empty);
         if (giftCfg.id == LuckyCubeGiftId)
         {
             ApplyLuckyCube(player, campType, count);
@@ -85,7 +84,6 @@ public sealed class BattlePlayerGiftManager : Singleton<BattlePlayerGiftManager>
         }
 
         int heroId = GetCampUnitId(giftCfg.callHeroId, campType);
-        long heroKey = MakeProgressKey(player.UId, giftCfg.id);
         if (heroId > 0)
         {
             int heroTimes = CollectSummonTimes(
@@ -94,23 +92,32 @@ public sealed class BattlePlayerGiftManager : Singleton<BattlePlayerGiftManager>
                 giftCfg.id,
                 giftCount,
                 giftCfg.callHeroNeedCount);
-            // 每局第一份召唤武将，其余完整份数兑换碎片，零头继续由本局进度保存。
-            if (heroTimes > 0 && summonedHeroKeys.Add(heroKey))
+            // 礼物分别累计，首召按本局的玩家和英雄去重，培养记录是否存在不影响首召。
+            if (heroTimes <= 0) return;
+            BattlePlayerManager players = BattlePlayerManager.Instance;
+            if (!players.HasSummonedHero(player.UId, heroId))
             {
-                SummonUnits(player, campType, heroId, 1, true);
+                if (!SummonUnits(player, campType, heroId, 1, true))
+                {
+                    // 首召未成功时保留完整份数和零头，等下一次送礼重试。
+                    var key = (player.UId, giftCfg.id);
+                    long pending = (long)heroTimes * giftCfg.callHeroNeedCount + heroProgressByKey[key];
+                    heroProgressByKey[key] = (int)System.Math.Min(int.MaxValue, pending);
+                    return;
+                }
                 heroTimes--;
             }
             if (heroTimes > 0)
             {
-                player.AddHeroFragments(heroId, heroTimes);
+                players.AddHeroFragments(player.UId, heroId, heroTimes);
             }
         }
     }
 
     /// <summary>累加某种礼物的进度，返回这次可以召唤的次数，余数留给下一次。</summary>
     private int CollectSummonTimes(
-        Dictionary<long, int> progressByKey,
-        int playerId,
+        Dictionary<(ulong, int), int> progressByKey,
+        ulong playerId,
         int giftCfgId,
         int giftCount,
         int needCount)
@@ -120,12 +127,11 @@ public sealed class BattlePlayerGiftManager : Singleton<BattlePlayerGiftManager>
             return 0;
         }
 
-        long key = MakeProgressKey(playerId, giftCfgId);
+        var key = (playerId, giftCfgId);
         progressByKey.TryGetValue(key, out int progress);
-        progress += giftCount;
-        int times = progress / needCount;
-        progressByKey[key] = progress - times * needCount;
-        return times;
+        long total = (long)progress + giftCount;
+        progressByKey[key] = (int)(total % needCount);
+        return (int)System.Math.Min(int.MaxValue, total / needCount);
     }
 
     /// <summary>读取逗号分隔的蜀国、魏国配置 ID。红方取蜀国，蓝方取魏国。</summary>
@@ -146,12 +152,12 @@ public sealed class BattlePlayerGiftManager : Singleton<BattlePlayerGiftManager>
         return int.TryParse(idParts[index].Trim(), out int unitId) ? unitId : 0;
     }
 
-    /// <summary>创建召唤单位，并播放对应的召唤界面和视频。</summary>
-    private void SummonUnits(BattlePlayer player, ECampType campType, int unitCfgId, int count, bool isHero)
+    /// <summary>士兵可排队补出，英雄必须实际创建成功后才结算本次首召。</summary>
+    private bool SummonUnits(BattlePlayer player, ECampType campType, int unitCfgId, int count, bool isHero)
     {
         if (BattleEngine.Instance == null || BattleEngine.Instance.IsBattleFinished || count <= 0)
         {
-            return;
+            return false;
         }
 
         long soldierHudGroupId = isHero ? 0 : BattleDefine.AllocateSoldierHudGroupId();
@@ -160,8 +166,9 @@ public sealed class BattlePlayerGiftManager : Singleton<BattlePlayerGiftManager>
         SoliderCfg unitCfg = SoliderCfgConfig.Ins.SearchById(unitCfgId);
         if (isHero)
         {
+            // 战斗引擎已负责创建英雄血条，创建失败时不播放召唤提示。
+            if (createdUnits.Count == 0) return false;
             BattlePanel.Instance?.EnqueueHeroCall(campType, unitCfgId, player);
-            CreateHeroHuds(createdUnits);
         }
         else
         {
@@ -178,27 +185,7 @@ public sealed class BattlePlayerGiftManager : Singleton<BattlePlayerGiftManager>
         }
 
         PlaySummonMovie(unitCfg, player);
-    }
-
-    /// <summary>给本次招出的英雄挂上头像血条。</summary>
-    private static void CreateHeroHuds(List<UnitLogicBase> createdUnits)
-    {
-        if (createdUnits == null || BattleHUDPanel.Instance == null)
-        {
-            return;
-        }
-
-        for (int i = 0; i < createdUnits.Count; i++)
-        {
-            UnitLogicBase heroLogic = createdUnits[i];
-            if (heroLogic == null || heroLogic.IsDead || heroLogic.SoliderCfg == null
-                || !UnitFactory.IsHero(heroLogic.SoliderCfg.id))
-            {
-                continue;
-            }
-
-            BattleHUDPanel.Instance.CreateHeroHud(heroLogic);
-        }
+        return true;
     }
 
     /// <summary>给本次招出的士兵挂上一组血条。</summary>
@@ -239,12 +226,7 @@ public sealed class BattlePlayerGiftManager : Singleton<BattlePlayerGiftManager>
         BattleMoviePanel.Instance.EnqueueSoldier(unitCfg.moviePath, unitCfg.movieDes, player);
     }
 
-    /// <summary>把玩家和礼物编号合成召唤进度的键。</summary>
-    private static long MakeProgressKey(int playerId, int giftCfgId)
-    {
-        return ((long)playerId << 32) + giftCfgId;
-    }
-
+    /// <summary>按完整玩家编号结算本局礼物价值和充值排行。</summary>
     public void RecordGift(ulong playerId, long giftValue, int giftCount, string eventId)
     {
         if (!string.IsNullOrEmpty(eventId) && recordedEventIds.Contains(eventId))
@@ -252,12 +234,12 @@ public sealed class BattlePlayerGiftManager : Singleton<BattlePlayerGiftManager>
             return;
         }
 
-        if (giftValue <= 0 || playerId > int.MaxValue)
+        if (giftValue <= 0)
         {
             return;
         }
 
-        BattlePlayer player = BattlePlayerManager.Instance.GetPlayer((int)playerId);
+        BattlePlayer player = BattlePlayerManager.Instance.GetPlayer(playerId);
         if (player == null)
         {
             return;

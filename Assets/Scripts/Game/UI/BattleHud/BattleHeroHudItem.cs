@@ -110,7 +110,10 @@ public class BattleHeroHudItem : MonoBehaviour
     {
         UnbindProgress();
         boundPlayer = player;
-        if (heroLogic != null) progress = player?.Growth.GetHero(heroLogic.SoliderCfg.id);
+        if (heroLogic != null && player != null)
+        {
+            progress = BattlePlayerManager.Instance.GetHero(player.UId, heroLogic.SoliderCfg.id);
+        }
         if (progress != null)
         {
             progress.Changed += RefreshProgress;

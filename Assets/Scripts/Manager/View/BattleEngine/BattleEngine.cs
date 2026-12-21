@@ -563,6 +563,11 @@ public class BattleEngine : MonoSingleton<BattleEngine>
             collectingCreatedUnits?.Add(unitLogic);
             if (isHero)
             {
+                // 初次创建和对象池复用都在成功出场后登记，援军不占用玩家的召唤名额。
+                if (!isReinforcement)
+                {
+                    BattlePlayerManager.Instance.RecordHeroSummon(unitLogic.OwnerPlayer.UId, cfgId);
+                }
                 BattleHUDPanel.Instance?.CreateHeroHud(unitLogic);
             }
             else if (soldierHudGroupId > 0)

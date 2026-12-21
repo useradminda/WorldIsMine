@@ -837,7 +837,9 @@ public class UnitLogicBase
     /// <summary>仅在首次创建、对象池重新出场或复活时，按当前养成记录建立满血属性。</summary>
     private void initProp()
     {
-        HeroProgress growth = BattleDefine.IsHeroConfig(soliderCfg) ? ownerPlayer.Growth.GetHero(soliderCfg.id) : null;
+        HeroProgress growth = BattleDefine.IsHeroConfig(soliderCfg)
+            ? BattlePlayerManager.Instance.GetHero(ownerPlayer.UId, soliderCfg.id)
+            : null;
         prop = new UnitProp(soliderCfg, growth);
     }
 

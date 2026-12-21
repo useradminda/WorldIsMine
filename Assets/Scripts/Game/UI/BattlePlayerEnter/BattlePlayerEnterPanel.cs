@@ -10,38 +10,39 @@ public class BattlePlayerEnterPanel : MonoBehaviour
 
     private readonly Queue<PlayerEnterQueueData> redQueue = new Queue<PlayerEnterQueueData>();
     private readonly Queue<PlayerEnterQueueData> blueQueue = new Queue<PlayerEnterQueueData>();
-    private readonly HashSet<int> enteredPlayerIds = new HashSet<int>();
+    private readonly HashSet<ulong> enteredPlayerIds = new HashSet<ulong>();
     private Coroutine redDisplayCoroutine;
     private Coroutine blueDisplayCoroutine;
 
+    /// <summary>缓存入场展示所需的玩家名称和头像。</summary>
     private sealed class PlayerEnterQueueData
     {
-        public readonly int PlayerId;
         public readonly string PlayerName;
         public readonly string AvatarAddress;
 
-        public PlayerEnterQueueData(int playerId, string playerName, string avatarAddress)
+        /// <summary>记录玩家入队时的显示资料。</summary>
+        public PlayerEnterQueueData(string playerName, string avatarAddress)
         {
-            PlayerId = playerId;
             PlayerName = playerName ?? string.Empty;
             AvatarAddress = avatarAddress ?? string.Empty;
         }
     }
 
+    /// <summary>销毁面板时释放当前对局的队列。</summary>
     private void OnDestroy()
     {
         ClearBattle();
     }
 
+    /// <summary>用完整玩家编号去重，本局已排队和已展示的玩家只入队一次。</summary>
     public void EnqueuePlayerEnter(ECampType campType, BattlePlayer player)
     {
-        if (enteredPlayerIds.Contains(player.UId) || ContainsPlayer(redQueue, player.UId) || ContainsPlayer(blueQueue, player.UId))
+        if (!enteredPlayerIds.Add(player.UId))
         {
             return;
         }
 
-        enteredPlayerIds.Add(player.UId);
-        PlayerEnterQueueData data = new PlayerEnterQueueData(player.UId, player.Name, player.AvatarAddress);
+        PlayerEnterQueueData data = new PlayerEnterQueueData(player.Name, player.AvatarAddress);
         Queue<PlayerEnterQueueData> queue = campType == ECampType.Red ? redQueue : blueQueue;
         queue.Enqueue(data);
 
@@ -60,6 +61,7 @@ public class BattlePlayerEnterPanel : MonoBehaviour
         }
     }
 
+    /// <summary>依次展示指定阵营的入场信息。</summary>
     private IEnumerator DisplayQueue(ECampType campType)
     {
         Queue<PlayerEnterQueueData> queue = campType == ECampType.Red ? redQueue : blueQueue;
@@ -93,6 +95,7 @@ public class BattlePlayerEnterPanel : MonoBehaviour
         }
     }
 
+    /// <summary>新一局允许同一玩家再次展示入场信息。</summary>
     public void ClearBattle()
     {
         StopDisplayCoroutine(ref redDisplayCoroutine);
@@ -104,19 +107,7 @@ public class BattlePlayerEnterPanel : MonoBehaviour
         HideItem(blueEnterItem);
     }
 
-    private bool ContainsPlayer(Queue<PlayerEnterQueueData> queue, int playerId)
-    {
-        foreach (PlayerEnterQueueData data in queue)
-        {
-            if (data.PlayerId == playerId)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
+    /// <summary>清空并隐藏入场条目。</summary>
     private void HideItem(BattlePlayerEnterItem item)
     {
         if (item == null)
@@ -128,6 +119,7 @@ public class BattlePlayerEnterPanel : MonoBehaviour
         item.gameObject.SetActive(false);
     }
 
+    /// <summary>停止当前阵营的入场展示。</summary>
     private void StopDisplayCoroutine(ref Coroutine coroutine)
     {
         if (coroutine == null)

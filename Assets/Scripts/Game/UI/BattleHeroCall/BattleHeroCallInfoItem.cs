@@ -55,7 +55,8 @@ public class BattleHeroCallInfoItem : MonoBehaviour
     /// <summary>从征召玩家的成长记录读取武将等级并刷新立绘。</summary>
     public void SetData(int heroCfgId, SoliderCfg heroCfg, BattlePlayer player)
     {
-        levelText.text = "Lv." + (player?.Growth.GetHero(heroCfgId)?.Level ?? 1);
+        HeroProgress progress = player == null ? null : BattlePlayerManager.Instance.GetHero(player.UId, heroCfgId);
+        levelText.text = "Lv." + (progress?.Level ?? 1);
         if (heroNameText != null)
         {
             heroNameText.text = heroCfg != null ?  heroCfg.name : heroCfgId.ToString();
