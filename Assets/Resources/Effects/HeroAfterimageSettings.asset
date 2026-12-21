@@ -23,25 +23,25 @@ MonoBehaviour:
     Count: 4
     Lifetime: 0.5
     AttackLifetime: 0.2
-    MoveOffset: 0.2
+    MoveOffset: 1
     FarOpacity: 0.2
     DarkColor: {r: 0.005, g: 0.003, b: 0.012, a: 0.98}
     GoldColor: {r: 1, g: 0.57, b: 0.015, a: 1}
     GoldHighlight: {r: 1, g: 0.97, b: 0.45, a: 1}
     GoldEdge: {r: 0.88, g: 0.18, b: 0.01, a: 1}
     Ice:
-      Body: {r: 0.12, g: 0.62, b: 0.98, a: 0.95}
+      Body: {r: 0.33490568, g: 0.7205995, b: 1, a: 1}
       Highlight: {r: 0.84, g: 0.99, b: 1, a: 1}
-      Edge: {r: 0.12, g: 0.33, b: 0.88, a: 1}
+      Edge: {r: 0.43867922, g: 0.59282434, b: 1, a: 1}
     Violet:
-      Body: {r: 0.48, g: 0.12, b: 0.92, a: 0.97}
+      Body: {r: 0.48, g: 0.12, b: 0.92, a: 1}
       Highlight: {r: 0.98, g: 0.69, b: 1, a: 1}
       Edge: {r: 0.2, g: 0.025, b: 0.46, a: 1}
     Jade:
-      Body: {r: 0.01, g: 0.68, b: 0.46, a: 0.98}
+      Body: {r: 0.01, g: 0.68, b: 0.46, a: 1}
       Highlight: {r: 0.68, g: 1, b: 0.84, a: 1}
       Edge: {r: 0.005, g: 0.28, b: 0.29, a: 1}
     Crimson:
-      Body: {r: 0.95, g: 0.085, b: 0.035, a: 0.98}
+      Body: {r: 0.95, g: 0.085, b: 0.035, a: 0.8627451}
       Highlight: {r: 1, g: 0.68, b: 0.29, a: 1}
       Edge: {r: 0.43, g: 0.01, b: 0.065, a: 1}
