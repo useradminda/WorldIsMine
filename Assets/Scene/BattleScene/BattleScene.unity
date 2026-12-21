@@ -4649,6 +4649,24 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 496941497}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &515794191 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 76239502010042013, guid: 56d16338cfbe65943a00f918011dd036,
+    type: 3}
+  m_PrefabInstance: {fileID: 1863342227750063358}
+  m_PrefabAsset: {fileID: 0}
+--- !u!225 &515794194
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 515794191}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1001 &526254417
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10399,6 +10417,24 @@ Transform:
   m_Father: {fileID: 1944465873}
   m_RootOrder: -2
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
+--- !u!1 &1323044712 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 76239502010043013, guid: 56d16338cfbe65943a00f918011dd036,
+    type: 3}
+  m_PrefabInstance: {fileID: 1863342227750063358}
+  m_PrefabAsset: {fileID: 0}
+--- !u!225 &1323044715
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1323044712}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1001 &1324013399
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17266,6 +17302,36 @@ PrefabInstance:
     serializedVersion: 2
     m_TransformParent: {fileID: 799956889}
     m_Modifications:
+    - target: {fileID: 76239502010042014, guid: 56d16338cfbe65943a00f918011dd036,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 211
+      objectReference: {fileID: 0}
+    - target: {fileID: 76239502010042014, guid: 56d16338cfbe65943a00f918011dd036,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -39
+      objectReference: {fileID: 0}
+    - target: {fileID: 76239502010042111, guid: 56d16338cfbe65943a00f918011dd036,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 76239502010043014, guid: 56d16338cfbe65943a00f918011dd036,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 372
+      objectReference: {fileID: 0}
+    - target: {fileID: 76239502010043014, guid: 56d16338cfbe65943a00f918011dd036,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -35.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1170883311188843629, guid: 56d16338cfbe65943a00f918011dd036,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1433669117301278361, guid: 56d16338cfbe65943a00f918011dd036,
         type: 3}
       propertyPath: m_AnchorMax.x
@@ -17290,6 +17356,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_AnchorMin.x
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1705135914936316789, guid: 56d16338cfbe65943a00f918011dd036,
+        type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 16777215
       objectReference: {fileID: 0}
     - target: {fileID: 1734949199208455614, guid: 56d16338cfbe65943a00f918011dd036,
         type: 3}
@@ -17362,6 +17433,11 @@ PrefabInstance:
       propertyPath: m_fontColor.a
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 2801197726140648447, guid: 56d16338cfbe65943a00f918011dd036,
+        type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 16777215
+      objectReference: {fileID: 0}
     - target: {fileID: 4050980948872756102, guid: 56d16338cfbe65943a00f918011dd036,
         type: 3}
       propertyPath: m_Sprite
@@ -17387,6 +17463,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5281365715834016552, guid: 56d16338cfbe65943a00f918011dd036,
+        type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 16777215
       objectReference: {fileID: 0}
     - target: {fileID: 5899914301557072090, guid: 56d16338cfbe65943a00f918011dd036,
         type: 3}

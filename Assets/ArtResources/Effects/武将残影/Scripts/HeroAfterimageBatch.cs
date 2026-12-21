@@ -12,6 +12,10 @@ public sealed class HeroAfterimageBatch
     private static readonly Dictionary<(Mesh, Texture, Material, int), HeroAfterimageBatch> batches =
         new Dictionary<(Mesh, Texture, Material, int), HeroAfterimageBatch>();
 
+    private static readonly int TrailPalette = Shader.PropertyToID("_TrailPalette");
+    // 每种颜色占三个向量，按主体、亮边、暗边的顺序传给顶点着色器。
+    private static readonly Vector4[] palette = new Vector4[18];
+    private readonly HeroAfterimageSettings settings;
     private readonly Mesh mesh;
     private readonly Material material;
     private readonly int layer;
@@ -21,8 +25,9 @@ public sealed class HeroAfterimageBatch
     private int count;
 
     /// <summary>每组只绑定一次动作贴图，在整场战斗中重复使用实例数据缓冲。</summary>
-    private HeroAfterimageBatch(Mesh mesh, Texture map, Material material, int layer)
+    private HeroAfterimageBatch(Mesh mesh, Texture map, Material material, int layer, HeroAfterimageSettings settings)
     {
+        this.settings = settings;
         this.mesh = mesh;
         this.material = material;
         this.layer = layer;
@@ -30,17 +35,18 @@ public sealed class HeroAfterimageBatch
     }
 
     /// <summary>将一帧姿势加入对应批次，超过容量时分批提交，兼容不支持实例化的设备。</summary>
-    public static void Add(Mesh mesh, Texture map, Material material, int layer, in Matrix4x4 matrix, Vector4 pose)
+    public static void Add(Mesh mesh, Texture map, Material material, int layer, in Matrix4x4 matrix, Vector4 pose, HeroAfterimageSettings settings)
     {
         var key = (mesh, map, material, layer);
         if (!batches.TryGetValue(key, out HeroAfterimageBatch batch))
         {
-            batch = new HeroAfterimageBatch(mesh, map, material, layer);
+            batch = new HeroAfterimageBatch(mesh, map, material, layer, settings);
             batches.Add(key, batch);
         }
 
         if (!SystemInfo.supportsInstancing || !material.enableInstancing)
         {
+            batch.ApplyColors();
             batch.properties.SetVector(Pose, pose);
             Graphics.DrawMesh(mesh, matrix, material, layer, null, 0, batch.properties,
                 ShadowCastingMode.Off, false, null, LightProbeUsage.Off);
@@ -70,9 +76,33 @@ public sealed class HeroAfterimageBatch
         }
     }
 
+    /// <summary>将一个预设写入缓存，统一处理线性空间和伽马空间下的颜色。</summary>
+    private static void SetTint(HeroAfterimageSettings.Tint tint, HeroTrailTint colors, bool linear)
+    {
+        int start = (int)tint * 3;
+        palette[start] = linear ? colors.Body.linear : colors.Body;
+        palette[start + 1] = linear ? colors.Highlight.linear : colors.Highlight;
+        palette[start + 2] = linear ? colors.Edge.linear : colors.Edge;
+    }
+
+    /// <summary>提交前同步调色板，同一批次内每个武将通过采样参数选择配色。</summary>
+    private void ApplyColors()
+    {
+        HeroAfterimageParameters p = settings.Parameters;
+        bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
+        SetTint(HeroAfterimageSettings.Tint.Black, new HeroTrailTint(p.DarkColor, p.DarkColor, p.DarkColor), linear);
+        SetTint(HeroAfterimageSettings.Tint.Gold, new HeroTrailTint(p.GoldColor, p.GoldHighlight, p.GoldEdge), linear);
+        SetTint(HeroAfterimageSettings.Tint.Ice, p.Ice, linear);
+        SetTint(HeroAfterimageSettings.Tint.Violet, p.Violet, linear);
+        SetTint(HeroAfterimageSettings.Tint.Jade, p.Jade, linear);
+        SetTint(HeroAfterimageSettings.Tint.Crimson, p.Crimson, linear);
+        properties.SetVectorArray(TrailPalette, palette);
+    }
+
     /// <summary>一次提交当前批次的全部实例，禁用阴影和光照探针。</summary>
     private void Submit()
     {
+        ApplyColors();
         properties.SetVectorArray(Pose, poses);
         Graphics.DrawMeshInstanced(mesh, 0, material, matrices, count, properties,
             ShadowCastingMode.Off, false, layer, null, LightProbeUsage.Off);

@@ -28,7 +28,7 @@ public class BattleHeroHudItem : MonoBehaviour
     private RectTransform parentRect;
 
     /// <summary>绑定战斗单位和召唤玩家，头顶等级与星阶独立于当前战斗属性。</summary>
-    public void Bind(UnitLogicBase logic, int level, int experience, int maxExperience, int stars, float positionRefreshInterval)
+    public void Bind(UnitLogicBase logic, int level, int experience, int maxExperience, int cornerStar, float positionRefreshInterval)
     {
         heroLogic = logic;
         refreshInterval = Mathf.Max(0f, positionRefreshInterval);
@@ -43,7 +43,7 @@ public class BattleHeroHudItem : MonoBehaviour
         }
 
         SetPlayer(logic?.PlayerInfo);
-        if (progress == null) SetExperience(level, experience, maxExperience, stars);
+        if (progress == null) SetExperience(level, experience, maxExperience, cornerStar);
         RefreshPosition(true);
         gameObject.SetActive(true);
     }
@@ -77,10 +77,10 @@ public class BattleHeroHudItem : MonoBehaviour
     }
 
     /// <summary>更新头顶等级、经验和星角显示。</summary>
-    public void SetExperience(int level, int experience, int maxExperience, int stars)
+    public void SetExperience(int level, int experience, int maxExperience, int cornerStar)
     {
         if (levelText != null) levelText.text = "Lv." + level.ToString();
-        starRow.SetStars(stars);
+        starRow.SetCornerStar(cornerStar);
         if (experienceSlider != null)
         {
             experienceSlider.minValue = 0f;
@@ -92,7 +92,7 @@ public class BattleHeroHudItem : MonoBehaviour
     /// <summary>只更新头顶等级与星阶，保留本次出场的战斗数值。</summary>
     private void RefreshProgress()
     {
-        SetExperience(progress.Level, 0, 1, progress.Star);
+        SetExperience(progress.Level, 0, 1, progress.CornerStar);
     }
 
     /// <summary>条目复用、更换玩家或销毁时解绑，避免旧记录继续更新界面。</summary>
@@ -125,7 +125,7 @@ public class BattleHeroHudItem : MonoBehaviour
         }
         else
         {
-            starRow.SetStars(0);
+            starRow.SetCornerStar(0);
         }
         if (playerNameText != null) playerNameText.text = player != null ? player.Name : string.Empty;
         if (playerAvatar != null)

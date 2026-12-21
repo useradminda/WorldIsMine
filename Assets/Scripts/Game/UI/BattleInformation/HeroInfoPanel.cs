@@ -24,7 +24,7 @@ public class HeroInfoPanel : MonoBehaviour
 
     private BattlePlayer owner;
     private HeroProgress progress;
-    private int displayedLevel, displayedStar, displayedExperience, displayedFragments;
+    private int displayedLevel, displayedCornerStar, displayedExperience, displayedFragments;
 
     /// <summary>绑定养成操作。选定有效武将前禁止扣费。</summary>
     private void Awake()
@@ -69,7 +69,7 @@ public class HeroInfoPanel : MonoBehaviour
     private void LateUpdate()
     {
         if (progress == null) return;
-        if (displayedLevel != progress.Level || displayedStar != progress.Star)
+        if (displayedLevel != progress.Level || displayedCornerStar != progress.CornerStar)
             RefreshGrowth();
         else if (displayedExperience != owner.ExperiencePoints || displayedFragments != progress.Fragments)
             RefreshResources();
@@ -91,12 +91,12 @@ public class HeroInfoPanel : MonoBehaviour
     private void RefreshGrowth()
     {
         displayedLevel = progress.Level;
-        displayedStar = progress.Star;
+        displayedCornerStar = progress.CornerStar;
         levelText.text = "Lv." + displayedLevel;
-        starText.text = displayedStar + "/" + StarUpCfgConfig.Ins.ConfigDataList.Count;
+        starText.text = displayedCornerStar + "/" + StarUpCfgConfig.Ins.ConfigDataList.Count;
         for (int i = 0; i < starImages.Length; i++)
         {
-            starImages[i].sprite = starSteps[Mathf.Clamp(displayedStar - 5 * i, 0, 5)];
+            starImages[i].sprite = starSteps[Mathf.Clamp(displayedCornerStar - HeroProgress.CornersPerStar * i, 0, HeroProgress.CornersPerStar)];
         }
         hpText.text = progress.MaxHp.ToString();
         hpFill.fillAmount = 1f;
@@ -112,7 +112,7 @@ public class HeroInfoPanel : MonoBehaviour
         displayedExperience = owner.ExperiencePoints;
         displayedFragments = progress.Fragments;
         int expCost = progress.LevelCost;
-        int fragmentCost = progress.StarCost;
+        int fragmentCost = progress.CornerStarCost;
         experienceText.text = displayedExperience + (expCost > 0 ? "/" + expCost : " 满级");
         fragmentText.text = displayedFragments + (fragmentCost > 0 ? "/" + fragmentCost : " 满星");
         upgradeButton.interactable = expCost > 0 && displayedExperience >= expCost;

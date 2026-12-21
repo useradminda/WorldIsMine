@@ -46,14 +46,14 @@ internal sealed class PlayerHeroGrowth
         hero.SetFragments((int)Math.Min(int.MaxValue, (long)hero.Fragments + amount));
     }
 
-    /// <summary>按下一阶配置扣除该武将的碎片，满星或不足时不扣除。</summary>
+    /// <summary>每次点亮一个星角，按下一阶配置扣除该武将的碎片，满星或不足时不扣除。</summary>
     internal bool TryStarUp(int id)
     {
         if (!heroes.TryGetValue(id, out HeroProgress hero)) return false;
-        int cost = hero.StarCost;
+        int cost = hero.CornerStarCost;
         if (cost <= 0 || hero.Fragments < cost) return false;
         hero.SetFragments(hero.Fragments - cost);
-        hero.SetStar(hero.Star + 1);
+        hero.SetCornerStar(hero.CornerStar + 1);
         return true;
     }
 }
@@ -67,10 +67,17 @@ public sealed class HeroProgress
     public SoliderCfg Config { get; }
     public event Action Changed;
     public int Level { get; private set; }
-    public int Star { get; private set; }
+
+    /// <summary>点亮五个星角组成一颗完整星。</summary>
+    public const int CornersPerStar = 5;
+    /// <summary>累计点亮的星角数，用于升星表、属性累计和逐角显示。</summary>
+    public int CornerStar { get; private set; }
+    /// <summary>完整星数，用于整星解锁条件，未点满的星角不计入。</summary>
+    public int Star => CornerStar / CornersPerStar;
+
     public int Fragments { get; private set; }
     public int LevelCost { get; private set; }
-    public int StarCost { get; private set; }
+    public int CornerStarCost { get; private set; }
     public int MaxHp { get; private set; }
     public float Attack { get; private set; }
     public float MoveSpeed { get; private set; }
@@ -93,10 +100,10 @@ public sealed class HeroProgress
         Changed?.Invoke();
     }
 
-    /// <summary>限定星阶在表格范围内并刷新该武将的属性。</summary>
-    internal void SetStar(int star)
+    /// <summary>按升星表限制累计星角数，并刷新该武将的属性。</summary>
+    internal void SetCornerStar(int cornerStar)
     {
-        Star = Mathf.Clamp(star, 0, StarUpCfgConfig.Ins.ConfigDataList.Count);
+        CornerStar = Mathf.Clamp(cornerStar, 0, StarUpCfgConfig.Ins.ConfigDataList.Count);
         CalculateAttributes();
         Changed?.Invoke();
     }
@@ -120,11 +127,11 @@ public sealed class HeroProgress
             extraAttack += (end / 5 - start / 5) * row.atkLvlUpByFiveLvl;
         }
         LevelCost = LvlUpCfgConfig.Ins.SearchById(Level / LevelsPerRow + 1)?.needExp ?? 0;
-        StarCost = StarUpCfgConfig.Ins.SearchById(Star + 1)?.needStar ?? 0;
+        CornerStarCost = StarUpCfgConfig.Ins.SearchById(CornerStar + 1)?.needStar ?? 0;
         float hp = 0, attack = 0, speed = 0, skill = 0;
         foreach (StarUpCfg row in StarUpCfgConfig.Ins.ConfigDataList)
         {
-            if (row.id > Star) continue;
+            if (row.id > CornerStar) continue;
             hp += row.hpStarUp;
             attack += row.atkStarUp;
             speed += row.speedStarUp;

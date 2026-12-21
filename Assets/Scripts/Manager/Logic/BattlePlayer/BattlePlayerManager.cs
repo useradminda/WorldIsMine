@@ -43,7 +43,7 @@ public sealed class BattlePlayerManager : Singleton<BattlePlayerManager>
         return GetProfile(playerUid)?.Growth.TryLevelUp(heroCfgId) ?? false;
     }
 
-    /// <summary>仅扣除指定玩家名下该武将的碎片。</summary>
+    /// <summary>扣除指定玩家名下该武将的碎片，每次成功点亮一个星角。</summary>
     public bool TryStarUp(ulong playerUid, int heroCfgId)
     {
         return GetProfile(playerUid)?.Growth.TryStarUp(heroCfgId) ?? false;
@@ -55,10 +55,10 @@ public sealed class BattlePlayerManager : Singleton<BattlePlayerManager>
         GetProfile(playerUid)?.Growth.AddFragments(heroCfgId, amount);
     }
 
-    /// <summary>同步玩家指定武将的星阶，正常升星走扣费接口。</summary>
-    public void SetHeroStar(ulong playerUid, int heroCfgId, int star)
+    /// <summary>同步玩家指定武将的累计星角数，正常升星走扣费接口。</summary>
+    public void SetHeroCornerStar(ulong playerUid, int heroCfgId, int cornerStar)
     {
-        GetHero(playerUid, heroCfgId)?.SetStar(star);
+        GetHero(playerUid, heroCfgId)?.SetCornerStar(cornerStar);
     }
 
     /// <summary>检查本局是否已召唤，死亡和复活不释放本局名额。</summary>

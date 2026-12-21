@@ -10,7 +10,6 @@ public class BattleHeroCallInfoItem : MonoBehaviour
     [SerializeField] private TextMeshProUGUI playerNameText;
     [SerializeField] private TextMeshProUGUI levelText;
     [SerializeField] private BattleHeroStarRow starRow;
-    [SerializeField] private CanvasGroup starGroup;
     [SerializeField, Range(0f, MaxDissolve)] private float dissolveProgress;
 
     private const float MaxDissolve = 0.95f;
@@ -60,7 +59,7 @@ public class BattleHeroCallInfoItem : MonoBehaviour
     {
         HeroProgress progress = player == null ? null : BattlePlayerManager.Instance.GetHero(player.UId, heroCfgId);
         levelText.text = "Lv." + (progress?.Level ?? 1);
-        starRow.SetStars(progress?.Star ?? 0);
+        starRow.SetCornerStar(progress?.CornerStar ?? 0);
         if (heroNameText != null)
         {
             heroNameText.text = heroCfg != null ?  heroCfg.name : heroCfgId.ToString();
@@ -93,7 +92,7 @@ public class BattleHeroCallInfoItem : MonoBehaviour
     public void ClearData()
     {
         levelText.text = string.Empty;
-        starRow.SetStars(0);
+        starRow.SetCornerStar(0);
         if (heroNameText != null) heroNameText.text = string.Empty;
         if (playerNameText != null) playerNameText.text = string.Empty;
         if (heroIcon != null) heroIcon.sprite = null;
@@ -106,11 +105,10 @@ public class BattleHeroCallInfoItem : MonoBehaviour
         gameObject.SetActive(true);
     }
 
-    /// <summary>按征召动画的溶解进度同步立绘材质和整排星级的显隐。</summary>
+    /// <summary>按征召动画的溶解进度更新武将立绘材质。</summary>
     private void ApplyDissolveProgress()
     {
         float amount = Mathf.Clamp(dissolveProgress, 0f, MaxDissolve);
-        starGroup.alpha = 1f - amount / MaxDissolve;
         if (runtimeHeroMaterial != null && runtimeHeroMaterial.HasProperty(DissolveProgressId))
         {
             runtimeHeroMaterial.SetFloat(DissolveProgressId, amount);

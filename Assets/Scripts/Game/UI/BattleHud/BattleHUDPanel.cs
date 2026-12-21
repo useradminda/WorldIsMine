@@ -32,9 +32,9 @@ public class BattleHUDPanel : MonoBehaviour
     }
 
     /// <summary>创建武将头顶信息，等级和星阶由对应条目订阅玩家的养成记录。</summary>
-    public BattleHeroHudItem CreateHeroHud(UnitLogicBase heroLogic, int level = 1, int experience = 0, int maxExperience = 1, int stars = 0)
+    public BattleHeroHudItem CreateHeroHud(UnitLogicBase heroLogic, int level = 1, int experience = 0, int maxExperience = 1, int cornerStar = 0)
     {
-        return heroHudPanel == null ? null : heroHudPanel.CreateHud(heroLogic, level, experience, maxExperience, stars);
+        return heroHudPanel == null ? null : heroHudPanel.CreateHud(heroLogic, level, experience, maxExperience, cornerStar);
     }
 
     public void RemoveHeroHud(UnitLogicBase heroLogic)
@@ -47,9 +47,10 @@ public class BattleHUDPanel : MonoBehaviour
         heroHudPanel?.RefreshHp(heroLogic);
     }
 
-    public void SetHeroExperience(UnitLogicBase heroLogic, int level, int experience, int maxExperience, int stars)
+    /// <summary>更新武将头顶的等级、经验和累计星角数。</summary>
+    public void SetHeroExperience(UnitLogicBase heroLogic, int level, int experience, int maxExperience, int cornerStar)
     {
-        heroHudPanel?.SetExperience(heroLogic, level, experience, maxExperience, stars);
+        heroHudPanel?.SetExperience(heroLogic, level, experience, maxExperience, cornerStar);
     }
 
     /// <summary>按已有组编号挂士兵。同组血条已在就追加，没有就用这个编号创建。</summary>

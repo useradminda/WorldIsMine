@@ -2,8 +2,6 @@ Shader "WorldIsMine/Effects/HeroAfterimage"
 {
     Properties
     {
-        _BaseColor ("3～4 星残影颜色", Color) = (0,0,0,0.38)
-        _GoldColor ("5 星及以上残影颜色", Color) = (1,0.58,0.04,0.6)
         [HideInInspector] _AnimMap ("动作贴图", 2D) = "black" {}
         [HideInInspector] _Pose ("采样参数", Vector) = (1,0,0,0)
         [HideInInspector] _TrailBit ("残影模板位", Float) = 32
@@ -14,7 +12,7 @@ Shader "WorldIsMine/Effects/HeroAfterimage"
         Tags { "Queue"="Transparent" "RenderType"="Transparent" "IgnoreProjector"="True" "DisableBatching"="True" }
         Pass
         {
-            // 本体占 16，近影占 32，远影占 64。仅在本体和当前残影均未覆盖时绘制。
+            // 本体占 16，近影占 32，远影共用 64。远影避开近影，防止重复叠色。
             Stencil
             {
                 Ref 0
@@ -36,8 +34,8 @@ Shader "WorldIsMine/Effects/HeroAfterimage"
             #include "UnityCG.cginc"
 
             sampler2D _AnimMap;
-            half4 _BaseColor;
-            half4 _GoldColor;
+            // 六套配色，每套依次保存主体、亮边、暗边。
+            half4 _TrailPalette[18];
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(float4, _Pose)
             UNITY_INSTANCING_BUFFER_END(Props)
@@ -53,7 +51,8 @@ Shader "WorldIsMine/Effects/HeroAfterimage"
             {
                 float4 position : SV_POSITION;
                 half4 color : TEXCOORD0;
-                half rim : TEXCOORD1;
+                half4 highlightAndRim : TEXCOORD1;
+                half3 edge : TEXCOORD2;
             };
 
             // 使用各自的实例矩阵、动作帧和透明度，保留同批武将的姿势差异。
@@ -65,20 +64,24 @@ Shader "WorldIsMine/Effects/HeroAfterimage"
                 float3 position = tex2Dlod(_AnimMap, float4(uv, 0, 0)).xyz;
                 VertexOutput output;
                 output.position = UnityObjectToClipPos(position);
-                output.color = lerp(_BaseColor, _GoldColor, pose.w);
+                int start = (int)pose.w * 3;
+                output.color = _TrailPalette[start];
                 output.color.a *= pose.z;
-                // 用模型现有法线估算掠射角，淡化剪影内部，保留外缘。
+                // 用模型法线估算掠射角，区分主体、亮边与暗边。
                 half rim = 1.0h - saturate(abs(mul((float3x3)UNITY_MATRIX_V, UnityObjectToWorldNormal(input.normal)).z));
-                output.rim = rim * rim;
+                output.highlightAndRim = half4(_TrailPalette[start + 1].rgb, rim);
+                output.edge = _TrailPalette[start + 2].rgb;
                 return output;
             }
 
-            // 使用当前武将的残影颜色和随时间衰减的透明度。
+            // 根据当前武将的星级与留影层次着色，保留剪影主体和高光。
             fixed4 frag(VertexOutput input) : SV_Target
             {
                 half4 color = input.color;
-                color.a *= 0.44h + 0.56h * input.rim;
-                color.rgb = saturate(color.rgb * (1.0h + input.rim * 0.48h));
+                half rim = saturate(input.highlightAndRim.w);
+                color.a *= 0.96h + 0.04h * rim;
+                color.rgb = lerp(color.rgb, input.highlightAndRim.rgb, smoothstep(0.16h, 0.68h, rim));
+                color.rgb = lerp(color.rgb, input.edge, smoothstep(0.70h, 0.96h, rim));
                 return color;
             }
             ENDCG
