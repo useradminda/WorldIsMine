@@ -18,6 +18,7 @@ public class UnitView : IView
     public string PrefabName => prefabName;
 
     private GameObject aroundEffectObject;
+    private HeroAfterimage heroAfterimage;
 
     private EStateTyep stateType;
 
@@ -102,6 +103,7 @@ public class UnitView : IView
         }
     }
 
+    /// <summary>初始化出场表现，并在复用时绑定本次出场玩家的武将成长记录。</summary>
     public void Init(UnitLogicBase unit, string prefabName)
     {
         this.prefabName = prefabName;
@@ -126,6 +128,11 @@ public class UnitView : IView
         }
 
         ActionFlowComponent.SetAnimationSpeed(1f);
+        if (BattleDefine.IsHeroConfig(unit.SoliderCfg))
+        {
+            heroAfterimage ??= new HeroAfterimage(ActionFlowComponent);
+            heroAfterimage.Bind(BattlePlayerManager.Instance.GetHero(unit.PlayerInfo.UId, unit.SoliderCfg.id));
+        }
         SetAttackBuffColor(false);
         SetDissolveAmount(0f);
         InitAroundEffect(unit.SoliderCfg.aroundEffect);
@@ -166,12 +173,15 @@ public class UnitView : IView
 
     }
 
+    /// <summary>同步战场位置和朝向后，用当前姿势更新武将残影。</summary>
     public override void ViewUpdate(float dt)
     {
         if (unitLogic != null && unitLogic.UnitType == EUnitType.Wall)
             return;
         updatePos(dt);
         updateRot(dt);
+        if (heroAfterimage != null)
+            heroAfterimage.Draw(transform.position, stateType == EStateTyep.Die || unitLogic.IsDead);
     }
 
     public override void ViewDestroy()
@@ -179,8 +189,10 @@ public class UnitView : IView
 
     }
 
+    /// <summary>停止跟随特效并清除上一名玩家的残影记录。</summary>
     public override void ViewRefuse()
     {
+        heroAfterimage?.Bind(null);
         FootSmokeManager.Instance.StopForUnit(this);
     }
 

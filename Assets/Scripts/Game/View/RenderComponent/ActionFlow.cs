@@ -180,6 +180,12 @@ public class ActionFlow : MonoBehaviour
         setPausedAnimationFrame();
     }
 
+    /// <summary>返回残影采样用的动画贴图纵坐标，沿用本体的变速、暂停和循环规则。</summary>
+    public float GetCurrentPoseUV()
+    {
+        return Mathf.Clamp(GetCurrentAnimationTime() / Mathf.Max(0.0001f, currentActionData.AnimLen), 0f, 0.9999f);
+    }
+
     private float GetCurrentAnimationTime()
     {
         if (currentActionData == null || animationPaused)

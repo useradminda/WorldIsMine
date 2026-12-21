@@ -63,8 +63,15 @@ Shader "zxf/BuiltIn/AnimMapShader"
         
 
         Pass
-        { 
-
+        {
+            // 仅在本体通过深度和透明裁剪后写入模板位 16，地面投影不参与残影遮挡。
+            Stencil
+            {
+                Ref 16
+                WriteMask 16
+                Comp Always
+                Pass Replace
+            }
 
             CGPROGRAM
             #pragma vertex vert
