@@ -6,6 +6,7 @@ using UnityEngine.UI;
 public class BattleHeroCallInfoItem : MonoBehaviour
 {
     [SerializeField] private Image heroIcon;
+    [SerializeField] private HeroPortraitMotion portraitMotion;
     [SerializeField] private TextMeshProUGUI heroNameText;
     [SerializeField] private TextMeshProUGUI playerNameText;
     [SerializeField] private TextMeshProUGUI levelText;
@@ -70,22 +71,11 @@ public class BattleHeroCallInfoItem : MonoBehaviour
             playerNameText.text = player != null ?  player.Name + "征召" : string.Empty;
         }
 
-        if (heroIcon != null && heroCfg != null && !string.IsNullOrWhiteSpace(heroCfg.bigImg))
-        {
-            heroIcon.sprite = Resources.Load<Sprite>(NormalizeResourcePath(heroCfg.bigImg));
-        }
-    }
-
-    /// <summary>规范化资源路径并去掉图片扩展名。</summary>
-    private string NormalizeResourcePath(string resourcePath)
-    {
-        string path = resourcePath.Replace('\\', '/').Trim();
-        if (path.EndsWith(".png", System.StringComparison.OrdinalIgnoreCase))
-        {
-            path = path.Substring(0, path.Length - 4);
-        }
-
-        return path;
+        if (heroCfg == null) return;
+        if (portraitMotion != null)
+            portraitMotion.Show(heroCfg, true);
+        else if (heroIcon != null)
+            heroIcon.sprite = HeroPortraitMotion.LoadPortrait(heroCfg);
     }
 
     /// <summary>清除上一位武将的显示内容。</summary>

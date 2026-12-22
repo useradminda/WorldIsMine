@@ -288,6 +288,7 @@ public class UnitLogicBase
     public void PrepareForRevive()
     {
         BuffLogicMachine.Die();
+        int previousStar = prop.Star;
         initProp();
         SetSearchTarget(null);
         logicRatio = 1f;
@@ -297,6 +298,8 @@ public class UnitLogicBase
         externalPullMultiplier = 0f;
         externalPullRemainTime = 0f;
         for (int i = 0; i < skillList.Count; i++) skillList[i]?.ClearBattleRuntime();
+        if (previousStar != prop.Star)
+            initSkills();
         InitStateMachine();
     }
 
@@ -843,6 +846,24 @@ public class UnitLogicBase
         prop = new UnitProp(soliderCfg, growth);
     }
 
+    /// <summary>从当前整星向下查找英雄大招，未配置、填零或找不到可用技能时沿用上一档。</summary>
+    private SkillCfg ResolveStarSkill(SkillCfg baseSkill)
+    {
+        int[] ids = soliderCfg.starSkillIds;
+        if (ids == null || baseSkill.normal == 1)
+            return baseSkill;
+
+        for (int i = Mathf.Min(prop.Star, ids.Length) - 1; i >= 0; i--)
+        {
+            if (ids[i] <= 0) continue;
+            SkillCfg skill = SkillCfgConfig.Ins.SearchById(ids[i]);
+            if (skill != null && skill.normal == 0)
+                return skill;
+        }
+        return baseSkill;
+    }
+
+    /// <summary>按本次出场的星级替换英雄的第二个技能，保留普攻和共享配置中的原始技能列表。</summary>
     private void initSkills()
     {
         normalSkill = null;
@@ -852,6 +873,9 @@ public class UnitLogicBase
             SkillCfg skillCfg = SkillCfgConfig.Ins.SearchById(soliderCfg.skill[i]);
             if (skillCfg != null)
             {
+                if (i == 1 && prop.Star > 0)
+                    skillCfg = ResolveStarSkill(skillCfg);
+
                 SkillLogicBase skill = SkillFactory.CreateSkillLogic(this, skillCfg);
                 if (skill == null)
                 {

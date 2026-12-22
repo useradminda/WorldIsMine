@@ -73,5 +73,6 @@ public class SoliderCfg
 	public string monthSpecialEffect;
 	public string moviePath;
 	public string movieDes;
+	public int[] starSkillIds;
 	
 }

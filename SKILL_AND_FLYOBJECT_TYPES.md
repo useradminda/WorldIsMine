@@ -44,13 +44,13 @@
 | `transformToCityDoor` | `TransformToCityDoorSkill` | 搜索结果中的敌人传送到其所属阵营城门，并清理不适合继续保留的搜索目标。通常使用 `skillArea` 作为范围。`skillParam` 没有特殊格式。 | [TransformToCityDoorSkill.cs](Assets/Scripts/Game/Logic/Skill/TransformToCityDoorSkill.cs) |
 | `triggerBeforeDie` | `TriggerBeforeDieSkill` | 死亡前触发型技能。冷却满足时调用自身技能效果，当前实现主要给施法者添加 `buffId`。 | [TriggerBeforeDieSkill.cs](Assets/Scripts/Game/Logic/Skill/TriggerBeforeDieSkill.cs) |
 | `killNow` | `KillNowSkill` | 对满足条件的敌方英雄执行立即击杀。`skillParam` 可配置生命值阈值，使用 `0~1` 小数；未能解析时使用默认阈值 `0.15`。 | [KillNowSkill.cs](Assets/Scripts/Game/Logic/Skill/KillNowSkill.cs) |
-| `push` | `PushSkill` | 锁定敌人方向并进入 `PushState`，角色按冲撞速度移动；伤害由关联的 `aroundArea` 飞行器持续处理。技能的冲撞持续时间来自关联飞行器的 `liveTime`，伤害间隔来自该飞行器的 `damClipTime`。`skillParam` 当前不承担这两个参数。 | [PushSkill.cs](Assets/Scripts/Game/Logic/Skill/PushSkill.cs)、[AroundAreaFlyObject.cs](Assets/Scripts/Game/Logic/Skill/FlyObject/AroundAreaFlyObject.cs) |
+| `push` | `PushSkill` | `skillParam` 填一个正数作为冲锋速度倍率，例 `1.5`。留空或无效时沿用 1.5 倍。马超（100013）和许褚（100021）可分别调整。关联的 `aroundArea` 飞行器用 `liveTime` 控制持续时间，用 `damClipTime` 控制伤害间隔。 | [PushSkill.cs](Assets/Scripts/Game/Logic/Skill/PushSkill.cs)、[AroundAreaFlyObject.cs](Assets/Scripts/Game/Logic/Skill/FlyObject/AroundAreaFlyObject.cs) |
 | `createWall` | `CreateWallSkill` | 在施法者前方创建 RVO 动态矩形障碍。技能使用自身配置的 `flyObjectId` 查找飞行器，尺寸参数从关联飞行器的 `flyParam` 读取，格式为 `长,宽,正前方距离`，例如 `10,5,5`。 | [CreateWallSkill.cs](Assets/Scripts/Game/Logic/Skill/CreateWallSkill.cs)、[CreateWallFlyObject.cs](Assets/Scripts/Game/Logic/Skill/FlyObject/CreateWallFlyObject.cs) |
 | `rectSkill` | `RectSkill` | 释放瞬间进行一次前方矩形判定，不创建飞行器。`skillParam` 格式为 `矩形宽度,前方长度`，例如 `30,5`。技能会直接遍历敌方阵营，再用施法方向判断矩形范围，并按技能表伤害和 Buff 结算。 | [RectSkill.cs](Assets/Scripts/Game/Logic/Skill/RectSkill.cs) |
 
 ### 技能表中的已知示例
 
-当前 JSON 中的 `createWall` 技能通过自身 `flyObjectId` 关联 `flyType=createWall` 的飞行器，`rectSkill` 不使用飞行器，`push` 使用 `flyObjectId=13`，`callFriend` 使用双方士兵 ID 参数，`killNow` 使用阈值参数。技能 ID 会随着 Excel 导出变化，新增配置时应以 `skillType` 和关联 ID 为准。
+当前 JSON 中的 `createWall` 技能通过自身 `flyObjectId` 关联 `flyType=createWall` 的飞行器，`rectSkill` 不使用飞行器，`push` 使用 `flyObjectId=107`，`callFriend` 使用双方士兵 ID 参数，`killNow` 使用阈值参数。技能 ID 会随着 Excel 导出变化，新增配置时应以 `skillType` 和关联 ID 为准。
 
 ## 3. `flyType` 飞行器类型
 
@@ -70,7 +70,7 @@
 | `createWall` | `CreateWallFlyObject` | 创建临时 RVO 动态障碍和对应表现对象。它读取自身 `flyParam` 的 `长,宽,正前方距离`，生命周期来自 `liveTime`，结束时移除 RVO 障碍并回收表现。 |
 | `pointToPoint` | `PointToPointFlyObject` | 对同一目标创建多发追踪飞行器，每发使用随机贝塞尔控制点。`flyParam` 格式为 `发数,发射间隔`，例如 `3,0.1`；目标死亡、为空或 UID 不匹配时整组销毁。 |
 | `blackHall` | `BlackHallFlyObject` | 跟随施法者的范围牵引效果。按 `damClipTime` 搜索技能范围内敌人，调用 RVO 移动接口把敌人拉向施法者。`flyParam` 是牵引倍率，例如 `1`；持续时间来自 `liveTime`。 |
-| `translateArea` | `TranslateAreaFlyObject` | 持续搜索施法者周围敌人，将敌人传送到各自阵营城门。范围使用技能表 `skillArea`，生命周期使用 `liveTime`；传送后的状态由单位自身管理。 |
+| `translateArea` | `TranslateAreaFlyObject` | 诸葛亮的移形换位（飞行器 109）在阵法范围内将敌人送回各自城门。`flyParam` 按总额度、每名士兵消耗、每名武将消耗填写三个正整数，用英文逗号分隔。留空或无效时沿用 `100,1,20`。余额不足时跳过该目标，两类目标均无法支付时结束。范围使用技能表 `skillArea`，生命周期使用 `liveTime`。 |
 
 ## 4. 特殊分支和容易混淆的地方
 

@@ -1,0 +1,636 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60cfd592830d47e9a28be002a84ad08f, type: 3}
+  m_Name: HeroPortraitSettings
+  m_EditorClassIdentifier:
+  intensity: 1
+  heroes:
+  - heroName: "蜀 · 吕布"
+    id: 1001
+    period: 3.6
+    lift: 2.15
+    sway: 1.5
+    nod: 0.86
+    swing: 1.15
+    windPeriod: 2.23
+    entrance: 1.22
+    belt: {x: 171, y: 213}
+    face: {x: 159, y: 69}
+    faceRadius: {x: 28, y: 36}
+    grip: {x: 56, y: 164}
+    tip: {x: 30, y: 120}
+    tail: {x: 101, y: 162}
+    width: 38
+    hand: {x: 234, y: 264}
+    handRadius: {x: 15, y: 23}
+    hair:
+    - start: {x: 142, y: 35}
+      bend: {x: 79, y: 19}
+      end: {x: 9, y: 86}
+      radius: 31
+      amplitude: 5.7
+    - start: {x: 180, y: 39}
+      bend: {x: 211, y: 48}
+      end: {x: 200, y: 98}
+      radius: 18
+      amplitude: -4.16
+    cape:
+      start: {x: 145, y: 202}
+      bend: {x: 79, y: 225}
+      end: {x: 6, y: 274}
+      radius: 55
+      amplitude: 4.7
+  - heroName: "刘备"
+    id: 1002
+    period: 4.4
+    lift: 1.55
+    sway: 0.84
+    nod: 0.6
+    swing: 0.87
+    windPeriod: 3.2
+    entrance: 0.88
+    belt: {x: 166, y: 212}
+    face: {x: 159, y: 60}
+    faceRadius: {x: 27, y: 35}
+    grip: {x: 203, y: 155}
+    tip: {x: 216, y: 95}
+    tail: {x: 187, y: 185}
+    width: 19
+    hand: {x: 58, y: 147}
+    handRadius: {x: 29, y: 30}
+    hair:
+    - start: {x: 137, y: 38}
+      bend: {x: 94, y: 23}
+      end: {x: 52, y: 29}
+      radius: 23
+      amplitude: 5.13
+    cape:
+      start: {x: 148, y: 196}
+      bend: {x: 62, y: 248}
+      end: {x: 7, y: 296}
+      radius: 57
+      amplitude: 3.48
+  - heroName: "关羽"
+    id: 1003
+    period: 4.6
+    lift: 1.95
+    sway: 0.93
+    nod: 0.55
+    swing: 0.41
+    windPeriod: 3.24
+    entrance: 1.04
+    belt: {x: 149, y: 199}
+    face: {x: 149, y: 57}
+    faceRadius: {x: 29, y: 37}
+    grip: {x: 44, y: 169}
+    tip: {x: 34, y: 31}
+    tail: {x: 61, y: 304}
+    width: 22
+    hand: {x: 181, y: 91}
+    handRadius: {x: 23, y: 21}
+    hair:
+    - start: {x: 118, y: 37}
+      bend: {x: 83, y: 45}
+      end: {x: 50, y: 61}
+      radius: 19
+      amplitude: 3.31
+    - start: {x: 152, y: 74}
+      bend: {x: 180, y: 117}
+      end: {x: 195, y: 158}
+      radius: 19
+      amplitude: -2.74
+    cape:
+      start: {x: 134, y: 193}
+      bend: {x: 91, y: 257}
+      end: {x: 28, y: 306}
+      radius: 37
+      amplitude: 4.7
+  - heroName: "张飞"
+    id: 1004
+    period: 3.2
+    lift: 2.6
+    sway: 1.4
+    nod: 1.03
+    swing: 0.42
+    windPeriod: 1.88
+    entrance: 1.3
+    belt: {x: 174, y: 218}
+    face: {x: 145, y: 70}
+    faceRadius: {x: 32, y: 38}
+    grip: {x: 51, y: 188}
+    tip: {x: 46, y: 26}
+    tail: {x: 51, y: 305}
+    width: 20
+    hand: {x: 231, y: 106}
+    handRadius: {x: 20, y: 24}
+    hair:
+    - start: {x: 141, y: 54}
+      bend: {x: 103, y: 27}
+      end: {x: 61, y: 49}
+      radius: 29
+      amplitude: 5.59
+    cape:
+      start: {x: 170, y: 125}
+      bend: {x: 224, y: 92}
+      end: {x: 248, y: 41}
+      radius: 40
+      amplitude: -5.64
+  - heroName: "赵云"
+    id: 1005
+    period: 3.7
+    lift: 1.7
+    sway: 1.21
+    nod: 0.75
+    swing: 0.32
+    windPeriod: 2.14
+    entrance: 1.1
+    belt: {x: 152, y: 219}
+    face: {x: 148, y: 73}
+    faceRadius: {x: 27, y: 34}
+    grip: {x: 39, y: 164}
+    tip: {x: 39, y: 19}
+    tail: {x: 40, y: 310}
+    width: 19
+    hand: {x: 225, y: 237}
+    handRadius: {x: 19, y: 19}
+    hair:
+    - start: {x: 132, y: 39}
+      bend: {x: 87, y: 45}
+      end: {x: 23, y: 93}
+      radius: 30
+      amplitude: 6.04
+    cape:
+      start: {x: 185, y: 141}
+      bend: {x: 227, y: 167}
+      end: {x: 249, y: 203}
+      radius: 35
+      amplitude: -4.7
+  - heroName: "马超"
+    id: 1006
+    period: 3.55
+    lift: 1.88
+    sway: 1.2
+    nod: 0.83
+    swing: 0.43
+    windPeriod: 2.36
+    entrance: 1.18
+    belt: {x: 171, y: 233}
+    face: {x: 164, y: 70}
+    faceRadius: {x: 27, y: 32}
+    grip: {x: 171, y: 163}
+    tip: {x: 237, y: 23}
+    tail: {x: 105, y: 302}
+    width: 21
+    hand: {x: 219, y: 254}
+    handRadius: {x: 22, y: 20}
+    hair:
+    - start: {x: 139, y: 43}
+      bend: {x: 77, y: 35}
+      end: {x: 13, y: 100}
+      radius: 32
+      amplitude: 5.42
+    cape:
+      start: {x: 106, y: 147}
+      bend: {x: 46, y: 203}
+      end: {x: 6, y: 278}
+      radius: 50
+      amplitude: 4.7
+  - heroName: "黄忠"
+    id: 1007
+    period: 4.2
+    lift: 1.85
+    sway: 0.89
+    nod: 0.56
+    swing: 0.58
+    windPeriod: 2.74
+    entrance: 0.97
+    belt: {x: 150, y: 219}
+    face: {x: 139, y: 62}
+    faceRadius: {x: 27, y: 29}
+    grip: {x: 211, y: 139}
+    tip: {x: 228, y: 20}
+    tail: {x: 149, y: 245}
+    width: 29
+    hand: {x: 158, y: 144}
+    handRadius: {x: 22, y: 22}
+    hair:
+    - start: {x: 123, y: 36}
+      bend: {x: 79, y: 21}
+      end: {x: 22, y: 44}
+      radius: 24
+      amplitude: 4.79
+    - start: {x: 139, y: 73}
+      bend: {x: 156, y: 94}
+      end: {x: 196, y: 109}
+      radius: 24
+      amplitude: -3.53
+    cape:
+      start: {x: 95, y: 130}
+      bend: {x: 46, y: 182}
+      end: {x: 6, y: 241}
+      radius: 49
+      amplitude: 4.7
+  - heroName: "诸葛亮"
+    id: 1008
+    period: 4.8
+    lift: 1.42
+    sway: 0.78
+    nod: 0.5
+    swing: 2.25
+    windPeriod: 3.18
+    entrance: 0.74
+    belt: {x: 160, y: 211}
+    face: {x: 147, y: 60}
+    faceRadius: {x: 28, y: 34}
+    grip: {x: 187, y: 165}
+    tip: {x: 213, y: 97}
+    tail: {x: 170, y: 224}
+    width: 36
+    hand: {x: 51, y: 106}
+    handRadius: {x: 35, y: 34}
+    hair:
+    - start: {x: 155, y: 79}
+      bend: {x: 161, y: 95}
+      end: {x: 167, y: 112}
+      radius: 13
+      amplitude: 1.99
+    cape:
+      start: {x: 91, y: 104}
+      bend: {x: 51, y: 170}
+      end: {x: 6, y: 240}
+      radius: 50
+      amplitude: 5.03
+  - heroName: "魏延"
+    id: 1009
+    period: 3.8
+    lift: 2.03
+    sway: 1.28
+    nod: 0.83
+    swing: 0.41
+    windPeriod: 2.08
+    entrance: 1.14
+    belt: {x: 156, y: 208}
+    face: {x: 140, y: 71}
+    faceRadius: {x: 28, y: 35}
+    grip: {x: 215, y: 148}
+    tip: {x: 218, y: 28}
+    tail: {x: 214, y: 306}
+    width: 19
+    hand: {x: 62, y: 202}
+    handRadius: {x: 23, y: 21}
+    hair:
+    - start: {x: 128, y: 44}
+      bend: {x: 78, y: 28}
+      end: {x: 13, y: 88}
+      radius: 35
+      amplitude: 6.16
+    cape:
+      start: {x: 124, y: 199}
+      bend: {x: 64, y: 234}
+      end: {x: 8, y: 271}
+      radius: 40
+      amplitude: 4.32
+  - heroName: "姜维"
+    id: 1010
+    period: 3.95
+    lift: 1.72
+    sway: 1.18
+    nod: 0.77
+    swing: 1.3
+    windPeriod: 2.48
+    entrance: 0.97
+    belt: {x: 157, y: 187}
+    face: {x: 155, y: 62}
+    faceRadius: {x: 28, y: 35}
+    grip: {x: 219, y: 151}
+    tip: {x: 241, y: 107}
+    tail: {x: 187, y: 180}
+    width: 22
+    hand: {x: 47, y: 77}
+    handRadius: {x: 32, y: 36}
+    hair:
+    - start: {x: 144, y: 31}
+      bend: {x: 88, y: 27}
+      end: {x: 52, y: 56}
+      radius: 24
+      amplitude: 5.3
+    cape:
+      start: {x: 105, y: 125}
+      bend: {x: 56, y: 195}
+      end: {x: 7, y: 232}
+      radius: 48
+      amplitude: 5.26
+  - heroName: "魏 · 吕布"
+    id: 2001
+    period: 3.65
+    lift: 2.19
+    sway: 1.3
+    nod: 1.05
+    swing: 0.34
+    windPeriod: 2.04
+    entrance: 1.25
+    belt: {x: 147, y: 224}
+    face: {x: 133, y: 72}
+    faceRadius: {x: 29, y: 36}
+    grip: {x: 225, y: 169}
+    tip: {x: 222, y: 37}
+    tail: {x: 221, y: 303}
+    width: 23
+    hand: {x: 86, y: 249}
+    handRadius: {x: 26, y: 23}
+    hair:
+    - start: {x: 115, y: 37}
+      bend: {x: 55, y: 22}
+      end: {x: 10, y: 102}
+      radius: 32
+      amplitude: 5.36
+    - start: {x: 143, y: 40}
+      bend: {x: 177, y: 24}
+      end: {x: 174, y: 85}
+      radius: 24
+      amplitude: -5.42
+    cape:
+      start: {x: 99, y: 172}
+      bend: {x: 38, y: 220}
+      end: {x: 5, y: 286}
+      radius: 43
+      amplitude: 3.95
+  - heroName: "曹操"
+    id: 2002
+    period: 4.25
+    lift: 1.75
+    sway: 0.74
+    nod: 0.62
+    swing: 1.35
+    windPeriod: 3.02
+    entrance: 0.93
+    belt: {x: 169, y: 212}
+    face: {x: 149, y: 72}
+    faceRadius: {x: 27, y: 36}
+    grip: {x: 48, y: 89}
+    tip: {x: 51, y: 45}
+    tail: {x: 44, y: 128}
+    width: 32
+    hand: {x: 216, y: 215}
+    handRadius: {x: 21, y: 21}
+    hair:
+    - start: {x: 143, y: 52}
+      bend: {x: 112, y: 50}
+      end: {x: 92, y: 62}
+      radius: 14
+      amplitude: 3.53
+    cape:
+      start: {x: 185, y: 127}
+      bend: {x: 224, y: 98}
+      end: {x: 250, y: 60}
+      radius: 45
+      amplitude: -4.94
+  - heroName: "夏侯惇"
+    id: 2003
+    period: 3.85
+    lift: 2.01
+    sway: 1.12
+    nod: 0.73
+    swing: 0.65
+    windPeriod: 2.16
+    entrance: 1.1
+    belt: {x: 154, y: 223}
+    face: {x: 138, y: 68}
+    faceRadius: {x: 30, y: 37}
+    grip: {x: 143, y: 137}
+    tip: {x: 87, y: 154}
+    tail: {x: 163, y: 116}
+    width: 25
+    hand: {x: 218, y: 279}
+    handRadius: {x: 21, y: 25}
+    hair:
+    - start: {x: 122, y: 39}
+      bend: {x: 77, y: 24}
+      end: {x: 41, y: 62}
+      radius: 29
+      amplitude: 5.19
+    cape:
+      start: {x: 83, y: 126}
+      bend: {x: 48, y: 198}
+      end: {x: 4, y: 240}
+      radius: 47
+      amplitude: 4.14
+  - heroName: "夏侯渊"
+    id: 2004
+    period: 3.3
+    lift: 2.25
+    sway: 1.36
+    nod: 0.86
+    swing: 0.35
+    windPeriod: 1.92
+    entrance: 1.16
+    belt: {x: 151, y: 226}
+    face: {x: 157, y: 65}
+    faceRadius: {x: 27, y: 35}
+    grip: {x: 39, y: 178}
+    tip: {x: 226, y: 149}
+    tail: {x: 21, y: 187}
+    width: 22
+    hand: {x: 229, y: 75}
+    handRadius: {x: 21, y: 23}
+    hair:
+    - start: {x: 148, y: 37}
+      bend: {x: 93, y: 26}
+      end: {x: 37, y: 67}
+      radius: 31
+      amplitude: 5.47
+    cape:
+      start: {x: 166, y: 193}
+      bend: {x: 202, y: 204}
+      end: {x: 249, y: 197}
+      radius: 35
+      amplitude: -5.08
+  - heroName: "典韦"
+    id: 2005
+    period: 3.15
+    lift: 2.62
+    sway: 1.24
+    nod: 0.93
+    swing: 0.7
+    windPeriod: 1.84
+    entrance: 1.32
+    belt: {x: 160, y: 219}
+    face: {x: 144, y: 83}
+    faceRadius: {x: 27, y: 30}
+    grip: {x: 70, y: 150}
+    tip: {x: 20, y: 33}
+    tail: {x: 121, y: 248}
+    width: 31
+    hand: {x: 217, y: 87}
+    handRadius: {x: 25, y: 25}
+    hair:
+    - start: {x: 131, y: 63}
+      bend: {x: 114, y: 60}
+      end: {x: 99, y: 85}
+      radius: 13
+      amplitude: 2.62
+    cape:
+      start: {x: 176, y: 207}
+      bend: {x: 209, y: 228}
+      end: {x: 252, y: 216}
+      radius: 39
+      amplitude: -3.95
+  - heroName: "许褚"
+    id: 2006
+    period: 3.5
+    lift: 2.4
+    sway: 1.12
+    nod: 0.79
+    swing: 0.28
+    windPeriod: 2.18
+    entrance: 1.28
+    belt: {x: 107, y: 211}
+    face: {x: 144, y: 57}
+    faceRadius: {x: 28, y: 34}
+    grip: {x: 54, y: 78}
+    tip: {x: 208, y: 51}
+    tail: {x: 11, y: 80}
+    width: 27
+    hand: {x: 148, y: 133}
+    handRadius: {x: 31, y: 27}
+    hair:
+    - start: {x: 148, y: 41}
+      bend: {x: 122, y: 19}
+      end: {x: 88, y: 45}
+      radius: 25
+      amplitude: 4.39
+    cape:
+      start: {x: 99, y: 176}
+      bend: {x: 34, y: 228}
+      end: {x: 4, y: 282}
+      radius: 43
+      amplitude: 5.17
+  - heroName: "徐晃"
+    id: 2007
+    period: 4.05
+    lift: 1.67
+    sway: 0.72
+    nod: 0.58
+    swing: 0.49
+    windPeriod: 2.41
+    entrance: 0.95
+    belt: {x: 114, y: 208}
+    face: {x: 124, y: 75}
+    faceRadius: {x: 27, y: 32}
+    grip: {x: 212, y: 93}
+    tip: {x: 184, y: 19}
+    tail: {x: 204, y: 249}
+    width: 30
+    hand: {x: 56, y: 121}
+    handRadius: {x: 25, y: 23}
+    hair:
+    - start: {x: 104, y: 39}
+      bend: {x: 64, y: 47}
+      end: {x: 11, y: 83}
+      radius: 26
+      amplitude: 5.13
+    cape:
+      start: {x: 153, y: 176}
+      bend: {x: 211, y: 208}
+      end: {x: 247, y: 278}
+      radius: 42
+      amplitude: -4.89
+  - heroName: "郭嘉"
+    id: 2008
+    period: 4.65
+    lift: 1.52
+    sway: 0.92
+    nod: 0.69
+    swing: 2.52
+    windPeriod: 2.95
+    entrance: 0.8
+    belt: {x: 177, y: 198}
+    face: {x: 148, y: 53}
+    faceRadius: {x: 27, y: 35}
+    grip: {x: 205, y: 155}
+    tip: {x: 181, y: 105}
+    tail: {x: 217, y: 174}
+    width: 41
+    hand: {x: 58, y: 118}
+    handRadius: {x: 23, y: 30}
+    hair:
+    - start: {x: 136, y: 30}
+      bend: {x: 79, y: 44}
+      end: {x: 24, y: 79}
+      radius: 29
+      amplitude: 5.07
+    cape:
+      start: {x: 84, y: 147}
+      bend: {x: 40, y: 211}
+      end: {x: 8, y: 254}
+      radius: 43
+      amplitude: 4.14
+  - heroName: "张辽"
+    id: 2009
+    period: 3.75
+    lift: 1.85
+    sway: 1.25
+    nod: 0.73
+    swing: 0.38
+    windPeriod: 2.13
+    entrance: 1.08
+    belt: {x: 180, y: 216}
+    face: {x: 171, y: 74}
+    faceRadius: {x: 27, y: 32}
+    grip: {x: 227, y: 193}
+    tip: {x: 223, y: 38}
+    tail: {x: 231, y: 302}
+    width: 20
+    hand: {x: 40, y: 54}
+    handRadius: {x: 33, y: 33}
+    hair:
+    - start: {x: 151, y: 38}
+      bend: {x: 101, y: 25}
+      end: {x: 57, y: 63}
+      radius: 27
+      amplitude: 6.73
+    cape:
+      start: {x: 110, y: 136}
+      bend: {x: 55, y: 211}
+      end: {x: 2, y: 263}
+      radius: 53
+      amplitude: 4.98
+  - heroName: "张郃"
+    id: 2010
+    period: 3.45
+    lift: 2.13
+    sway: 1.44
+    nod: 0.9
+    swing: 1.15
+    windPeriod: 2.27
+    entrance: 1.15
+    belt: {x: 184, y: 200}
+    face: {x: 155, y: 67}
+    faceRadius: {x: 28, y: 33}
+    grip: {x: 77, y: 141}
+    tip: {x: 48, y: 197}
+    tail: {x: 83, y: 112}
+    width: 35
+    hand: {x: 211, y: 84}
+    handRadius: {x: 21, y: 24}
+    hair:
+    - start: {x: 142, y: 37}
+      bend: {x: 121, y: 19}
+      end: {x: 80, y: 60}
+      radius: 22
+      amplitude: 4.84
+    cape:
+      start: {x: 89, y: 109}
+      bend: {x: 35, y: 105}
+      end: {x: 2, y: 148}
+      radius: 49
+      amplitude: 5.17

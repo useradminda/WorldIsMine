@@ -6,6 +6,7 @@ using UnityEngine.UI;
 public class HeroInfoPanel : MonoBehaviour
 {
     [SerializeField] private Transform HeroImgParent;
+    [SerializeField] private HeroPortraitMotion portraitMotion;
     [SerializeField] private TextMeshProUGUI hpText;
     [SerializeField] private Image hpFill;
     [SerializeField] private TextMeshProUGUI attackText;
@@ -47,6 +48,7 @@ public class HeroInfoPanel : MonoBehaviour
         }
 
         HeroImgParent.gameObject.SetActive(true);
+        if (portraitMotion != null) portraitMotion.Show(progress.Config, false);
         RefreshSkillRange();
         RefreshGrowth();
         return true;

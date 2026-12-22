@@ -6274,6 +6274,7 @@ GameObject:
   - component: {fileID: 4477744300777947162}
   - component: {fileID: 794315994734728555}
   - component: {fileID: 1734949199208455614}
+  - component: {fileID: 8620195720114060411}
   m_Layer: 5
   m_Name: HeroImg
   m_TagString: Untagged
@@ -6309,6 +6310,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2273492072600201486}
   m_CullTransparentMesh: 1
+--- !u!114 &8620195720114060411
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2273492072600201486}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48c659dab13a47d4adf32c917f5fbae9, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  portrait: {fileID: 1734949199208455614}
+  settings: {fileID: 11400000, guid: f40118a137d64152a29fd58983238dfc, type: 2}
 --- !u!114 &1734949199208455614
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10797,6 +10812,7 @@ GameObject:
   - component: {fileID: 2161756514365351458}
   - component: {fileID: 3107981406431048531}
   - component: {fileID: 4050980948872756102}
+  - component: {fileID: 8620195720114060412}
   m_Layer: 5
   m_Name: HeroImg
   m_TagString: Untagged
@@ -10832,6 +10848,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4587248623435386678}
   m_CullTransparentMesh: 1
+--- !u!114 &8620195720114060412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4587248623435386678}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48c659dab13a47d4adf32c917f5fbae9, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  portrait: {fileID: 4050980948872756102}
+  settings: {fileID: 11400000, guid: f40118a137d64152a29fd58983238dfc, type: 2}
 --- !u!114 &4050980948872756102
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10919,6 +10949,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   heroIcon: {fileID: 4050980948872756102}
+  portraitMotion: {fileID: 8620195720114060412}
   heroNameText: {fileID: 262399827853907529}
   playerNameText: {fileID: 2843857246722066013}
   levelText: {fileID: 8631890317904014328}
@@ -14113,6 +14144,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   heroIcon: {fileID: 1734949199208455614}
+  portraitMotion: {fileID: 8620195720114060411}
   heroNameText: {fileID: 5281365715834016552}
   playerNameText: {fileID: 1705135914936316789}
   levelText: {fileID: 2801197726140648447}
