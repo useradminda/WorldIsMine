@@ -12,6 +12,21 @@ public class SkillRemoteSkill : SkillLogicBase
         return target != null && (BNormalSkill || target.UnitType != EUnitType.Wall);
     }
 
+    /// <summary>仅普通弓箭在失去目标时保留发射动作。</summary>
+    internal bool IsArrowNormalAttack =>
+        BNormalSkill && FlyObjectCfgConfig.Ins.SearchById(SkillCfg.flyObjectId)?.flyType == "arrow";
+
+    /// <summary>原目标失效时向起手落点发射无伤害箭，返回是否已处理本次普攻。</summary>
+    internal bool TryFireMissedArrow(int originalTargetUid, Vector3 targetPosition)
+    {
+        if (UnitLogic.SearchTarget?.UId == originalTargetUid || !IsArrowNormalAttack)
+            return false;
+
+        FlyObjectFactory.CreateFlyObjectLogic(
+            SkillCfg.flyObjectId, UnitLogic.CurPos, targetPosition, UnitLogic, null, null, this, 0);
+        return true;
+    }
+
     public void CreateStoneFlyObjectAtPosition(Vector3 targetPosition)
     {
         FlyObjectCfg flyObjectCfg = FlyObjectCfgConfig.Ins.SearchById(SkillCfg.flyObjectId);

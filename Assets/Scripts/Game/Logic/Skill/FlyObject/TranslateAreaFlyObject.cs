@@ -34,7 +34,12 @@ public class TranslateAreaFlyObject : FlyObjectLogicBase
         resultIndices.Clear();
         resultUids.Clear();
         mTarPos = tarPos;
-        mFlyObjectGob = UnitViewFactory.CreateGob(flyObjectCfg.prefab, mTarPos, Vector3.zero);
+        // 地面阵法使用固定朝向，阵边与下方传送搜索使用相同半径。
+        mFlyObjectGob = UnitViewFactory.CreateGob(flyObjectCfg.prefab, mTarPos, Vector3.forward);
+        if (mFlyObjectGob.TryGetComponent<BaguaFormation>(out var formation))
+        {
+            formation.Play(skillLogic.SkillCfg.skillArea, liveTime);
+        }
     }
 
     /// <summary>按总额度、士兵消耗、武将消耗的顺序读取三个正整数，旧表留空时沿用原值。</summary>
@@ -138,7 +143,7 @@ public class TranslateAreaFlyObject : FlyObjectLogicBase
         string arrivePrefab = mFlyObjectCfg.arrivePrefab;
         if (arrivePrefab == "")
             return;
-        GameObject arrivePrefabGO = UnitViewFactory.CreateGob(arrivePrefab, pos, Vector3.zero);
+        GameObject arrivePrefabGO = UnitViewFactory.CreateGob(arrivePrefab, pos, Vector3.forward);
         arrivePrefabGO.GetOrAddComponent<RecycleGobComponent>().SetRecycleGobTime(1, arrivePrefab);
     }
 }

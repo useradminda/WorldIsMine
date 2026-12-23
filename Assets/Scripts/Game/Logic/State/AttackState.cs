@@ -23,6 +23,7 @@ public class AttackState : StateBase
     private Vector3 attackDirection;
     private Vector3 attackTargetPosition;
     private bool hasAttackTargetPosition;
+    private int attackTargetUid;
     private readonly List<int> resultUnitIndexList = new List<int>();
     private readonly List<int> targetSearchResultList = new List<int>();
 
@@ -121,6 +122,13 @@ public class AttackState : StateBase
 
         if (!attackEffectPending)
         {
+            return;
+        }
+
+        if (normalSkill is SkillRemoteSkill remoteSkill
+            && remoteSkill.TryFireMissedArrow(attackTargetUid, attackTargetPosition))
+        {
+            attackEffectPending = false;
             return;
         }
 
@@ -307,6 +315,7 @@ public class AttackState : StateBase
         return bestTarget;
     }
 
+    /// <summary>开始普攻并记录起手时的目标和落点，供前摇结束时使用。</summary>
     private void StartNormalAttack()
     {
         if (normalSkill == null || UnitLogic.SearchTarget == null || UnitLogic.SearchTarget.IsDead)
@@ -349,6 +358,7 @@ public class AttackState : StateBase
         attackDirection = UnitLogic.SearchTarget.GetClosestPoint(UnitLogic.CurPos) - UnitLogic.CurPos;
         attackTargetPosition = UnitLogic.SearchTarget.GetClosestPoint(UnitLogic.CurPos);
         hasAttackTargetPosition = IsStoneNormalSkill();
+        attackTargetUid = UnitLogic.SearchTarget.UId;
         attackDirection.y = 0f;
         if (attackDirection.sqrMagnitude <= 0.0001f)
         {
@@ -363,6 +373,7 @@ public class AttackState : StateBase
         }
     }
 
+    /// <summary>到达普攻触发帧时准备结算，弓箭普攻失去目标后仍保留本次射击。</summary>
     private void RequestNormalAttackEffect()
     {
         attackEffectTriggered = true;
@@ -374,7 +385,7 @@ public class AttackState : StateBase
 
         if (effectTarget == null)
         {
-            attackEffectPending = false;
+            attackEffectPending = normalSkill is SkillRemoteSkill remoteSkill && remoteSkill.IsArrowNormalAttack;
             return;
         }
 

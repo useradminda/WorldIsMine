@@ -16,6 +16,7 @@ public class BlackHallFlyObject : FlyObjectLogicBase
     private int nearestIndex = -1;
     private int randomIndex = -1;
 
+    /// <summary>在目标点创建或复用黑洞，让涡盘与当前技能的吸引范围和时长一致。</summary>
     public override void SetFlyObjectInfo(
         FlyObjectCfg flyObjectCfg, Vector3 oriPos, Vector3 tarPos,
         UnitLogicBase atkUnitLogic, List<UnitLogicBase> targetLogicList,
@@ -40,16 +41,18 @@ public class BlackHallFlyObject : FlyObjectLogicBase
             return;
         }
 
-        mTarPos = tarPos;
-        mFlyObjectGob = UnitViewFactory.CreateGob(flyObjectCfg.prefab, mTarPos, Vector3.zero);
+        // 基类已记录固定落点。对象池需要有效朝向，旧粒子预制体没有涡盘组件。
+        mFlyObjectGob = UnitViewFactory.CreateGob(flyObjectCfg.prefab, mTarPos, Vector3.forward);
+        if (mFlyObjectGob.TryGetComponent<GravityVortex>(out var vortex))
+            vortex.Play(skillLogic.SkillCfg.skillArea, liveTime);
     }
 
+    /// <summary>按配置维护黑洞存活时间和目标搜索间隔。</summary>
     public override void FlyObjectUpdate(float dt)
     {
         if (destroyed) return;
         if (mAtkUnitLogic == null || mAtkUnitLogic.IsDead) { Die(); return; }
 
-        if (mFlyObjectGob != null) mFlyObjectGob.transform.position = mTarPos;
         liveTime -= dt;
         if (liveTime <= 0f) { Die(); return; }
 
@@ -63,6 +66,7 @@ public class BlackHallFlyObject : FlyObjectLogicBase
         }
     }
 
+    /// <summary>取回搜索结果，向有效敌人施加牵引。</summary>
     public override void FlyObjectLateUpdate(float dt)
     {
         if (destroyed || !searchPending) return;
@@ -102,6 +106,7 @@ public class BlackHallFlyObject : FlyObjectLogicBase
         }
     }
 
+    /// <summary>沿地面将目标拉向黑洞中心，并记录需要解除牵引的单位。</summary>
     private bool TryPullTarget(UnitLogicBase target)
     {
         Vector3 pullDirection = mTarPos - target.CurPos;
@@ -116,11 +121,13 @@ public class BlackHallFlyObject : FlyObjectLogicBase
         return true;
     }
 
+    /// <summary>战斗清理时提前结束黑洞。</summary>
     public override void ClearForBattle()
     {
         Die();
     }
 
+    /// <summary>解除仍然有效的牵引，回收特效并移除飞行器逻辑。</summary>
     private void Die()
     {
         if (destroyed) return;
