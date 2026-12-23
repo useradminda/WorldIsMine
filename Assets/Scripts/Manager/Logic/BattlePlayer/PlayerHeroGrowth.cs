@@ -137,6 +137,17 @@ public sealed class HeroProgress
             speed += row.speedStarUp;
             skill += row.skillDamageStarUp;
         }
+        // 整星奖励只累计当前配置已解锁的档位，和通用成长相加后统一换算。
+        if (Star > 0)
+        {
+            foreach (HeroStarBonusCfg row in HeroStarBonusCfgConfig.Ins.ConfigDataList)
+            {
+                if (row.heroCfgId != HeroCfgId || row.star < 1 || row.star > Star) continue;
+                hp += row.hpPct;
+                attack += row.atkPct;
+                speed += row.moveSpeedPct;
+            }
+        }
         // 常驻属性只由配置和养成进度决定，战斗单位在出场时复制这些值。
         MaxHp = Config.hp + extraHp + Mathf.RoundToInt(Config.hp * (hp / 100f));
         Attack = Config.atk + extraAttack + Config.atk * (attack / 100f);
