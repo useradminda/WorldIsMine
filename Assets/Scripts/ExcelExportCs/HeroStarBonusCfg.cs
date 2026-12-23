@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-/// <summary>加载整星属性奖励表，供玩家养成数据重算时查询。</summary>
 public class HeroStarBonusCfgConfig
 {
     private static HeroStarBonusCfgConfig ins;
@@ -25,7 +24,6 @@ public class HeroStarBonusCfgConfig
     private List<HeroStarBonusCfg> dataList = new List<HeroStarBonusCfg>();
     public List<HeroStarBonusCfg> ConfigDataList => dataList;
 
-    /// <summary>从流式资源目录读取已导出的奖励数据。</summary>
     private void init()
     {
         string path = Path.Combine(
@@ -36,7 +34,6 @@ public class HeroStarBonusCfgConfig
         dataList = JsonConvert.DeserializeObject<List<HeroStarBonusCfg>>(json);
     }
 
-    /// <summary>按唯一行编号查询一条奖励配置。</summary>
     public HeroStarBonusCfg SearchById(int id)
     {
         for(int i = 0; i < ConfigDataList.Count; i++)
@@ -50,7 +47,6 @@ public class HeroStarBonusCfgConfig
     }
 }
 
-/// <summary>指定整星新增的生命、攻击和移速百分比，供单个武将累计。</summary>
 public class HeroStarBonusCfg
 {
 	public int id;
@@ -59,4 +55,5 @@ public class HeroStarBonusCfg
 	public float hpPct;
 	public float atkPct;
 	public float moveSpeedPct;
+	
 }

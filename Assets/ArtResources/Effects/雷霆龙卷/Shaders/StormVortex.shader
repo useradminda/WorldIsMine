@@ -7,7 +7,7 @@ Shader "WorldIsMine/Effects/StormVortex"
         _Body ("旋风", Color) = (0.94,0.08,0.035,1)
         _Edge ("风刃", Color) = (1,0.46,0.105,1)
         _Arc ("闪电", Color) = (1,0.94,0.68,1)
-        _Speed ("旋转速率", Range(0.2,2)) = 1
+        _Speed ("旋转速率", Range(0.2,20)) = 1
         _Phase ("初始相位", Float) = 0
         _Glow ("高光强度",Range(0,1.5))=1
     }
