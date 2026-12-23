@@ -63,6 +63,12 @@ public sealed class HeroPortraitMotion : BaseMeshEffect
         profile = settings != null && settings.intensity > 0 ? settings.Find(heroId) : null;
         if (profile == null) return;
         regions ??= new Region[(Rows + 1) * (Columns + 1)];
+        FillRegions(regions, profile);
+    }
+
+    /// <summary>按立绘的设计坐标预计算每个顶点的作用范围，供游戏和编辑器共用。</summary>
+    private static void FillRegions(Region[] regions, HeroPortraitSettings.Profile profile)
+    {
         for (int j = 0, k = 0; j <= Rows; j++)
             for (int i = 0; i <= Columns; i++)
                 regions[k++] = new Region(new Vector2(i * Width / Columns, j * Height / Rows), profile);
@@ -88,13 +94,19 @@ public sealed class HeroPortraitMotion : BaseMeshEffect
     public override void ModifyMesh(VertexHelper mesh)
     {
         if (!IsActive() || profile == null || settings == null || portrait.sprite == null || mesh.currentVertCount != 4) return;
+        BuildMesh(mesh, profile, regions, frame, summon, settings.intensity);
+    }
+
+    /// <summary>将原始图片四边形展开为当前帧的变形网格，预览与游戏走同一套计算。</summary>
+    private static void BuildMesh(VertexHelper mesh, HeroPortraitSettings.Profile profile, Region[] regions,
+        int frame, bool summon, float intensity)
+    {
         UIVertex bottom = default, top = default;
         mesh.PopulateUIVertex(ref bottom, 0);
         mesh.PopulateUIVertex(ref top, 2);
         Vector3 span = top.position - bottom.position;
         Vector4 uvSpan = top.uv0 - bottom.uv0;
         Motion motion = new Motion(profile, frame / (float)FrameRate, summon);
-        float intensity = settings.intensity;
         mesh.Clear();
         const int stride = Columns + 1;
         for (int j = 0, k = 0; j <= Rows; j++)
@@ -116,6 +128,40 @@ public sealed class HeroPortraitMotion : BaseMeshEffect
             }
         }
     }
+
+#if UNITY_EDITOR
+    /// <summary>仅在编辑器中提供独立的预览网格，不需要场景、画布或运行中的游戏对象。</summary>
+    public sealed class PreviewGrid : System.IDisposable
+    {
+        public const int Stride = Columns + 1, Fps = FrameRate;
+        public const float SizeX = Width, SizeY = Height;
+        private readonly Region[] samples = new Region[(Rows + 1) * Stride];
+        private readonly VertexHelper vertices = new VertexHelper();
+        private HeroPortraitSettings.Profile current;
+
+        /// <summary>在切换武将或调整草稿时更新作用范围。</summary>
+        public void Bind(HeroPortraitSettings.Profile value)
+        {
+            current = value;
+            FillRegions(samples, current);
+        }
+
+        /// <summary>用完整纹理坐标生成预览，强度为零时显示未变形的原图。</summary>
+        public void Evaluate(Mesh target, float seconds, bool playSummon, float intensity)
+        {
+            vertices.Clear();
+            vertices.AddVert(Vector3.zero, Color.white, Vector2.zero);
+            vertices.AddVert(new Vector3(0, Height), Color.white, Vector2.up);
+            vertices.AddVert(new Vector3(Width, Height), Color.white, Vector2.one);
+            vertices.AddVert(new Vector3(Width, 0), Color.white, Vector2.right);
+            BuildMesh(vertices, current, samples, (int)(seconds * FrameRate), playSummon, intensity);
+            vertices.FillMesh(target);
+        }
+
+        /// <summary>关窗时归还顶点缓存。</summary>
+        public void Dispose() => vertices.Dispose();
+    }
+#endif
 
     /// <summary>本帧共用的呼吸、风和亮相节奏，每次刷新只计算一次三角函数。</summary>
     private readonly struct Motion
