@@ -33,6 +33,19 @@ Shader "WorldIsMine/Effects/原版投石火尾"
                 UNITY_DEFINE_INSTANCED_PROP(float4, _ArcOrigin)
                 UNITY_DEFINE_INSTANCED_PROP(float4, _ArcDelta)
             UNITY_INSTANCING_BUFFER_END(Trail)
+            // 仅在独立拖动时使用。战斗材质仍然只提交原来的三个实例参数。
+            float4 _StandalonePath[13];
+
+            // 回溯粒子出生时的位置，当前帧与最近固定采样之间单独插值。
+            float3 StandalonePosition(float3 head, float elapsed, float fraction)
+            {
+                float u = elapsed * 12 - fraction;
+                if (u < 0)
+                    return lerp(head, _StandalonePath[0].xyz, elapsed * 12 / max(fraction, 0.0001));
+                int index = min(11, (int)u);
+                return lerp(_StandalonePath[index].xyz, _StandalonePath[index + 1].xyz, saturate(u - index));
+            }
+
             struct Input
             {
                 float4 vertex : POSITION;
@@ -59,7 +72,7 @@ Shader "WorldIsMine/Effects/原版投石火尾"
                 // 近乎竖直的投射没有水平进度，用发射时刻恢复发射节奏。
                 if(origin.w==0 && launch.z>0)
                     progress=saturate((_Time.y-launch.x)/launch.z);
-                float age=launch.z>0 ? progress*launch.z : 1.0;
+                float age=launch.z>0 ? progress*launch.z : 1.0 + _Time.y;
                 float layer=v.uv.w;
                 bool smoke=layer==1;
                 float index=v.uv.z-(layer==0?65:0);
@@ -88,6 +101,10 @@ Shader "WorldIsMine/Effects/原版投石火尾"
                     p=origin.xyz+d.xyz*at;
                     p.y+=d.w*(layer==2?4*at*(1-at):sin(UNITY_PI*at));
                     drift=float3(-d.z,0,d.x)*sqrt(origin.w);
+                }
+                else if (launch.z < 0)
+                {
+                    p = StandalonePosition(head, elapsed, launch.w);
                 }
                 p+=drift*elapsed*(smoke?lerp(3,6,rnd.y):lerp(2,5,rnd.y));
                 float size=layer==2?lerp(2.5,5,rnd.z):lerp(smoke?2:3,8,rnd.z);

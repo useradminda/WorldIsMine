@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7967080044986989198}
   - component: {fileID: 381306501466548439}
   - component: {fileID: 2448620829845704860}
+  - component: {fileID: 4873261108321293610}
   m_Layer: 0
   m_Name: "FX_\u706B\u7403\u77F3\u5934"
   m_TagString: Untagged
@@ -83,3 +84,15 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &4873261108321293610
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1942129732344322656}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed83fa37f9094d4dbe741a7b2c128639, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:

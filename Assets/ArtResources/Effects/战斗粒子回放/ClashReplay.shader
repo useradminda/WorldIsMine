@@ -53,11 +53,13 @@ Shader "WorldIsMine/Effects/原版随机飞星"
                 UNITY_SETUP_INSTANCE_ID(v);
                 Output o=(Output)0;
                 float4 launch=UNITY_ACCESS_INSTANCED_PROP(Hit,_HitLaunch);
-                float age=launch.z>0 ? max(0,_Time.y-launch.x) : .12;
+                // 场景中独立摆放时循环预览，战斗中仍只播放一次。
+                float cycle = floor(_Time.y / .85);
+                float age=launch.z>0 ? max(0,_Time.y-launch.x) : _Time.y-cycle*.85;
                 float slot=v.uv.z,layer=v.uv.w;
                 float seed=frac((slot+1)*.1031+launch.y);
                 seed*=seed+33.33;
-                float variant=launch.z>0 ? floor(16*frac(seed*(seed+seed))) : 0;
+                float variant=launch.z>0 ? floor(16*frac(seed*(seed+seed))) : fmod(cycle,16.0);
                 float2 pixel=float2(min(age*100,65),(slot+29*variant)*6);
                 float4 color=ReadRow(pixel,4);
                 if(age>=.65 || color.a<=0)

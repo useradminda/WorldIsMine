@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8413252822139419551}
   - component: {fileID: 8425192242971966612}
   - component: {fileID: 850726532271130278}
+  - component: {fileID: 4873261108321293610}
   m_Layer: 0
   m_Name: "V1_FX_\u6295\u77F3\u8F66\u6295\u77F3"
   m_TagString: Untagged
@@ -231,3 +232,15 @@ Transform:
   m_Father: {fileID: 8413252822139419551}
   m_RootOrder: -2
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4873261108321293610
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 45868844182068081}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed83fa37f9094d4dbe741a7b2c128639, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
