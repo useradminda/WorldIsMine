@@ -21,11 +21,10 @@ Shader "WorldIsMine/Effects/火球石头/熔岩飞石"
             #pragma vertex FireVertex
             #pragma fragment FireColor
             #pragma multi_compile_instancing
+            #pragma shader_feature_local _ BOULDER_TRAIL
             #include "UnityCG.cginc"
 
-            UNITY_INSTANCING_BUFFER_START(BoulderData)
-                UNITY_DEFINE_INSTANCED_PROP(float4, _BoulderLaunch)
-            UNITY_INSTANCING_BUFFER_END(BoulderData)
+            #include "../../飞石拖尾/着色器/BoulderTrail.cginc"
             sampler2D _Flow;
             half4 _Hot, _Flame;
             half _Strength;
@@ -93,7 +92,11 @@ Shader "WorldIsMine/Effects/火球石头/熔岩飞石"
                 }
                 else
                 {
+                    #if defined(BOULDER_TRAIL)
+                    float lengthScale=1;
+                    #else
                     float lengthScale=0.025+0.975*saturate(age*3.85);
+                    #endif
                     float end=0;
                     float2 spread=0;
                     float width=0;
@@ -123,8 +126,12 @@ Shader "WorldIsMine/Effects/火球石头/熔岩飞石"
                         width=x*(.048+.085*c)*(1-.75*u);
                         o.detail.xy=float2(appear*sin(life*3.141593),c);
                     }
+                    #if defined(BOULDER_TRAIL)
+                    p+=BoulderTrailOffset(end/16.7,clock,view,width,spread,o.detail.x);
+                    #else
                     p+=mul((float3x3)UNITY_MATRIX_MV,float3(spread,-end));
                     p+=side*width+down*(end*end*.006);
+                    #endif
                 }
                 o.pos=mul(UNITY_MATRIX_P,float4(p,1));
                 return o;

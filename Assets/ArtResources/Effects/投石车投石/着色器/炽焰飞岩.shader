@@ -21,11 +21,10 @@ Shader "WorldIsMine/Effects/投石车投石/炽焰飞岩"
             #pragma vertex SiegeVertex
             #pragma fragment SiegeColor
             #pragma multi_compile_instancing
+            #pragma shader_feature_local _ BOULDER_TRAIL
             #include "UnityCG.cginc"
 
-            UNITY_INSTANCING_BUFFER_START(BoulderData)
-                UNITY_DEFINE_INSTANCED_PROP(float4, _BoulderLaunch)
-            UNITY_INSTANCING_BUFFER_END(BoulderData)
+            #include "../../飞石拖尾/着色器/BoulderTrail.cginc"
             sampler2D _Flow;
             half4 _Hot, _Flame;
             half _Strength;
@@ -122,9 +121,13 @@ Shader "WorldIsMine/Effects/投石车投石/炽焰飞岩"
                         end=u*10.15;
                         width=x*(2.46-1.26*u)+.34*sin(9*u-13*t)*u;
                     }
+                    #if defined(BOULDER_TRAIL)
+                    p+=BoulderTrailOffset(end/10.15,launch,view,width,offset,o.detail.x);
+                    #else
                     end*=rise;
                     p+=mul((float3x3)UNITY_MATRIX_MV,float3(offset,-end))+side*width;
                     p-=UNITY_MATRIX_V._m01_m11_m21*(end*end*.020);
+                    #endif
                 }
                 o.pos=mul(UNITY_MATRIX_P,float4(p,1));
                 return o;
