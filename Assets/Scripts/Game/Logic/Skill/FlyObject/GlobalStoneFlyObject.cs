@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class GlobalStoneFlyObject : FlyObjectLogicBase
@@ -39,6 +38,7 @@ public class GlobalStoneFlyObject : FlyObjectLogicBase
         arrived = false;
 
         mFlyObjectGob = UnitViewFactory.CreateGob(mFlyObjectCfg.prefab, oriPos, tarPos - oriPos);
+        BoulderArc.Bind(mFlyObjectGob.transform, oriPos, tarPos, ArcHeight, flyDuration);
         UpdateFlyTransform(oriPos, tarPos - oriPos);
     }
 
@@ -46,10 +46,6 @@ public class GlobalStoneFlyObject : FlyObjectLogicBase
     {
         launchDelay = Mathf.Max(0f, delay);
         launched = launchDelay <= 0f;
-        if (launched)
-        {
-
-        }
         if (mFlyObjectGob != null)
         {
             mFlyObjectGob.SetActive(launched);
@@ -59,6 +55,8 @@ public class GlobalStoneFlyObject : FlyObjectLogicBase
     public void SetFlyDuration(float duration)
     {
         flyDuration = Mathf.Max(0.2f, duration);
+        if (mFlyObjectGob != null)
+            BoulderArc.Bind(mFlyObjectGob.transform, mOriPos, mTarPos, ArcHeight, flyDuration);
         if (mFlyObjectCfg.liveTime <= 0f)
         {
             maxFlyTime = flyDuration + 1f;

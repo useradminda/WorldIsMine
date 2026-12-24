@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 7967080044986989198}
   - component: {fileID: 381306501466548439}
   - component: {fileID: 2448620829845704860}
-  - component: {fileID: 3524132594111106678}
   m_Layer: 0
   m_Name: "FX_\u706B\u7403\u77F3\u5934"
   m_TagString: Untagged
@@ -28,7 +27,7 @@ Transform:
   m_GameObject: {fileID: 1942129732344322656}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 10.82, z: -4.44}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -41,7 +40,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1942129732344322656}
-  m_Mesh: {fileID: 4300000, guid: 3c37b78d50cc2c54db9737f2d6e26e76, type: 2}
+  m_Mesh: {fileID: 4300000, guid: b8b77786d70c8244fa8f791d396d5ef3, type: 2}
 --- !u!23 &2448620829845704860
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -62,7 +61,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 5cd9a72b11604709904323e45ff00ebb, type: 2}
+  - {fileID: 2100000, guid: c490cfb6ca1e4c35820869a95c38110c, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -84,18 +83,3 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &3524132594111106678
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1942129732344322656}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 01bdc377f78443e19b77cb916206cdb4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  duration: 0.25
-  jumpSpeed: 500
-  maxLength: 23

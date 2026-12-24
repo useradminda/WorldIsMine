@@ -8,7 +8,9 @@ public class StoneFlyObject : FlyObjectLogicBase
     public override void SetFlyObjectInfo(FlyObjectCfg flyObjectCfg, Vector3 oriPos, Vector3 tarPos, UnitLogicBase atkUnitLogic, List<UnitLogicBase> targetLogicList, UnitLogicBase searchTargetUnit, SkillLogicBase skillLogic, int attackDamage, int flyUIndex)
     {
         base.SetFlyObjectInfo(flyObjectCfg, oriPos, tarPos, atkUnitLogic, targetLogicList, searchTargetUnit, skillLogic, attackDamage, flyUIndex);
-        mFlyObjectGob = UnitViewFactory.CreateGob(flyObjectCfg.prefab, tarPos, Vector3.zero);
+        // 从发射点出池，防止第一帧在目标处闪现。
+        Vector3 direction = tarPos - oriPos;
+        mFlyObjectGob = UnitViewFactory.CreateGob(flyObjectCfg.prefab, oriPos, direction.sqrMagnitude > 0.0001f ? direction : Vector3.forward);
         int targetIndex = searchTargetUnit != null ? searchTargetUnit.Index : -1;
         int targetUid = searchTargetUnit != null ? searchTargetUnit.UId : -1;
         ProjectileJobManager.Instance.SpawnProjectile(atkUnitLogic.Index, targetIndex, oriPos, tarPos, mFlyObjectCfg.speed, targetUid, attackDamage, flyUIndex, mFlyObjectGob.transform, flyObjectCfg.flyType);

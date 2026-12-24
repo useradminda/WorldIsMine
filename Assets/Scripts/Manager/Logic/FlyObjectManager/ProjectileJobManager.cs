@@ -111,7 +111,15 @@ public class ProjectileJobManager : Singleton<ProjectileJobManager>, IManager
                 };
 
             projectileTransformsDic.Add(flyUIndex, flyTrans);
-            flyTrans.position = targetPosition;
+            if (flyType == "stone")
+            {
+                flyTrans.position = startPosition;
+                BoulderArc.Bind(flyTrans, startPosition, targetPosition, arcHeight, totalTime);
+            }
+            else
+            {
+                flyTrans.position = targetPosition;
+            }
             if (math.lengthsq(direction) > 0.0001f)
             {
                 flyTrans.rotation = Quaternion.LookRotation(direction);
