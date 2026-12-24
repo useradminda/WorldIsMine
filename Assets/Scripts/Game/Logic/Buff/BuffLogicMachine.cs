@@ -29,22 +29,21 @@ public class BuffLogicMachine
         return false;
     }
 
-    public bool AddBuff(BuffLogicBase buffLogic, float duration = -1f)
+    /// <summary>同一状态的多段命中直接刷新计时，避免重复分配逻辑对象和挂载特效。</summary>
+    public bool AddBuff(UnitLogicBase unit, int buffCfgId, float duration = -1f)
     {
-        if (buffLogic == null)
-        {
-            return false;
-        }
-
         for (int i = 0; i < buffList.Count; i++)
         {
-            if (buffList[i].CfgId == buffLogic.CfgId)
+            if (buffList[i].CfgId == buffCfgId)
             {
                 buffList[i].Refresh(duration);
                 return true;
             }
         }
 
+        BuffLogicBase buffLogic = BuffLogicFactory.Create(buffCfgId, unit, this);
+        if (buffLogic == null)
+            return false;
         buffList.Add(buffLogic);
         buffLogic.Refresh(duration);
         buffLogic.Enter();

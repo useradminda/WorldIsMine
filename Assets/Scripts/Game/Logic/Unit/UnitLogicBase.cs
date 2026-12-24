@@ -142,6 +142,9 @@ public class UnitLogicBase
     public long SoldierHudGroupId => soldierHudGroupId;
 
     private float logicRatio = 1;
+    // 感电单独控制行动，期间加减速仍正常计时，解除后保留剩余的速度修正。
+    private bool electrocuted;
+    private bool pausedStateThisFrame;
 
     private int heroKillCount;
     private int heroUnitKillCount;
@@ -158,7 +161,7 @@ public class UnitLogicBase
     {
         get
         {
-            if (logicRatio <= 0f)
+            if (electrocuted || logicRatio <= 0f)
                 return 0f;
             return logicRatio;
         }
@@ -318,7 +321,10 @@ public class UnitLogicBase
                 Debug.LogError("UnitLogicBase Agent missing.");
                 return;
             }
-            stateMachine.UpdateState(dt);
+            // 成对暂停状态更新和延迟结算，防止解除当帧使用上次的搜索结果。
+            pausedStateThisFrame = electrocuted;
+            if (!pausedStateThisFrame)
+                stateMachine.UpdateState(dt);
             ApplyExternalPull(dt);
             if (buffLogicMachine != null)
             {
@@ -345,7 +351,8 @@ public class UnitLogicBase
     {
         if (UnitType == EUnitType.Solider && stateMachine != null)
         {
-            stateMachine.LateUpdateState(dt);
+            if (!pausedStateThisFrame)
+                stateMachine.LateUpdateState(dt);
             ClampAgentInsideRvoBorder();
             ClampAgentOutsideEnemyWall();
         }
@@ -603,6 +610,21 @@ public class UnitLogicBase
         Agenter.prefVelocity = forward * Prop.MaxSpeed * LogicRatio;
     }
 
+    /// <summary>切换完全麻痹，立即停住已有速度，保留当前移动和攻击状态。</summary>
+    public void SetElectrocuted(bool active)
+    {
+        electrocuted = active;
+        if (agenter == null || !agenter.navigationEnabled)
+            return;
+        agenter.maxSpeed = agenter.saveMaxSpeed * LogicRatio;
+        if (active)
+        {
+            agenter.prefVelocity = Vector3.zero;
+            agenter.velocity = Vector3.zero;
+        }
+    }
+
+    /// <summary>只允许存活的战斗单位附加或刷新状态。</summary>
     public bool AddBuff(int buffCfgId, float duration = -1f)
     {
         if (IsDead || UnitType != EUnitType.Solider)
@@ -610,11 +632,7 @@ public class UnitLogicBase
             return false;
         }
 
-        BuffLogicBase buffLogic = BuffLogicFactory.Create(
-            buffCfgId,
-            this,
-            buffLogicMachine);
-        return buffLogicMachine.AddBuff(buffLogic, duration);
+        return buffLogicMachine.AddBuff(this, buffCfgId, duration);
     }
 
     public void RefreshBuffColorBlink()

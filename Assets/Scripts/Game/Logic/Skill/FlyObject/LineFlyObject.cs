@@ -10,13 +10,23 @@ public class LineFlyObject : FlyObjectLogicBase
     private bool damagePending;
     private Vector3 moveForward = Vector3.zero;
     private Vector3 curPos = Vector3.zero;
+    private Vector3 originalEffectScale;
+
+    /// <summary>按技能倍率缩放直线飞行特效，实际伤害半径仍取技能表的伤害范围。</summary>
     public override void SetFlyObjectInfo(FlyObjectCfg flyObjectCfg, Vector3 oriPos, Vector3 tarPos, UnitLogicBase atkUnitLogic, List<UnitLogicBase> targetLogicList, UnitLogicBase searchTargetUnit, SkillLogicBase skillLogic, int attackDamage, int uIndex)
     {
         base.SetFlyObjectInfo(flyObjectCfg, oriPos, tarPos, atkUnitLogic, targetLogicList, searchTargetUnit, skillLogic, attackDamage, uIndex);
         curPos = oriPos;
         moveForward = (tarPos - oriPos).normalized;
-        if(flyObjectCfg.prefab != "")
-           mFlyObjectGob = UnitViewFactory.CreateGob(flyObjectCfg.prefab, curPos, moveForward);
+        if (!string.IsNullOrEmpty(flyObjectCfg.prefab))
+        {
+            mFlyObjectGob = UnitViewFactory.CreateGob(flyObjectCfg.prefab, curPos, moveForward);
+            Transform effect = mFlyObjectGob.transform;
+            originalEffectScale = effect.localScale;
+            float scale = skillLogic.SkillCfg.effectScale;
+            if (scale > 0f && scale != 1f)
+                effect.localScale = originalEffectScale * scale;
+        }
 
         liveTime = flyObjectCfg.liveTime;
         damageClipTime = flyObjectCfg.damClipTime;
@@ -102,10 +112,18 @@ public class LineFlyObject : FlyObjectLogicBase
         DamageEnemyWallInArea(curPos, mSkillLogic.SkillCfg.skillArea);
     }
 
+    /// <summary>正常结束与中途清场都先恢复原缩放，避免对象池串用不同星级的大小。</summary>
+    public override void ClearForBattle()
+    {
+        if (mFlyObjectGob)
+            mFlyObjectGob.transform.localScale = originalEffectScale;
+        base.ClearForBattle();
+    }
+
+    /// <summary>到期后注销飞行器并归还特效。</summary>
     private void die()
     {
         UnitFactory.RemoveFlyObjectLogic(this);
-        if (mFlyObjectGob)
-           UnitViewFactory.RemoveGob(mFlyObjectCfg.prefab, mFlyObjectGob);
+        ClearForBattle();
     }
 }

@@ -71,5 +71,6 @@ public class SkillCfg
 	public string skillParam;
 	public string moviePath;
 	public string movieDes;
+	public float effectScale;
 	
 }

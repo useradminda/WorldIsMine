@@ -27,7 +27,8 @@ public abstract class BuffLogicBase
 
     public abstract void Enter();
 
-    public void PlayEnterEffect()
+    /// <summary>默认按配置时间播放入场特效，持续挂载的状态可自行管理回收。</summary>
+    public virtual void PlayEnterEffect()
     {
         if (mUnitLogic == null || mUnitLogic.UnitView == null || BuffCfg == null
             || string.IsNullOrWhiteSpace(BuffCfg.enterBuffEff))
