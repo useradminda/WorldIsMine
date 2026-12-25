@@ -10,6 +10,7 @@ public class BuffDefine
         DeathSave = 5,
         LastStand = 6,
         CounterSpiral = 7,
+        Taunt = 8,
         CallSoldier = 108,
     }
 }

@@ -3,10 +3,12 @@ using UnityEngine;
 public static class BuffLogicFactory
 {
 
+    /// <summary>按配置创建状态，仅为嘲讽等需要目标来源的状态绑定来源单位。</summary>
     public static BuffLogicBase Create(
         int buffCfgId,
         UnitLogicBase unitLogic,
-        BuffLogicMachine buffLogicMachine)
+        BuffLogicMachine buffLogicMachine,
+        UnitLogicBase source = null)
     {
         BuffCfg buffCfg = BuffCfgConfig.Ins.SearchById(buffCfgId);
         if (buffCfg == null)
@@ -32,6 +34,9 @@ public static class BuffLogicFactory
                 return new LastStandBuffLogic(unitLogic, buffLogicMachine, buffCfgId);
             case BuffDefine.EBuffType.CounterSpiral:
                 return new CounterSpiralBuffLogic(unitLogic, buffLogicMachine, buffCfgId);
+            case BuffDefine.EBuffType.Taunt:
+                return TauntBuffLogic.CanApply(unitLogic, source)
+                    ? new TauntBuffLogic(unitLogic, buffLogicMachine, buffCfgId, source) : null;
             case BuffDefine.EBuffType.CallSoldier:
                 return new CallSoldierBuffLogic(unitLogic, buffLogicMachine, buffCfgId);
             default:

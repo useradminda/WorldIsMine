@@ -51,6 +51,7 @@ public class HeroStarBonusCfg
 {
 	public int id;
 	public int heroCfgId;
+	public string heroName;
 	public int star;
 	public float hpPct;
 	public float atkPct;

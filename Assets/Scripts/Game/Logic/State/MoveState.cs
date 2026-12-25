@@ -49,16 +49,29 @@ public class MoveState : StateBase
         UnitLogic.AgentMoveForward(escapeDirection);
     }
 
+    /// <summary>优先追击嘲讽来源；未受嘲讽时仍按普通搜索结果和城墙规则选敌。</summary>
     public override void LateUpdateState(float dt)
     {
-        if (UnitLogic.IsDead || searchReqIndex < 0)
+        if (UnitLogic.IsDead)
         {
             return;
         }
 
-        MapCellManager.Instance.GetResult(searchReqIndex, searchResultList, ref nearestIndex, ref randomIndex);
-        searchReqIndex = -1;
-        UnitLogicBase target = FindReachableUnitTarget();
+        UnitLogicBase target = UnitLogic.TauntTarget;
+        if (target != null)
+        {
+            searchReqIndex = -1;
+            if (UnitLogic.IsTargetBlockedByEnemyWall(target))
+                return;
+        }
+        else
+        {
+            if (searchReqIndex < 0)
+                return;
+            MapCellManager.Instance.GetResult(searchReqIndex, searchResultList, ref nearestIndex, ref randomIndex);
+            searchReqIndex = -1;
+            target = FindReachableUnitTarget();
+        }
         if (target == null || target.IsDead || target.CampType == UnitLogic.CampType)
         {
             target = UnitManager.Instance.GetOtherWallLogic(UnitLogic.CampType);
@@ -237,9 +250,10 @@ public class MoveState : StateBase
         return right * sideSign;
     }
 
+    /// <summary>锁定嘲讽来源期间不提交额外的最近目标搜索。</summary>
     private void RequestTargetSearch()
     {
-        if (UnitLogic.NormalSkill == null || searchReqIndex >= 0)
+        if (UnitLogic.NormalSkill == null || searchReqIndex >= 0 || UnitLogic.TauntTarget != null)
         {
             return;
         }
@@ -255,8 +269,12 @@ public class MoveState : StateBase
         }
     }
 
+    /// <summary>进入攻击距离后选择技能，嘲讽期间直接使用普攻。</summary>
     private bool HasReadySkillInRange(UnitLogicBase target)
     {
+        if (UnitLogic.TauntTarget != null)
+            return false;
+
         for (int i = 0; i < UnitLogic.SkillList.Count; i++)
         {
             SkillLogicBase skill = UnitLogic.SkillList[i];
@@ -270,8 +288,12 @@ public class MoveState : StateBase
         return false;
     }
 
+    /// <summary>检查移动中可释放的技能，嘲讽期间禁止主动增益和无目标施法。</summary>
     private bool HasReadySkillWithoutTarget()
     {
+        if (UnitLogic.TauntTarget != null)
+            return false;
+
         for (int i = 0; i < UnitLogic.SkillList.Count; i++)
         {
             SkillLogicBase skill = UnitLogic.SkillList[i];

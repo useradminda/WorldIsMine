@@ -327,11 +327,13 @@ public class UnitView : IView
         }
     }
 
-    public void PlayEffect(string prefabName, Vector3 pos, float time)
+    /// <summary>在指定位置播放状态特效，每次取出都设置尺寸以免继承上次的星级缩放。</summary>
+    public void PlayEffect(string prefabName, Vector3 pos, float time, float scale = 1f)
     {
         if (prefabName == "")
             return;
         GameObject go = UnitViewFactory.CreateGob(prefabName, pos, transform.forward);
+        go.transform.localScale = Vector3.one * scale;
         go.GetOrAddComponent<RecycleGobComponent>().SetRecycleGobTime(time, prefabName);
     }
 
@@ -354,22 +356,24 @@ public class UnitView : IView
         go.GetOrAddComponent<RecycleGobComponent>().SetRecycleGobTime(time, prefabName);
     }
 
-    public void PlayNoAttachEffect(string prefabName, float time)
+    /// <summary>播放脱离单位的特效，登记定时回收并返回本次实例供技能调整。</summary>
+    public GameObject PlayNoAttachEffect(string prefabName, float time)
     {
         if (string.IsNullOrWhiteSpace(prefabName))
         {
-            return;
+            return null;
         }
 
         GameObject go = UnitViewFactory.CreateGob(prefabName, transform.position, transform.forward);
         if (go == null)
         {
-            return;
+            return null;
         }
 
         go.transform.position = transform.position;
         go.transform.rotation = transform.rotation.normalized;
         go.GetOrAddComponent<RecycleGobComponent>().SetRecycleGobTime(time, prefabName);
+        return go;
     }
 
     public void SetForwardForce(Vector3 foward)
@@ -443,6 +447,7 @@ public class UnitView : IView
         transform.rotation = transQ;
     }
 
+    /// <summary>按原有的器械、冰冻和技能死亡方式规则选择死亡表现。</summary>
     private void enterDie(string dieType, Vector3 beHitPoint, bool wasFrozen = false)
     {
         DieBaseComponent dieComp;

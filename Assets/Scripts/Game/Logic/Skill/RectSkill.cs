@@ -3,35 +3,53 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
+/// <summary>结算正前方矩形伤害，可按配置击退受击后存活的敌军。</summary>
 public class RectSkill : SkillLogicBase
 {
     private readonly HashSet<int> damagedUnitIndices = new HashSet<int>();
     private Vector3 castForward = Vector3.forward;
-    private float rectWidth;
-    private float rectLength;
-    private bool paramLogged;
+    private Vector3 castRight;
+    private readonly float rectWidth;
+    private readonly float rectLength;
+    private readonly float knockbackDistance;
+    private readonly float knockbackDuration;
+    private readonly bool validRect;
 
+    /// <summary>创建技能时读取一次矩形尺寸和可选的击退参数。</summary>
     public RectSkill(UnitLogicBase unitLogic, SkillCfg skillCfg) : base(unitLogic, skillCfg)
     {
+        string[] values = (skillCfg.skillParam ?? string.Empty)
+            .Split(new[] { ',', '|', ';', '/', ' ', '_' }, StringSplitOptions.RemoveEmptyEntries);
+        validRect = (values.Length == 2 || values.Length == 4)
+            && TryReadPositive(values[0], out rectLength)
+            && TryReadPositive(values[1], out rectWidth)
+            && (values.Length == 2 || (TryReadPositive(values[2], out knockbackDistance)
+                && TryReadPositive(values[3], out knockbackDuration)));
+        if (!validRect)
+            Debug.LogError($"矩形技能参数应为：长度,宽度 或 长度,宽度,击退距离,击退秒数，技能编号={skillCfg.id}");
     }
 
     public override bool RequiresAreaSearch => false;
 
-    public override void OnSkillDoEffect(UnitLogicBase target, List<int> resultUnitIndexList)
+    /// <summary>只调整龙形刀气的长宽和方向，脚下的释放特效沿用原尺寸。</summary>
+    protected override void ConfigureStartEffect(GameObject effect)
     {
-        ExecuteRectEffect();
+        if (validRect && effect.TryGetComponent<CrimsonTideCast>(out var tide))
+            tide.FitRectangle(rectLength, rectWidth, GetCastForward());
     }
 
-    private void ExecuteRectEffect()
+    /// <summary>延迟攻击沿用起手目标，目标已失效时仍朝起手落点结算。</summary>
+    public override void OnSkillDoEffect(UnitLogicBase target, List<int> resultUnitIndexList)
     {
-        if (!TryParseRect(out rectLength, out rectWidth))
+        if (!validRect)
         {
             return;
         }
 
-        castForward = GetCastForward();
-        castForward.y = 0f;
-        castForward.Normalize();
+        castForward = SkillCfg.trigerSkillTime > 0f
+            ? GetCastForward(target != null ? target.GetClosestPoint(UnitLogic.CurPos) : DelayedTargetPosition)
+            : GetCastForward();
+        castRight = Vector3.Cross(Vector3.up, castForward);
         damagedUnitIndices.Clear();
 
         int attackDamage = GetAttackDamageSnapshot();
@@ -45,6 +63,7 @@ public class RectSkill : SkillLogicBase
         TryDamageTarget(UnitManager.Instance.GetOtherWallLogic(UnitLogic.CampType), attackDamage);
     }
 
+    /// <summary>每个命中目标只结算一次，保命效果生效后再判断是否击退。</summary>
     private void TryDamageTarget(UnitLogicBase target, int attackDamage)
     {
         if (target == null || target.IsDead || target.CampTypeInt == UnitLogic.CampTypeInt
@@ -56,8 +75,7 @@ public class RectSkill : SkillLogicBase
         Vector3 offset = target.GetClosestPoint(UnitLogic.CurPos) - UnitLogic.CurPos;
         offset.y = 0f;
         float forwardDistance = Vector3.Dot(offset, castForward);
-        Vector3 right = Vector3.Cross(Vector3.up, castForward).normalized;
-        float sideDistance = Vector3.Dot(offset, right);
+        float sideDistance = Vector3.Dot(offset, castRight);
         if (forwardDistance < 0f || forwardDistance > rectLength
             || Mathf.Abs(sideDistance) > rectWidth * 0.5f)
         {
@@ -72,16 +90,23 @@ public class RectSkill : SkillLogicBase
             target.UId,
             SkillCfg.dieType,
             target.CurPos);
+        if (knockbackDistance > 0f && !target.IsDead && target.UnitType == EUnitType.Solider)
+        {
+            // 按命中时攻击者指向受击者的水平方向击退，位置重合时沿用出招方向。
+            Vector3 direction = offset.normalized;
+            if (direction == Vector3.zero)
+                direction = castForward;
+            target.StartKnockback(direction * knockbackDistance, knockbackDuration);
+        }
         ApplyBuffs(target);
     }
 
-    private Vector3 GetCastForward()
+    /// <summary>优先使用本次技能的落点，即时攻击沿用当前索敌方向。</summary>
+    private Vector3 GetCastForward(Vector3? aimPosition = null)
     {
-        Vector3 direction = UnitLogic.TargetForward;
-        if (UnitLogic.SearchTarget != null && !UnitLogic.SearchTarget.IsDead)
-        {
-            direction = UnitLogic.SearchTarget.GetClosestPoint(UnitLogic.CurPos) - UnitLogic.CurPos;
-        }
+        Vector3 direction = aimPosition.HasValue
+            ? aimPosition.Value - UnitLogic.CurPos
+            : UnitLogic.TargetForward;
 
         direction.y = 0f;
         if (direction.sqrMagnitude <= 0.0001f && UnitLogic.UnitView != null)
@@ -97,27 +122,10 @@ public class RectSkill : SkillLogicBase
         return direction.normalized;
     }
 
-    private bool TryParseRect(out float length, out float width)
+    /// <summary>按配置表使用的小数点格式读取有限正数。</summary>
+    private static bool TryReadPositive(string text, out float value)
     {
-        length = 0f;
-        width = 0f;
-        string[] values = (SkillCfg != null ? SkillCfg.skillParam : string.Empty)
-            .Split(new[] { ',', '|', ';', '/', ' ', '_' }, StringSplitOptions.RemoveEmptyEntries);
-        if (values.Length != 2
-            || !float.TryParse(values[0], NumberStyles.Float, CultureInfo.InvariantCulture, out length)
-            || !float.TryParse(values[1], NumberStyles.Float, CultureInfo.InvariantCulture, out width)
-            || width <= 0f || length <= 0f
-            || float.IsNaN(width) || float.IsNaN(length)
-            || float.IsInfinity(width) || float.IsInfinity(length))
-        {
-            if (!paramLogged)
-            {
-                Debug.LogError($"矩形技能 skillParam 配置无效，格式应为：前方长度,宽度，SkillId={SkillCfg?.id}");
-                paramLogged = true;
-            }
-            return false;
-        }
-
-        return true;
+        return float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value)
+            && value > 0f && !float.IsInfinity(value);
     }
 }

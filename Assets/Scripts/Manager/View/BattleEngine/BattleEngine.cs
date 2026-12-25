@@ -452,13 +452,18 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         CreateUnitInternal(cfgId, campType, spawnPoints.Count, true, true, Vector3.zero, spawnForward, spawnPoints, null);
     }
 
-    public void CreateReinforcementUnits(int cfgId, ECampType campType, List<Vector3> spawnPoints, Vector3 spawnForward, BattlePlayer ownerPlayer)
+    /// <summary>按指定点创建援军，每名新建或复用的援军完成出场后执行本次召唤的回调。</summary>
+    public void CreateReinforcementUnits(int cfgId, ECampType campType, List<Vector3> spawnPoints, Vector3 spawnForward,
+        BattlePlayer ownerPlayer, Action<UnitLogicBase> onSpawned = null)
     {
-        CreateUnitInternal(cfgId, campType, spawnPoints.Count, true, true, Vector3.zero, spawnForward, spawnPoints, ownerPlayer);
+        CreateUnitInternal(cfgId, campType, spawnPoints.Count, true, true, Vector3.zero, spawnForward, spawnPoints, ownerPlayer,
+            onReinforcementSpawned: onSpawned);
     }
 
+    /// <summary>普通士兵沿用排队规则，援军直接按圈生成。</summary>
     private void CreateUnitInternal(int cfgId, ECampType campType, int count, bool isReinforcement,
-        bool hasSpawnPoint, Vector3 spawnPoint, Vector3 spawnForward, List<Vector3> spawnPoints = null, BattlePlayer ownerPlayer = null, long soldierHudGroupId = 0)
+        bool hasSpawnPoint, Vector3 spawnPoint, Vector3 spawnForward, List<Vector3> spawnPoints = null, BattlePlayer ownerPlayer = null,
+        long soldierHudGroupId = 0, Action<UnitLogicBase> onReinforcementSpawned = null)
     {
         if (battleFinished == true)
             return;
@@ -491,11 +496,22 @@ public class BattleEngine : MonoSingleton<BattleEngine>
             }
         }
 
-        CreateAvailableUnits(cfgId, campType, count, isReinforcement, hasSpawnPoint, spawnPoint, spawnForward, spawnPoints, ownerPlayer, soldierHudGroupId);
+        CreateAvailableUnits(cfgId, campType, count, isReinforcement, hasSpawnPoint, spawnPoint, spawnForward, spawnPoints, ownerPlayer,
+            soldierHudGroupId, onReinforcementSpawned);
     }
 
+    /// <summary>保留原有等待队列的创建接口，队列出兵不附加召唤技能的状态。</summary>
     private int CreateAvailableUnits(int cfgId, ECampType campType, int count, bool isReinforcement,
-        bool hasSpawnPoint, Vector3 spawnPoint, Vector3 spawnForward, List<Vector3> spawnPoints = null, BattlePlayer ownerPlayer = null, long soldierHudGroupId = 0)
+        bool hasSpawnPoint, Vector3 spawnPoint, Vector3 spawnForward, List<Vector3> spawnPoints, BattlePlayer ownerPlayer, long soldierHudGroupId)
+    {
+        return CreateAvailableUnits(cfgId, campType, count, isReinforcement, hasSpawnPoint, spawnPoint, spawnForward,
+            spawnPoints, ownerPlayer, soldierHudGroupId, null);
+    }
+
+    /// <summary>绑定单位、表现与状态机后再触发出生效果，避免复用时速度被重置。</summary>
+    private int CreateAvailableUnits(int cfgId, ECampType campType, int count, bool isReinforcement,
+        bool hasSpawnPoint, Vector3 spawnPoint, Vector3 spawnForward, List<Vector3> spawnPoints, BattlePlayer ownerPlayer,
+        long soldierHudGroupId, Action<UnitLogicBase> onReinforcementSpawned)
     {
         int creatableCount = UnitFactory.GetCreatableUnitCount(cfgId, campType, count, isReinforcement);
         if (creatableCount <= 0)
@@ -589,6 +605,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
             {
                 unitLogic.StateMachine.ChangeState(EStateTyep.Move);
             }
+            onReinforcementSpawned?.Invoke(unitLogic);
         }
 
         return creatableCount;

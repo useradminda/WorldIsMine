@@ -61,10 +61,16 @@ public class SkillState : StateBase
         }
     }
 
+    /// <summary>起手前最后检查嘲讽，避免等待搜索结果期间受到嘲讽仍能施法。</summary>
     public override void LateUpdateState(float dt)
     {
         if (UnitLogic.IsDead || executed || skillLogic == null || !executePending)
         {
+            return;
+        }
+        if (UnitLogic.TauntTarget != null)
+        {
+            UnitLogic.StateMachine.ChangeState(EStateTyep.Move);
             return;
         }
 

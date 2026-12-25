@@ -30,18 +30,24 @@ public class BuffLogicMachine
     }
 
     /// <summary>同一状态的多段命中直接刷新计时，避免重复分配逻辑对象和挂载特效。</summary>
-    public bool AddBuff(UnitLogicBase unit, int buffCfgId, float duration = -1f)
+    public bool AddBuff(UnitLogicBase unit, int buffCfgId, float duration = -1f, UnitLogicBase source = null)
     {
         for (int i = 0; i < buffList.Count; i++)
         {
             if (buffList[i].CfgId == buffCfgId)
             {
+                if (buffList[i] is TauntBuffLogic taunt)
+                {
+                    if (!TauntBuffLogic.CanApply(unit, source))
+                        return false;
+                    taunt.SetSource(source);
+                }
                 buffList[i].Refresh(duration);
                 return true;
             }
         }
 
-        BuffLogicBase buffLogic = BuffLogicFactory.Create(buffCfgId, unit, this);
+        BuffLogicBase buffLogic = BuffLogicFactory.Create(buffCfgId, unit, this, source);
         if (buffLogic == null)
             return false;
         buffList.Add(buffLogic);

@@ -40,14 +40,15 @@ public abstract class BuffLogicBase
         mUnitLogic.UnitView.PlayAttachEffect(BuffCfg.enterBuffEff, effectTime, UnityEngine.Vector3.zero);
     }
 
-    public void PlayTriggerEffect()
+    /// <summary>播放状态触发特效，可按实际反击半径调整刀光大小。</summary>
+    public void PlayTriggerEffect(float scale = 1f)
     {
         if (mUnitLogic == null || mUnitLogic.UnitView == null || BuffCfg == null
             || string.IsNullOrWhiteSpace(BuffCfg.triggerBuffEff))
         {
             return;
         }
-        mUnitLogic.UnitView.PlayEffect(BuffCfg.triggerBuffEff, mUnitLogic.CurPos, 2);
+        mUnitLogic.UnitView.PlayEffect(BuffCfg.triggerBuffEff, mUnitLogic.CurPos, 2, scale);
     }
 
     public void Update(float dt)

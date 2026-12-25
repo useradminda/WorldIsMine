@@ -144,6 +144,7 @@ public class SkillLogicBase
         attackCooldownStarted = false;
     }
 
+    /// <summary>按起手时记录的目标和范围结果结算，过滤已死亡或被复用的单位。</summary>
     private void ExecuteDelayedEffect()
     {
         UnitLogicBase target = ResolveDelayedTarget();
@@ -362,6 +363,7 @@ public class SkillLogicBase
         return -BattleLogicDamageTools.CalcFinalDamage(unitLogic.SoliderCfg.unitType, target.SoliderCfg.unitType, attackDamage, unitLogic.SoliderCfg.restrainValue);
     }
 
+    /// <summary>按配置播放释放特效，供具体技能在实例出池后调整表现。</summary>
     protected virtual void PlayStartEffect()
     {
         if (skillCfg.startEffect == null)
@@ -377,7 +379,14 @@ public class SkillLogicBase
                 continue;
             }
 
-            unitLogic.UnitView.PlayNoAttachEffect(effectPath, 3f);
+            var effect = unitLogic.UnitView.PlayNoAttachEffect(effectPath, 3f);
+            if (effect != null)
+                ConfigureStartEffect(effect);
         }
+    }
+
+    /// <summary>默认保留预制体的原始表现，需要适配范围时由子类覆盖。</summary>
+    protected virtual void ConfigureStartEffect(UnityEngine.GameObject effect)
+    {
     }
 }

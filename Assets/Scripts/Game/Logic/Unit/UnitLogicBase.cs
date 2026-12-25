@@ -39,6 +39,7 @@ public class UnitLogicBase
         searchTarget = null;
         searchTargetUId = -1;
         ownerPlayer = null;
+        knockbackRemaining = 0f;
         soldierHudGroupId = 0;
         UnitView = null;
         recycleIdQueued = false;
@@ -54,6 +55,8 @@ public class UnitLogicBase
 
     private UnitLogicBase searchTarget;
     private int searchTargetUId;
+    internal TauntBuffLogic Taunt { get; set; }
+    internal UnitLogicBase TauntTarget => Taunt?.Source;
 
     private Vector3 catchForward;
     public Vector3 TargetForward
@@ -137,6 +140,8 @@ public class UnitLogicBase
     private Vector3 externalPullDirection;
     private float externalPullMultiplier;
     private float externalPullRemainTime;
+    private Vector3 knockbackEnd;
+    private float knockbackRemaining;
     public bool IsReinforcement => isReinforcement;
     public bool HasCrossedBattleCenter => crossedBattleCenter;
     public long SoldierHudGroupId => soldierHudGroupId;
@@ -208,6 +213,7 @@ public class UnitLogicBase
         soliderCfg = SoliderCfgConfig.Ins.SearchById(cfgId);
         logicRatio = 1f;
         attackBuffValue = 0;
+        knockbackRemaining = 0f;
         externalPullDirection = Vector3.zero;
         externalPullMultiplier = 0f;
         externalPullRemainTime = 0f;
@@ -297,6 +303,7 @@ public class UnitLogicBase
         logicRatio = 1f;
         DirtyForward = true;
         crossedBattleCenter = false;
+        knockbackRemaining = 0f;
         externalPullDirection = Vector3.zero;
         externalPullMultiplier = 0f;
         externalPullRemainTime = 0f;
@@ -321,6 +328,7 @@ public class UnitLogicBase
                 Debug.LogError("UnitLogicBase Agent missing.");
                 return;
             }
+            Taunt?.PrepareState();
             // 成对暂停状态更新和延迟结算，防止解除当帧使用上次的搜索结果。
             pausedStateThisFrame = electrocuted;
             if (!pausedStateThisFrame)
@@ -347,15 +355,50 @@ public class UnitLogicBase
         crossedBattleCenter = true;
     }
 
+    /// <summary>避让计算完成后执行状态结算、受击位移与战场边界修正。</summary>
     public void UnitLateUpdate(float dt)
     {
         if (UnitType == EUnitType.Solider && stateMachine != null)
         {
+            // 其他单位可能在本帧普通更新结束后触发反击。
+            Taunt?.PrepareState();
             if (!pausedStateThisFrame)
                 stateMachine.LateUpdateState(dt);
+            if (knockbackRemaining > 0f && !IsDead)
+                AdvanceKnockback(dt);
             ClampAgentInsideRvoBorder();
             ClampAgentOutsideEnemyWall();
         }
+    }
+
+    /// <summary>按水平冲击向量确定落点，限制在战场与城墙前；再受击时从当前位置重新计算。</summary>
+    public void StartKnockback(Vector3 offset, float duration)
+    {
+        Vector3 start = CurPos;
+        Vector3 end = start + offset;
+        if (offset.z != 0f)
+        {
+            var wall = UnitManager.Instance.GetWallLogic(offset.z > 0f ? ECampType.Blue : ECampType.Red);
+            if (wall != null && !wall.IsDead)
+            {
+                float sign = Mathf.Sign(offset.z);
+                float clearance = (wall.GetClosestPoint(start).z - start.z) * sign
+                    - Prop.Radius - BattleDefine.SpawnUnitPadding;
+                end.z = start.z + sign * Mathf.Clamp(clearance, 0f, Mathf.Abs(offset.z));
+            }
+        }
+        knockbackEnd = RvoManager.Instance.ClampPositionInsideBorder(end, Prop.Radius);
+        knockbackRemaining = duration;
+    }
+
+    /// <summary>按剩余时间的平方衰减位移，攻击停步或减速时也能击退，不修改寻路开关和攻速。</summary>
+    private void AdvanceKnockback(float dt)
+    {
+        float remaining = Mathf.Max(0f, knockbackRemaining - dt);
+        float ratio = remaining / knockbackRemaining;
+        Agenter.pos = Vector3.Lerp(knockbackEnd, CurPos, ratio * ratio);
+        Agenter.DirtyPos = true;
+        knockbackRemaining = remaining;
     }
 
     private void ClampAgentInsideRvoBorder()
@@ -511,6 +554,7 @@ public class UnitLogicBase
         Agenter.collisionEnabled = true;
     }
 
+    /// <summary>传送时终止原有牵引和击退，避免单位被拉回旧位置。</summary>
     public void TeleportTo(Vector3 position, Vector3 forward)
     {
         if (Agenter == null)
@@ -519,6 +563,7 @@ public class UnitLogicBase
         }
 
         ClearExternalPull();
+        knockbackRemaining = 0f;
 
         Vector3 flatForward = forward;
         flatForward.y = 0f;
@@ -554,10 +599,12 @@ public class UnitLogicBase
         Agenter.radiusObst = Prop.Radius;
     }
 
+    /// <summary>死亡时终止外力并移出避让系统，等待回收或复活。</summary>
     public void TriggerDie()
     {
         buffLogicMachine.Die();
         externalPullRemainTime = 0f;
+        knockbackRemaining = 0f;
 
         RvoManager.Instance?.RemoveAgentImmediately(Agenter);
         Agenter.navigationEnabled = false;
@@ -677,8 +724,10 @@ public class UnitLogicBase
         return Mathf.RoundToInt(Mathf.Max(0f, Attack * skillDamageRate * (1f + power)));
     }
 
+    /// <summary>嘲讽有效时锁定来源，避免普通索敌和城墙回退覆盖强制目标。</summary>
     public void SetSearchTarget(UnitLogicBase logic)
     {
+        logic = TauntTarget ?? logic;
         searchTarget = logic;
         if (logic == null)
             searchTargetUId = -1;

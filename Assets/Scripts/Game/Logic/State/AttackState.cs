@@ -31,6 +31,7 @@ public class AttackState : StateBase
     {
     }
 
+    /// <summary>进入攻击状态时检查强制目标，防止施法结束后对射程外的来源直接起手。</summary>
     public override void EnterState(params object[] objects)
     {
         UnitLogic.TriggerMoveStop();
@@ -41,6 +42,13 @@ public class AttackState : StateBase
         targetSearchReqIndex = -1;
         targetSearchResultList.Clear();
         resultUnitIndexList.Clear();
+        var forced = UnitLogic.TauntTarget;
+        if (forced != null && normalSkill != null
+            && !UnitLogic.IsTargetInAttackRange(forced, normalSkill.SkillCfg.atkRange, AttackExitRangeBuffer))
+        {
+            UnitLogic.StateMachine.ChangeState(EStateTyep.Move);
+            return;
+        }
         StartNormalAttack();
     }
 
@@ -170,8 +178,14 @@ public class AttackState : StateBase
         resultUnitIndexList.Clear();
     }
 
+    /// <summary>嘲讽目标离开攻击范围时追击来源，其他情况照常搜索。</summary>
     private void RequestTargetSearch()
     {
+        if (UnitLogic.TauntTarget != null)
+        {
+            UnitLogic.StateMachine.ChangeState(EStateTyep.Move);
+            return;
+        }
         if (normalSkill == null || targetSearchReqIndex >= 0)
         {
             return;
@@ -209,8 +223,15 @@ public class AttackState : StateBase
         return searchRange;
     }
 
+    /// <summary>忽略嘲讽生效前已提交的搜索，避免旧请求切回其他目标。</summary>
     private void ResolveTargetSearch()
     {
+        if (UnitLogic.TauntTarget != null)
+        {
+            targetSearchReqIndex = -1;
+            wallTargetRefreshSearch = false;
+            return;
+        }
         UnitLogicBase previousWallTarget = UnitLogic.SearchTarget != null
             && UnitLogic.SearchTarget.UnitType == EUnitType.Wall
             && !UnitLogic.SearchTarget.IsDead
@@ -442,8 +463,12 @@ public class AttackState : StateBase
         return flyObjectCfg != null && flyObjectCfg.flyType == "stone";
     }
 
+    /// <summary>检查普攻间隙能否施法，嘲讽期间只允许普攻。</summary>
     private bool HasReadySkillInRange()
     {
+        if (UnitLogic.TauntTarget != null)
+            return false;
+
         for (int i = 0; i < UnitLogic.SkillList.Count; i++)
         {
             SkillLogicBase skill = UnitLogic.SkillList[i];
