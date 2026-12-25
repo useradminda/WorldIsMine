@@ -160,7 +160,7 @@ internal static class BattleReplayScenePreview
         if (!selected || !selected.scene.IsValid() || !selected.TryGetComponent(out MeshRenderer renderer))
             return;
         Material material = renderer.sharedMaterial;
-        if (material && (material.HasProperty("_HitLaunch") || material.HasProperty("_ArcOrigin")))
+        if (material && (material.HasProperty("_HitLaunch") || material.HasProperty("_ArcOrigin") || material.HasProperty("_ImpactReplay")))
             EditorApplication.update += Refresh;
     }
 
