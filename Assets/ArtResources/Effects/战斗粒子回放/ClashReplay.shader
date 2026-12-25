@@ -87,7 +87,8 @@ Shader "WorldIsMine/Effects/原版随机飞星"
                 o.uv=float4(float2(u.w,w.w)+v.uv.xy*atlas.xy,atlas.zw);
                 o.color=color;
                 o.tint=ReadRow(pixel,5);
-                o.mode=half2(center.w,layer==0 || layer==3);
+                // 原版星星和冲击圈叠加亮度，火星与尖角按透明度覆盖背景。
+                o.mode=half2(center.w,layer==1 || layer==2);
                 return o;
             }
 
