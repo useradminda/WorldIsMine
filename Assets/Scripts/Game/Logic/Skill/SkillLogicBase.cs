@@ -91,7 +91,8 @@ public class SkillLogicBase
         }
         if (curCD > 0f)
         {
-            curCD -= dt * unitLogic.LogicRatio;
+            // 普攻冷却跟随动作速度，主动技能冷却按战斗时间推进。
+            curCD -= BNormalSkill ? dt * unitLogic.LogicRatio : dt;
         }
     }
 
