@@ -9,6 +9,15 @@ namespace WorldIsMine.Net.Services
         private readonly object _gate = new object();
         private TaskCompletionSource<T> _pending;
 
+        public bool IsPending
+        {
+            get
+            {
+                lock (_gate)
+                    return _pending != null && !_pending.Task.IsCompleted;
+            }
+        }
+
         public TaskCompletionSource<T> Begin()
         {
             lock (_gate)

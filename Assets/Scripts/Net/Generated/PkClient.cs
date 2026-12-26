@@ -397,6 +397,9 @@ namespace ClientProtocol {
 
   }
 
+  /// <summary>
+  /// 客户端主动认输已禁用。主服拒绝 C2S_PKSession / Two，终局由服务端裁决。
+  /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class PKEndClientRequest : pb::IMessage<PKEndClientRequest>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE

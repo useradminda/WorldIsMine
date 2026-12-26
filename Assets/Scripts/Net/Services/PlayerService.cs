@@ -74,11 +74,11 @@ namespace WorldIsMine.Net.Services
 
     public sealed class LiveTestService
     {
-        private readonly TcpTransport _transport;
+        private readonly ITransport _transport;
         private readonly MainThreadDispatcher _mainThread;
 
         public LiveTestService(
-            TcpTransport transport,
+            ITransport transport,
             MessageRouter router,
             MainThreadDispatcher mainThread)
         {
@@ -118,11 +118,11 @@ namespace WorldIsMine.Net.Services
 
     public sealed class EquipmentService
     {
-        private readonly TcpTransport _transport;
+        private readonly ITransport _transport;
         private readonly MainThreadDispatcher _mainThread;
 
         public EquipmentService(
-            TcpTransport transport,
+            ITransport transport,
             MessageRouter router,
             MainThreadDispatcher mainThread)
         {

@@ -7,7 +7,7 @@ using WorldIsMine.Net.Protocol;
 
 namespace WorldIsMine.Net.Transport
 {
-    public sealed class TcpTransport : IDisposable
+    public sealed class TcpTransport : ITransport
     {
         private readonly PacketReader _reader = new PacketReader();
         private readonly SemaphoreSlim _sendLock = new SemaphoreSlim(1, 1);
@@ -67,7 +67,8 @@ namespace WorldIsMine.Net.Transport
                 await connectTask.ConfigureAwait(false);
                 _stream = _client.GetStream();
                 SetState(TransportState.Connected);
-                _readTask = Task.Run(() => ReadLoopAsync(_lifetime.Token));
+                CancellationToken token = _lifetime.Token;
+                _readTask = Task.Run(() => ReadLoopAsync(token));
             }
             catch
             {
@@ -102,6 +103,12 @@ namespace WorldIsMine.Net.Transport
             {
                 _sendLock.Release();
             }
+        }
+
+        // 在接收回调内调用以停止读取循环，避免 StopAsync 自等待同一读取任务。
+        public void DisconnectAfterPacket()
+        {
+            SetState(TransportState.Stopping);
         }
 
         public async Task StopAsync()
@@ -161,6 +168,8 @@ namespace WorldIsMine.Net.Transport
                             throw new InvalidDataException("Server sent an invalid packet length.");
 
                         PacketReceived?.Invoke(packet);
+                        if (State != TransportState.Connected)
+                            return;
                     }
                 }
             }

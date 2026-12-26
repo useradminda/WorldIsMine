@@ -71,6 +71,24 @@ message SessionSnapshot {
   int64 end_time_ms = 9;
   // PKBattleCore 当前仍生效的阵营全局 Buff；重连以此快照为准。
   repeated CampBuffState active_buffs = 10;
+  // 双方共享完整榜单。A、B 各取前 10 名，同一玩家可在两边出现。
+  repeated PlayerScoreRankEntry fight_rank = 11;
+  // 当前公共 Boss 血量；重连必须以快照覆盖客户端本地值。
+  int64 boss_max_hp = 12;
+  int64 boss_hp = 13;
+  // 出现前也可能是满血。只有已出现且血量大于零的 Boss 才应显示。
+  bool boss_spawned = 14;
+  string boss_id = 15;
+}
+
+message PlayerScoreRankEntry {
+  // fight_rank 按 side 独立排名，score 为该阵营贡献。个人总榜仍按玩家合并。
+  int32 rank = 1;
+  uint64 player_id = 2;
+  string nickname = 3;
+  string avatar = 4;
+  PKSide side = 5;
+  int64 score = 6;
 }
 
 // MainServer 根据礼物配置生成的权威 Buff 效果输入。

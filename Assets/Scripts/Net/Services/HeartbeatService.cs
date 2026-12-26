@@ -11,7 +11,7 @@ namespace WorldIsMine.Net.Services
 {
     public sealed class HeartbeatService : IDisposable
     {
-        private readonly TcpTransport _transport;
+        private readonly ITransport _transport;
         private readonly TimeSpan _interval;
         private readonly MainThreadDispatcher _mainThread;
         private CancellationTokenSource _lifetime;
@@ -23,7 +23,7 @@ namespace WorldIsMine.Net.Services
         public event Action<Exception> Error;
 
         public HeartbeatService(
-            TcpTransport transport,
+            ITransport transport,
             MessageRouter router,
             MainThreadDispatcher mainThread,
             TimeSpan interval)
@@ -45,7 +45,8 @@ namespace WorldIsMine.Net.Services
             _clientId = clientId ?? string.Empty;
             _roomId = roomId ?? string.Empty;
             _lifetime = new CancellationTokenSource();
-            _loop = Task.Run(() => RunAsync(_lifetime.Token));
+            CancellationToken token = _lifetime.Token;
+            _loop = Task.Run(() => RunAsync(token));
         }
 
         public void Stop()

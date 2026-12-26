@@ -11,16 +11,17 @@ namespace WorldIsMine.Net.Services
 {
     public sealed class BindService
     {
-        private readonly TcpTransport _transport;
+        private readonly ITransport _transport;
         private readonly TimeSpan _requestTimeout;
         private readonly MainThreadDispatcher _mainThread;
         private readonly RequestAwaiter<ClientBindResponse> _response =
             new RequestAwaiter<ClientBindResponse>();
 
         public event Action<ClientBindResponse> BindCompleted;
+        internal event Action<ClientBindResponse> ResponseReceived;
 
         public BindService(
-            TcpTransport transport,
+            ITransport transport,
             MessageRouter router,
             MainThreadDispatcher mainThread,
             TimeSpan requestTimeout)
@@ -49,7 +50,8 @@ namespace WorldIsMine.Net.Services
                 AnchorId = options.AnchorId,
                 AnchorName = options.AnchorName ?? string.Empty,
                 Platform = options.Platform ?? string.Empty,
-                RoomId = options.RoomId
+                RoomId = options.RoomId,
+                AuthTicket = options.AuthTicket ?? string.Empty
             };
 
             TaskCompletionSource<ClientBindResponse> pending = _response.Begin();
@@ -80,6 +82,9 @@ namespace WorldIsMine.Net.Services
 
         private void OnResponse(ClientBindResponse response, NetPacket packet)
         {
+            // Apply the result on the receive thread before the next frame (or EOF).
+            if (!response.Accepted || _response.IsPending)
+                ResponseReceived?.Invoke(response);
             _response.Complete(response);
             _mainThread.Post(() => BindCompleted?.Invoke(response));
         }

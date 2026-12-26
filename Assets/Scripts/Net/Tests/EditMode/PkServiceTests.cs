@@ -12,6 +12,304 @@ namespace WorldIsMine.Net.Tests
     public sealed class PkServiceTests
     {
         [Test]
+        public void FightRank_SeparatesBothSidesAndIgnoresStaleOrOmittedGiftRanks()
+        {
+            using var transport = new TcpTransport();
+            var router = new MessageRouter();
+            var mainThread = new MainThreadDispatcher();
+            var service = new PkService(transport, router, mainThread);
+            var a = new PlayerScoreRankEntry { Side = PKSide.A, Rank = 1, PlayerId = 42, Score = 1000 };
+            var b = new PlayerScoreRankEntry { Side = PKSide.B, Rank = 1, PlayerId = 42, Score = 50000 };
+
+            void Snapshot(long sequence, params PlayerScoreRankEntry[] entries)
+            {
+                var snapshot = new SessionSnapshot
+                {
+                    SessionId = "pk", Sequence = sequence, Status = PKSessionStatus.Running
+                };
+                snapshot.FightRank.Add(entries);
+                var response = new PKStartClientResponse { Accepted = true, Snapshot = snapshot };
+                Assert.IsTrue(router.Dispatch(new NetPacket(RequestCode.S2CPkStart, ActionCode.None,
+                    sequence, response.ToByteArray())));
+            }
+
+            void Gift(string session, long sequence, params PlayerScoreRankEntry[] entries)
+            {
+                var command = new SyncCommand
+                {
+                    SessionId = session, Sequence = sequence, Status = PKSessionStatus.Running,
+                    Gift = new GiftSyncPayload { PlayerId = 42 }
+                };
+                command.Gift.FightRank.Add(entries);
+                Assert.IsTrue(router.Dispatch(new NetPacket(RequestCode.S2CPkSync, ActionCode.None,
+                    sequence, command.ToByteArray())));
+            }
+
+            Snapshot(1, a, b);
+            Assert.AreEqual(a, service.GetFightRank(PKSide.A)[0]);
+            Assert.AreEqual(b, service.GetFightRank(PKSide.B)[0]);
+
+            var firstA = new PlayerScoreRankEntry { Side = PKSide.A, Rank = 1, PlayerId = 43, Score = 30000 };
+            a.Rank = 2;
+            Gift("pk", 3, firstA, a, b);
+            Gift("pk", 4); // 已被较新榜单覆盖的礼物补发。
+            Gift("pk", 2, a);
+            Gift("old", 5, a);
+            mainThread.Drain();
+            var sideA = service.GetFightRank(PKSide.A);
+            Assert.AreEqual(2, sideA.Count);
+            Assert.AreEqual(firstA, sideA[0]);
+            Assert.AreEqual(a, sideA[1]);
+            Assert.AreEqual(b, service.GetFightRank(PKSide.B)[0]);
+            sideA[0].Score = 0;
+            Assert.AreEqual(30000, service.GetFightRank(PKSide.A)[0].Score);
+
+            Snapshot(6);
+            Assert.IsEmpty(service.GetFightRank(PKSide.A));
+            Assert.IsEmpty(service.GetFightRank(PKSide.B));
+        }
+
+        [Test]
+        public void Reconnect_RefreshesBossAndBuffsWithoutStartingTheSameBattleAgain()
+        {
+            using var transport = new TcpTransport();
+            var router = new MessageRouter();
+            var mainThread = new MainThreadDispatcher();
+            var service = new PkService(transport, router, mainThread);
+            int starts = 0, refreshes = 0;
+            SessionSnapshot recovered = null;
+            service.BattleStarted += _ => starts++;
+            service.BattleSnapshotRefreshed += value => { recovered = value; refreshes++; };
+            var snapshot = new SessionSnapshot
+            {
+                SessionId = "pk", Sequence = 1, Status = PKSessionStatus.Running,
+                BossId = "boss", BossMaxHp = 100, BossHp = 100,
+                ActiveBuffs = { new CampBuffState { TargetSide = PKSide.A, BuffId = 7 } }
+            };
+            void Receive(string reason)
+            {
+                var response = new PKStartClientResponse { Accepted = true, Reason = reason, Snapshot = snapshot };
+                Assert.IsTrue(router.Dispatch(new NetPacket(RequestCode.S2CPkStart, ActionCode.None,
+                    snapshot.Sequence, response.ToByteArray())));
+            }
+
+            Receive("match_success");
+            mainThread.Drain();
+            Assert.IsFalse(service.CurrentSession.BossSpawned);
+            snapshot.Sequence = 3;
+            snapshot.BossSpawned = true;
+            snapshot.ActiveBuffs.Clear();
+            Receive("reconnect_recovered");
+            Receive("reconnect_recovered");
+            Assert.IsNull(recovered);
+            mainThread.Drain();
+            Assert.AreEqual(1, starts);
+            Assert.AreEqual(1, refreshes);
+            Assert.AreEqual(snapshot, recovered);
+            Assert.AreEqual(snapshot, service.GetCurrentSession(out bool isRefresh));
+            Assert.IsTrue(isRefresh);
+
+            snapshot.BossHp = 42;
+            Receive("reconnect_recovered");
+            snapshot.Sequence = 2;
+            snapshot.BossHp = 100;
+            Receive("reconnect_recovered");
+            mainThread.Drain();
+            Assert.AreEqual(2, refreshes);
+            Assert.AreEqual(42, service.CurrentSession.BossHp);
+            Assert.AreEqual(42, recovered.BossHp);
+            snapshot.SessionId = "new";
+            snapshot.Sequence = 0;
+            snapshot.BossSpawned = false;
+            Receive("match_success");
+            mainThread.Drain();
+            Assert.AreEqual(2, starts);
+            Assert.IsFalse(service.CurrentSession.BossSpawned);
+        }
+
+        [Test]
+        public void Reconnect_LateSubscriberSeesLatestBossAndBuffsAfterLiveCommands()
+        {
+            using var transport = new TcpTransport();
+            var router = new MessageRouter();
+            var mainThread = new MainThreadDispatcher();
+            var service = new PkService(transport, router, mainThread);
+            int starts = 0;
+            service.BattleStarted += _ => starts++;
+            var initial = new SessionSnapshot
+            {
+                SessionId = "pk", Sequence = 1, Status = PKSessionStatus.Running,
+                BossId = "boss", BossMaxHp = 100, BossHp = 100
+            };
+            var response = new PKStartClientResponse
+            {
+                Accepted = true, Reason = "reconnect_recovered", Snapshot = initial
+            };
+            router.Dispatch(new NetPacket(RequestCode.S2CPkStart, ActionCode.None, 1, response.ToByteArray()));
+            void Send(SyncCommand command)
+            {
+                command.SessionId = "pk";
+                command.Status = PKSessionStatus.Running;
+                Assert.IsTrue(router.Dispatch(new NetPacket(RequestCode.S2CPkSync, ActionCode.None,
+                    command.Sequence, command.ToByteArray())));
+            }
+
+            var buff = new CampBuffState { TargetSide = PKSide.A, BuffId = 7 };
+            Send(new SyncCommand
+            {
+                Sequence = 2, MonsterSpawn = new MonsterSpawnSyncPayload
+                { MonsterId = "boss", MonsterMaxHp = 100, MonsterHp = 100 }
+            });
+            Send(new SyncCommand
+            {
+                Sequence = 3, Gift = new GiftSyncPayload { BuffChanges =
+                { new CampBuffChange { ChangeType = PKCampBuffChangeType.Applied, Buff = buff } } }
+            });
+            Assert.AreEqual(1, service.CurrentSession.Sequence);
+            mainThread.Drain();
+            Assert.IsTrue(service.CurrentSession.BossSpawned);
+            Assert.AreEqual(buff, service.CurrentSession.ActiveBuffs[0]);
+            Send(new SyncCommand
+            {
+                Sequence = 4, MonsterDamage = new MonsterDamageSyncPayload
+                { MonsterId = "boss", MonsterMaxHp = 100, MonsterHp = 0 }
+            });
+            Send(new SyncCommand
+            {
+                Sequence = 5, CampBuffChanged = new CampBuffChangedSyncPayload { Changes =
+                { new CampBuffChange { ChangeType = PKCampBuffChangeType.Removed, Buff = buff } } }
+            });
+            router.Dispatch(new NetPacket(RequestCode.S2CPkStart, ActionCode.None, 6, response.ToByteArray()));
+            mainThread.Drain();
+            var current = service.GetCurrentSession(out bool isRefresh);
+            Assert.IsTrue(isRefresh);
+            Assert.AreEqual(0, starts);
+            Assert.AreEqual(5, current.Sequence);
+            Assert.AreEqual(0, current.BossHp);
+            Assert.IsEmpty(current.ActiveBuffs);
+        }
+
+        [Test]
+        public void Reconnect_ClearsBattleOnlyWhenServerConfirmsNoActiveSession()
+        {
+            using var transport = new TcpTransport();
+            var router = new MessageRouter();
+            var mainThread = new MainThreadDispatcher();
+            var service = new PkService(transport, router, mainThread);
+            int clears = 0;
+            service.NoActiveSession += () => clears++;
+            router.Dispatch(new NetPacket(RequestCode.S2CPkStart, ActionCode.None, 1,
+                new PKStartClientResponse
+                {
+                    Accepted = true,
+                    Snapshot = new SessionSnapshot { SessionId = "pk", Status = PKSessionStatus.Running }
+                }.ToByteArray()));
+            router.Dispatch(new NetPacket(RequestCode.S2CPkStart, ActionCode.None, 2,
+                new PKStartClientResponse { Reason = "server_unavailable" }.ToByteArray()));
+            mainThread.Drain();
+            Assert.AreEqual(0, clears);
+            Assert.AreEqual("pk", service.CurrentSession.SessionId);
+
+            router.Dispatch(new NetPacket(RequestCode.S2CPkStart, ActionCode.None, 3,
+                new PKStartClientResponse { Reason = "room_not_in_pk" }.ToByteArray()));
+            Assert.AreEqual(0, clears);
+            mainThread.Drain();
+            Assert.AreEqual(1, clears);
+            Assert.IsNull(service.CurrentSession);
+        }
+
+        [Test]
+        public void RejectedForfeit_DoesNotNotifyEndOrInterruptGiftUpdates()
+        {
+            using var transport = new TcpTransport();
+            var router = new MessageRouter();
+            var mainThread = new MainThreadDispatcher();
+            var service = new PkService(transport, router, mainThread);
+            int endCount = 0;
+            service.BattleEnded += _ => endCount++;
+            var snapshot = new SessionSnapshot { SessionId = "pk", Status = PKSessionStatus.Running };
+            Assert.IsTrue(router.Dispatch(new NetPacket(RequestCode.S2CPkStart, ActionCode.None, 1,
+                new PKStartClientResponse { Accepted = true, Snapshot = snapshot }.ToByteArray())));
+            var refusal = new SubmitGiftResponse { Accepted = false, Reason = "voluntary_forfeit_disabled" };
+            for (int id = 2; id <= 3; id++)
+                Assert.IsTrue(router.Dispatch(new NetPacket(RequestCode.S2CPkEnd, ActionCode.None, id,
+                    refusal.ToByteArray())));
+            mainThread.Drain();
+            Assert.AreEqual(0, endCount);
+            Assert.AreEqual(snapshot, service.CurrentSession);
+
+            var rank = new PlayerScoreRankEntry { Side = PKSide.A, PlayerId = 42, Rank = 1, Score = 100 };
+            var gift = new SyncCommand
+            {
+                SessionId = "pk", Sequence = 1, Status = PKSessionStatus.Running,
+                CommandKind = PKSyncCommandType.Gift,
+                Gift = new GiftSyncPayload { PlayerId = 42, AddScore = 100, FightRank = { rank } }
+            };
+            Assert.IsTrue(router.Dispatch(new NetPacket(RequestCode.S2CPkSync, ActionCode.None, 4,
+                gift.ToByteArray())));
+            Assert.AreEqual(rank, service.GetFightRank(PKSide.A)[0]);
+        }
+
+        [TestCase("disconnect_forfeit", PKSide.B)]
+        [TestCase("duration_end", PKSide.A)]
+        [TestCase("both_disconnected", PKSide.A)]
+        public void EndSync_UsesServerWinnerAndOriginalScoresWithoutEndResponse(string reason, PKSide winner)
+        {
+            using var transport = new TcpTransport();
+            var router = new MessageRouter();
+            var mainThread = new MainThreadDispatcher();
+            var service = new PkService(transport, router, mainThread);
+            EndSyncPayload received = null;
+            service.SyncCommandReceived += command => received = command.End;
+            router.Dispatch(new NetPacket(RequestCode.S2CPkStart, ActionCode.None, 1,
+                new PKStartClientResponse
+                {
+                    Accepted = true,
+                    Snapshot = new SessionSnapshot { SessionId = "pk", Status = PKSessionStatus.Running }
+                }.ToByteArray()));
+            var end = new SyncCommand
+            {
+                SessionId = "pk", Sequence = 2, CommandKind = PKSyncCommandType.End,
+                Status = PKSessionStatus.Ended, ScoreA = 10000, ScoreB = 6000, Reason = reason,
+                End = new EndSyncPayload
+                {
+                    WinnerSide = winner, ScoreA = 10000, ScoreB = 6000,
+                    Status = PKSessionStatus.Ended, Reason = reason
+                }
+            };
+            Assert.IsTrue(router.Dispatch(new NetPacket(
+                RequestCode.S2CPkSync, ActionCode.None, 2, end.ToByteArray())));
+            Assert.IsNull(received);
+            mainThread.Drain();
+            Assert.AreEqual(end.End, received);
+            Assert.IsNull(service.CurrentSession);
+        }
+
+        // 验证技能确认路由、跨局重试拦截，以及上一局的结束响应不会清掉新局。
+        [Test]
+        public void SkillAckAndDelayedEndRespectOriginalSession()
+        {
+            using var transport = new TcpTransport();
+            var router = new MessageRouter();
+            var mainThread = new MainThreadDispatcher();
+            var service = new PkService(transport, router, mainThread);
+            PKCommandAck ack = null;
+            service.CommandAcknowledged += value => ack = value;
+            router.Dispatch(new NetPacket(RequestCode.S2CPkStart, ActionCode.None, 1,
+                new PKStartClientResponse { Accepted = true, Snapshot = new SessionSnapshot { SessionId = "new" } }.ToByteArray()));
+            router.Dispatch(new NetPacket(RequestCode.S2CPkEnd, ActionCode.None, 2,
+                new SubmitGiftResponse { Accepted = true, SessionId = "old" }.ToByteArray()));
+            Assert.AreEqual("new", service.CurrentSession.SessionId);
+            Assert.Throws<System.InvalidOperationException>(() => { _ = service.SendSkillAsync(1, "skill", "old"); });
+            Assert.IsTrue(router.Dispatch(new NetPacket((RequestCode)20006, ActionCode.None, 3,
+                new PKCommandAck { EventId = "skill", SessionId = "old", ErrorCode = "session_mismatch" }.ToByteArray())));
+            Assert.IsNull(ack);
+            mainThread.Drain();
+            Assert.AreEqual("session_mismatch", ack.ErrorCode);
+            Assert.AreEqual("new", service.CurrentSession.SessionId);
+        }
+
+        [Test]
         public void Router_DispatchesPkStartAndRaisesBattleStartedOnMainThread()
         {
             using var transport = new TcpTransport();

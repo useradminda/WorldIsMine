@@ -1,22 +1,58 @@
-﻿{
-    "sourceRepository":  "xxp-server-dy",
-    "sourceBranch":  "pro_skbz",
-    "sourceCommit":  "90b12766b91ce6b96c72500690bfb76f1c5eae6e",
-    "sourceState":  "PK anchor display names and room identifiers from the 2026-08-02 server working tree",
-    "sourceDirectory":  "FuWuQiDuan/ClientProtocol/Protos",
-    "protobufRuntime":  "Google.Protobuf 3.32.0",
-    "runtimeDependencies":  {
-                                "System.Runtime.CompilerServices.Unsafe":  "4.5.2"
-                            },
-    "generator":  "Grpc.Tools/protoc 2.71.0",
-    "files":  {
-                  "client/client_base.proto":  "AA444C8233283AEFC143BE0FCA94C5D932B8262CED7A7111C4A9D7811A26E23C",
-                  "client/pk_client.proto":  "14A10EE4879C88274545A8EA74CF670D72791F871A4F6A99F624D50A013FB2F1",
-                  "pk/pk_common.proto":  "42594852B49F9AD77D0D9DDFD1122BEDDB1BC30CDF898A0D697D67302E138071",
-                  "pk/pk_events.proto":  "2FE692A0F419C92A63AA3C2E2C50FF20ACE4D74B413E09BB8EA18BB04036A311",
-                  "player/player_equipment.proto":  "C77D4322EB245ACAC589466E08A6705C76A943C3AA5F413BBB1FF8E9B85ECD02",
-                  "player/player_equipment_api.proto":  "D5ADC9367AB1EB64FC07F75905F98D11A99E897DE3B82D989AF3C81137E532CF",
-                  "player/player_troop.proto":  "71B00CECC5EA35F816D701DCC6C450CC7A39B3CE063B5413E644C219ED0B3E5D",
-                  "player/player_modules.proto":  "4C278E57C0FFCA7997171ED7E741EAD2F8732AA79C4E35D14E9D8A4264FE3AA8"
-              }
+{
+  "sourceRepository": "xxp-server-dy",
+  "sourceBranch": "pro_skbz",
+  "sourceCommit": "90b12766b91ce6b96c72500690bfb76f1c5eae6e",
+  "sourceState": "Mixed source revisions. Unchanged inputs retain the earlier baseline. See pkUpdate, bindUpdate, forfeitUpdate, fightRankUpdate and bossSnapshotUpdate for updated inputs.",
+  "sourceDirectory": "FuWuQiDuan/ClientProtocol/Protos",
+  "protobufRuntime": "Google.Protobuf 3.32.0",
+  "runtimeDependencies": {
+    "System.Runtime.CompilerServices.Unsafe": "4.5.2"
+  },
+  "generator": "Grpc.Tools/protoc 2.71.0",
+  "files": {
+    "client/client_base.proto": "5749FAB5B340BE0BE7B55D47AD313092C98ED74420BE9B861EED3F7ADB46B7E4",
+    "client/pk_client.proto": "4838A51C971756539AEAAE4A7B40846891165F6EFD5557D2DA40CF61262ADB29",
+    "pk/pk_common.proto": "AEF2BE8166B897AD953BE3960CFE1D8FF28D3FDE0B91034E6D67CF85820A1DA3",
+    "pk/pk_events.proto": "827467B6FBA8342F6D72176BDEC0E6EF35D17E057F9074EB341E702E807B5F71",
+    "player/player_equipment.proto": "5AE85E8A04A48EA28DA8E338817DDADECBE5160ED8349E6E6BE2CB026CBD9B0E",
+    "player/player_equipment_api.proto": "66828ADB9FCD717AB35376B7B040402F8B7B93059E1559ED372A50CD7509669D",
+    "player/player_troop.proto": "8AE10319CAE1DDE5886B936C66FE2AB6A15DFDBDFE9CEB4997FEE66D9159571C",
+    "player/player_modules.proto": "55FA735BF237C628066A8FD043F9B9DAAF50243C00603DDE1B40A76D14A6F693"
+  },
+  "bindUpdate": {
+    "sourceCommit": "0f17ea67f68a369b783b83b8d03da9295e2bb252",
+    "files": [
+      "client/client_base.proto"
+    ]
+  },
+  "forfeitUpdate": {
+    "sourceCommit": "ed725ed5975310ec8a8ed11f6b83deea70c5190d",
+    "sourceState": "Working tree, PKEndClientRequest is disabled and the server decides the PK result",
+    "files": [
+      "client/pk_client.proto"
+    ]
+  },
+  "pkUpdate": {
+    "sourceCommit": "e775a789d6edf92a0172861b34e1f762ad112049",
+    "sourceState": "Working tree, authoritative PK session ID for RoleFightEvent",
+    "files": [
+      "pk/pk_common.proto",
+      "pk/pk_events.proto"
+    ]
+  },
+  "fightRankUpdate": {
+    "sourceCommit": "d371e4ba09a53e0188b8368c068e0b43ebb2d104",
+    "sourceState": "Working tree, per-side PK contribution rankings in session snapshots and gift updates",
+    "files": [
+      "pk/pk_common.proto",
+      "pk/pk_events.proto"
+    ]
+  },
+  "bossSnapshotUpdate": {
+    "sourceCommit": "cba955380c9a943935208c888c11e9e8481ef45b",
+    "sourceState": "Authoritative Boss spawn state and ID in PK session snapshots. Input hash recorded from the server working copy.",
+    "files": [
+      "pk/pk_common.proto"
+    ]
+  }
 }
