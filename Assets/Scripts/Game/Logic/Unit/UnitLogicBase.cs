@@ -156,7 +156,6 @@ public class UnitLogicBase
     private const int KillNoticeInterval = 100;
 
     public int HeroKillCount => heroKillCount;
-    public float SkillPowerValue => Prop.SkillPower;
     public float PermanentAttack => Prop.PermanentAttack;
     public float Attack => Mathf.Max(0f, PermanentAttack + attackBuffValue);
 
@@ -717,11 +716,10 @@ public class UnitLogicBase
         attackBuffValue += value;
     }
 
-    /// <summary>成长攻击力加上临时增益后乘伤害倍率，非普攻再乘技能强度，只在最终结算时取整。</summary>
-    public int GetAttackDamage(float skillDamageRate, bool isNormalAttack = false)
+    /// <summary>使用当前攻击力和技能配置的伤害倍率计算伤害，最后统一取整。</summary>
+    public int GetAttackDamage(float skillDamageRate)
     {
-        float power = isNormalAttack ? 0f : SkillPowerValue;
-        return Mathf.RoundToInt(Mathf.Max(0f, Attack * skillDamageRate * (1f + power)));
+        return Mathf.RoundToInt(Mathf.Max(0f, Attack * skillDamageRate));
     }
 
     /// <summary>嘲讽有效时锁定来源，避免普通索敌和城墙回退覆盖强制目标。</summary>

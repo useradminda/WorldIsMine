@@ -53,7 +53,6 @@ public class StarUpCfg
 	public float hpStarUp;
 	public float atkStarUp;
 	public float speedStarUp;
-	public float skillDamageStarUp;
 	public int needStar;
 	public int totalStar;
 	

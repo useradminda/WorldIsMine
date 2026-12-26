@@ -13,7 +13,6 @@ public class HeroInfoPanel : MonoBehaviour
     [SerializeField] private TextMeshProUGUI attackRangeText;
     [SerializeField] private TextMeshProUGUI moveSpeedText;
     [SerializeField] private TextMeshProUGUI attackDistanceText;
-    [SerializeField] private TextMeshProUGUI skillPowerText;
     [SerializeField] private TextMeshProUGUI experienceText;
     [SerializeField] private TextMeshProUGUI levelText;
     [SerializeField] private TextMeshProUGUI starText;
@@ -104,7 +103,6 @@ public class HeroInfoPanel : MonoBehaviour
         hpFill.fillAmount = 1f;
         attackText.text = progress.Attack.ToString("0.##");
         moveSpeedText.text = progress.MoveSpeed.ToString("0.###");
-        skillPowerText.text = (progress.SkillPower * 100f).ToString("0.##") + "%";
         RefreshResources();
     }
 

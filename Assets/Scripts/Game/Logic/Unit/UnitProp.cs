@@ -6,7 +6,6 @@ public class UnitProp
     public float Radius { get; }
     public float MaxSpeed { get; }
     public float PermanentAttack { get; }
-    public float SkillPower { get; }
     /// <summary>本次出场的完整星数，用于选择英雄技能，零散星角不提前解锁下一档。</summary>
     public int Star { get; }
 
@@ -21,7 +20,6 @@ public class UnitProp
         Radius = cfg.radius;
         MaxSpeed = growth?.MoveSpeed ?? cfg.moveSpeed;
         PermanentAttack = growth?.Attack ?? cfg.atk;
-        SkillPower = growth?.SkillPower ?? 0f;
         Star = growth?.Star ?? 0;
         maxHp = growth?.MaxHp ?? cfg.hp;
         hp = maxHp;

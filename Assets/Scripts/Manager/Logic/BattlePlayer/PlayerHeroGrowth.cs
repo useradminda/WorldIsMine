@@ -81,7 +81,6 @@ public sealed class HeroProgress
     public int MaxHp { get; private set; }
     public float Attack { get; private set; }
     public float MoveSpeed { get; private set; }
-    public float SkillPower { get; private set; }
 
     /// <summary>把一级零星记录绑定到唯一玩家和武将配置，与本局是否已召唤无关。</summary>
     internal HeroProgress(ulong playerUid, SoliderCfg config)
@@ -128,14 +127,13 @@ public sealed class HeroProgress
         }
         LevelCost = LvlUpCfgConfig.Ins.SearchById(Level / LevelsPerRow + 1)?.needExp ?? 0;
         CornerStarCost = StarUpCfgConfig.Ins.SearchById(CornerStar + 1)?.needStar ?? 0;
-        float hp = 0, attack = 0, speed = 0, skill = 0;
+        float hp = 0, attack = 0, speed = 0;
         foreach (StarUpCfg row in StarUpCfgConfig.Ins.ConfigDataList)
         {
             if (row.id > CornerStar) continue;
             hp += row.hpStarUp;
             attack += row.atkStarUp;
             speed += row.speedStarUp;
-            skill += row.skillDamageStarUp;
         }
         // 整星奖励只累计当前配置已解锁的档位，和通用成长相加后统一换算。
         if (Star > 0)
@@ -152,6 +150,5 @@ public sealed class HeroProgress
         MaxHp = Config.hp + extraHp + Mathf.RoundToInt(Config.hp * (hp / 100f));
         Attack = Config.atk + extraAttack + Config.atk * (attack / 100f);
         MoveSpeed = Config.moveSpeed * (1f + speed / 100f);
-        SkillPower = skill / 100f;
     }
 }
