@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using ClientProtocol;
 using Google.Protobuf;
@@ -13,6 +14,7 @@ using WorldIsMine.Net.Transport;
 
 namespace WorldIsMine.Net.Runtime
 {
+    /// <summary>负责游戏网络与 Unity 主线程的衔接，在平台确认推送就绪后开放主播操作。</summary>
     public sealed class NetworkRuntime : MonoBehaviour
     {
         [Header("Connection")]
@@ -34,13 +36,23 @@ namespace WorldIsMine.Net.Runtime
         [SerializeField] private bool logEquipmentProtocolDetails = true;
 
         private MainThreadDispatcher _mainThread;
+        private AnchorSessionStartResult _platformReadySession;
+        private BindOptions _liveIdentity;
+        private BindOptions _dispatchedIdentity;
+        private AnchorSessionStartResult _previousBinding;
+        private CancellationToken _sessionLifetime;
+        private readonly HashSet<string> _localGiftIds = new HashSet<string>(StringComparer.Ordinal);
+        private readonly Queue<string> _localGiftOrder = new Queue<string>();
 
+        public static NetworkRuntime Instance { get; private set; }
         public NetworkClient Client { get; private set; }
         public NetworkTransportMode TransportMode => network.TransportMode;
+        public string WebSocketUrl => network.GetEffectiveWebSocketUrl();
         public string CurrentEndpoint => network.GetEndpointSummary();
         public AnchorSessionStartResult LastStartResult => Client?.LastStartResult;
-        public bool IsAnchorSessionReady =>
-            Client?.State == TransportState.Connected && LastStartResult?.Success == true;
+        public bool ReadyForPlatformPush => Client?.IsGameConfigReady == true;
+        public bool IsAnchorSessionReady => ReadyForPlatformPush &&
+            (testMode || ReferenceEquals(_platformReadySession, LastStartResult));
         public bool TestMode => testMode;
         public string TestIdentityPath => ResolveTestIdentityPath();
         public bool PkProtocolDetailsEnabled
@@ -58,6 +70,8 @@ namespace WorldIsMine.Net.Runtime
         public event Action<LivePlayerLeaveNotify> PlayerLeft;
         public event Action<LivePlayerCampSelectedNotify> PlayerCampSelected;
         public event Action<LivePlayerGiftNotify> PlayerGifted;
+        /// <summary>仅在本房间的服务器礼物处理完成后发出，参数为平台消息号、昵称、游戏礼物编号和数量。</summary>
+        public event Action<string, string, string, int> GiftConfirmed;
         public event Action<LiveClientTestResponse> LiveTestResponseReceived;
         public event Action<S2CEquipmentQueryResponse> EquipmentQueryResponseReceived;
         public event Action<S2CEquipmentCreateResponse> EquipmentCreateResponseReceived;
@@ -66,23 +80,44 @@ namespace WorldIsMine.Net.Runtime
         public event Action<S2CEquipmentUnequipResponse> EquipmentUnequipResponseReceived;
         public event Action<S2CEquipmentChangedNotify> EquipmentChanged;
 
+        /// <summary>平台完成必需消息类型的订阅后开放操作。重绑必须重新确认。</summary>
+        public void SetPlatformReady(bool ready)
+        {
+            _platformReadySession = ready && ReadyForPlatformPush ? LastStartResult : null;
+        }
+
+        /// <summary>初始化网络服务。Windows 正式入口禁用测试身份、自动匹配、调试面板和详细协议日志。</summary>
         private void Awake()
         {
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            testMode = connectOnStart = autoMatchAfterBind = false;
+            showLiveTestPanel = showEquipmentGmPanel = showRuntimeLogPanel = false;
+            logPkProtocolDetails = logPlayerProtocolDetails = logEquipmentProtocolDetails = false;
+            if (Instance != null && Instance != this)
+            {
+                enabled = false;
+                return;
+            }
+#endif
+            Instance = this;
             _mainThread = new MainThreadDispatcher();
             Client = new NetworkClient(network, _mainThread);
             Client.Error += exception => Debug.LogException(exception);
             Client.TransportStateChanged +=
                 state => Debug.Log($"[Net][State] Transport: {state}");
-            Client.BindStarted += options => Debug.Log(
-                $"[Net][C->S] Sending Bind. AnchorId={options.AnchorId}, RoomId={options.RoomId}");
+            Client.GameConfigLoaded += version => Debug.Log($"[Net] 游戏配置已校验，版本 {version}。");
             Client.SessionTerminated += result =>
             {
+                SetPlatformReady(false);
                 GetComponent<PkMatchBanner>()?.Clear();
                 Debug.LogWarning($"[Net][Session] {result.TerminationMessage} ({result.Reason})");
                 SessionTerminated?.Invoke(result);
             };
-            Client.PacketSent += packet => LogPacket("C->S", packet);
-            Client.PacketReceived += packet => LogPacket("S->C", packet);
+            if (testMode)
+            {
+                Client.PacketSent += packet => LogPacket("C->S", packet);
+                Client.PacketReceived += packet => LogPacket("S->C", packet);
+            }
             Client.Pk.StartResponseReceived += OnPkStartResponse;
             Client.Pk.BattleStarted += OnPkBattleStarted;
             Client.Pk.BattleSnapshotRefreshed += snapshot => PkBattleSnapshotRefreshed?.Invoke(snapshot);
@@ -162,6 +197,8 @@ namespace WorldIsMine.Net.Runtime
 
         public Task<AnchorSessionStartResult> StartTestSessionAsync()
         {
+            if (!testMode)
+                throw new InvalidOperationException("正式会话不允许使用测试身份。");
             string path = ResolveTestIdentityPath();
             if (!File.Exists(path))
             {
@@ -193,52 +230,58 @@ namespace WorldIsMine.Net.Runtime
             return StartAnchorSessionAsync(anchorId, anchorName, roomId, string.Empty);
         }
 
+        /// <summary>使用已核验的本场身份和短期票据登录。</summary>
+        public Task<AnchorSessionStartResult> StartAnchorSessionAsync(
+            string anchorId, string anchorName, string roomId, string authTicket) =>
+            StartAnchorSessionAsync(anchorId, anchorName, roomId, authTicket, CancellationToken.None);
+
+        /// <summary>使用平台核验后的本场身份与短期票据绑定主服并等待配置。退出时可取消等待。</summary>
         public async Task<AnchorSessionStartResult> StartAnchorSessionAsync(
             string anchorId,
             string anchorName,
             string roomId,
-            string authTicket)
+            string authTicket,
+            CancellationToken cancellationToken,
+            string platform = null)
         {
+            if (!testMode && (string.IsNullOrWhiteSpace(authTicket) ||
+                network.TransportMode != NetworkTransportMode.WebSocket ||
+                !Uri.TryCreate(WebSocketUrl, UriKind.Absolute, out Uri endpoint) ||
+                endpoint.Scheme != "wss" || endpoint.UserInfo.Length != 0))
+                throw new InvalidOperationException("正式登录需要有效的游戏票据和安全的 WSS 地址。");
+            SetPlatformReady(false);
             try
             {
-                Debug.Log(
-                    $"[Net][Flow] Starting anchor session. Server={network.Host}:{network.Port}, " +
-                    $"AnchorId={anchorId}, AnchorName={anchorName}, RoomId={roomId}");
-
                 var bind = new BindOptions
                 {
                     AnchorId = anchorId,
                     AnchorName = string.IsNullOrWhiteSpace(anchorName) ? anchorId : anchorName,
-                    Platform = "dy",
                     RoomId = roomId,
                     AuthTicket = authTicket
                 };
+                if (platform != null)
+                    bind.Platform = platform;
 
-                Debug.Log($"[Net][C->S] Connecting to {network.Host}:{network.Port}.");
-                AnchorSessionStartResult result = await Client.ConnectAndBindAsync(bind);
+                Debug.Log("[Net] 正在连接并绑定主播。");
+                BeginGiftScope(bind, cancellationToken);
+                AnchorSessionStartResult result = await Client.ConnectAndConfigureAsync(bind, cancellationToken);
                 if (result.TerminationMessage != null)
                     return result;
                 if (!result.Success)
                 {
-                    Debug.LogError(
-                        $"[Net][S->C] Bind rejected. AnchorId={anchorId}, RoomId={roomId}, " +
-                        $"Reason={result.Reason}");
+                    Debug.LogWarning($"[Net] 主播绑定失败，原因 {result.Reason}。");
                 }
-                else if (IsAnchorSessionReady && ReferenceEquals(result, LastStartResult))
+                else if (ReadyForPlatformPush && ReferenceEquals(result, LastStartResult))
                 {
-                    Debug.Log(
-                        $"[Net][S->C] Bind accepted. AnchorId={result.Bind.AnchorId}, " +
-                        $"RoomId={result.Bind.RoomId}");
-                    Debug.Log(
-                        $"[Net][Flow] Heartbeat started. Interval={network.HeartbeatIntervalSeconds}s");
+                    Debug.Log("[Net] 主播绑定成功，心跳已启动。");
 
-                    if (autoMatchAfterBind)
+                    if (testMode && autoMatchAfterBind)
                         await RegisterPkMatchAsync();
                 }
 
                 return result;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (testMode && !(ex is OperationCanceledException))
             {
                 Debug.LogException(ex);
                 throw;
@@ -259,6 +302,7 @@ namespace WorldIsMine.Net.Runtime
 
         public Task StopClientAsync()
         {
+            SetPlatformReady(false);
             Debug.Log("[Net][Flow] Stopping network client.");
             GetComponent<PkMatchBanner>()?.Clear();
             return Client == null ? Task.CompletedTask : Client.StopAsync();
@@ -349,8 +393,43 @@ namespace WorldIsMine.Net.Runtime
             PkBattleEnded?.Invoke(response);
         }
 
+        /// <summary>同场换票保留已排队的礼物。新场次先切换接收身份，在队尾放入标记隔开旧消息。</summary>
+        private void BeginGiftScope(BindOptions bind, CancellationToken lifetime)
+        {
+            AnchorSessionStartResult last = LastStartResult;
+            if (_liveIdentity == null || lifetime != _sessionLifetime || last?.TerminationMessage != null ||
+                bind.AnchorId != _liveIdentity.AnchorId || bind.RoomId != _liveIdentity.RoomId ||
+                bind.Platform != _liveIdentity.Platform)
+            {
+                _sessionLifetime = lifetime;
+                _previousBinding = null;
+                _localGiftIds.Clear();
+                _localGiftOrder.Clear();
+                // 队列中只保存主播和房间标识，不能引用持有登录票据的原对象。
+                var identity = new BindOptions
+                {
+                    AnchorId = bind.AnchorId, RoomId = bind.RoomId, Platform = bind.Platform
+                };
+                _liveIdentity = identity;
+                _mainThread.Post(() => _dispatchedIdentity = identity);
+            }
+            else if (last?.Success == true)
+            {
+                // 新连接处于 Connecting 时 LastStartResult 会被清空，此时仍可处理旧连接已收到的确认。
+                _previousBinding = last;
+            }
+        }
+
+        /// <summary>撤权、换场、换房后排队中的旧礼物不可用于出兵或履约。</summary>
+        private bool IsCurrentGift(string roomId) =>
+            ReferenceEquals(_liveIdentity, _dispatchedIdentity) &&
+            CanConfirmGift(_dispatchedIdentity, LastStartResult ?? _previousBinding, _sessionLifetime, roomId);
+
+        /// <summary>对局同步包含双方礼物。先校验本端的会话，履约时再核对送礼来源房间。</summary>
         private void OnPkSyncCommand(SyncCommand command)
         {
+            if (command?.Gift != null && !IsCurrentGift(_liveIdentity?.RoomId))
+                return;
             if (logPkProtocolDetails &&
                 command?.PayloadCase == SyncCommand.PayloadOneofCase.Gift)
             {
@@ -405,6 +484,32 @@ namespace WorldIsMine.Net.Runtime
                     $"比分={end.ScoreA}:{end.ScoreB} 原因={reason}");
             }
             PkSyncReceived?.Invoke(command);
+            if (command?.Gift != null)
+            {
+                GiftSyncPayload gift = command.Gift;
+                ConfirmGift(gift.SourceRoomId, command.EventId, gift.ViewerName, gift.GiftId, gift.GiftCount);
+            }
+        }
+
+        /// <summary>PK 双方均收到出兵同步，只有送礼观众所在直播间负责向平台履约。</summary>
+        private void ConfirmGift(string roomId, string eventId, string nickname, string giftId, int count)
+        {
+            if (string.IsNullOrWhiteSpace(eventId) || count <= 0 || !IsCurrentGift(roomId))
+                return;
+            GiftConfirmed?.Invoke(eventId, nickname, giftId, count);
+        }
+
+        /// <summary>普通断线保留已通过配置校验并入队的礼物。换房、撤权、顶号后禁止使用旧身份履约。</summary>
+        public static bool CanConfirmGift(BindOptions identity, AnchorSessionStartResult session,
+            CancellationToken lifetime, string sourceRoomId)
+        {
+            if (lifetime.IsCancellationRequested || identity == null || session?.Success != true ||
+                string.IsNullOrWhiteSpace(sourceRoomId))
+                return false;
+
+            ClientBindResponse bound = session.Bind;
+            return sourceRoomId == bound.RoomId && identity.RoomId == bound.RoomId &&
+                   identity.AnchorId == bound.AnchorId && identity.Platform == bound.Platform;
         }
 
         private static void LogCampBuffChange(string eventId, CampBuffChange change)
@@ -575,6 +680,16 @@ namespace WorldIsMine.Net.Runtime
 
         private void OnPlayerGifted(LivePlayerGiftNotify notify)
         {
+            if (!IsCurrentGift(notify.RoomId))
+                return;
+            // 非 PK 出兵没有 PK 的同步序号。按主服事件号跨重连去重，不能被 SDK 的先行展示拦截。
+            if (!string.IsNullOrWhiteSpace(notify.EventId))
+            {
+                if (!_localGiftIds.Add(notify.EventId)) return;
+                _localGiftOrder.Enqueue(notify.EventId);
+                if (_localGiftOrder.Count > 16384)
+                    _localGiftIds.Remove(_localGiftOrder.Dequeue());
+            }
             if (logPlayerProtocolDetails)
             {
                 Debug.Log(
@@ -601,6 +716,7 @@ namespace WorldIsMine.Net.Runtime
                 }
             }
             PlayerGifted?.Invoke(notify);
+            ConfirmGift(notify.RoomId, notify.EventId, string.Empty, notify.GiftId, notify.GiftCount);
         }
 
         private void OnLiveTestResponse(LiveClientTestResponse response)
@@ -686,7 +802,7 @@ namespace WorldIsMine.Net.Runtime
             if (Client == null)
                 throw new InvalidOperationException("Network client is not initialized.");
             if (!IsAnchorSessionReady)
-                throw new InvalidOperationException("Anchor session must be bound before using PK operations.");
+                throw new InvalidOperationException("主播绑定、配置校验和互动推送就绪后才能操作 PK。");
         }
 
         private void EnsureEquipmentGmReady()
@@ -802,6 +918,8 @@ namespace WorldIsMine.Net.Runtime
 
         private void OnDestroy()
         {
+            if (Instance == this)
+                Instance = null;
             Client?.Dispose();
             Client = null;
         }

@@ -114,8 +114,81 @@ namespace WorldIsMine.Net.Tests
             transport.StopAsync().GetAwaiter().GetResult();
         }
 
+        /// <summary>绑定和配置在同一 WebSocket 帧到达时仍按顺序处理，配置未就绪不能提前放行。</summary>
+        [Test]
+        public void WebSocketSession_BindAndConfigInOneFrame_UsesNewSnapshot()
+        {
+            using var server = new LoopbackWebSocketServer();
+            var dispatcher = new MainThreadDispatcher();
+            using var client = new NetworkClient(new NetworkConfig
+            {
+                TransportMode = NetworkTransportMode.WebSocket, WebSocketUrl = server.Uri.ToString(),
+                RequestTimeoutSeconds = 3
+            }, dispatcher);
+            Task<AnchorSessionStartResult> login = client.ConnectAndConfigureAsync(new BindOptions
+            {
+                AnchorId = "anchor", Platform = "dy", RoomId = "9007199254740993", AuthTicket = "sample"
+            });
+            using var peer = server.AcceptPeer();
+            var bind = ClientBindRequest.Parser.ParseFrom(peer.ReadPacket().Body);
+            Assert.AreEqual("9007199254740993", bind.RoomId);
+            Assert.AreEqual("sample", bind.AuthTicket);
+            byte[] ack = PacketCodec.Encode(RequestCode.Bind, ActionCode.None, 1, new ClientBindResponse
+            {
+                Accepted = true, RoomId = bind.RoomId, AnchorId = bind.AnchorId, Platform = bind.Platform
+            }.ToByteArray());
+            byte[] config = PacketCodec.Encode((RequestCode)21100, ActionCode.None, 2,
+                AnchorSessionTests.FullConfig().ToByteArray());
+            var joined = new byte[ack.Length + config.Length];
+            Buffer.BlockCopy(ack, 0, joined, 0, ack.Length);
+            Buffer.BlockCopy(config, 0, joined, ack.Length, config.Length);
+            peer.SendRawBinaryFrame(joined);
+            Assert.IsTrue(login.GetAwaiter().GetResult().Success);
+            Assert.IsTrue(client.IsGameConfigReady);
+            Assert.AreEqual("first", client.CurrentGameConfig.Version);
+            client.StopAsync().GetAwaiter().GetResult();
+            Assert.IsFalse(client.IsGameConfigReady);
+        }
+
+        /// <summary>旧心跳回包不能冒充本轮回复。对端仍保持连接时也能发现断流，随后允许同房重新登录。</summary>
+        [Test]
+        public void WebSocketSession_StaleHeartbeatDoesNotKeepHalfOpenConnectionAlive()
+        {
+            using var server = new LoopbackWebSocketServer();
+            var dispatcher = new MainThreadDispatcher();
+            using var client = new NetworkClient(new NetworkConfig
+            {
+                WebSocketUrl = server.Uri.ToString(), RequestTimeoutSeconds = 1, HeartbeatIntervalSeconds = 1
+            }, dispatcher);
+            int terminations = 0;
+            Exception failure = null;
+            client.SessionTerminated += _ => terminations++;
+            client.Heartbeat.Error += ex => failure = ex;
+            using (var peer = BeginWsLogin(server, client, "first", out var login))
+            {
+                AcceptWsLogin(peer, login);
+                var first = ClientHeartbeat.Parser.ParseFrom(peer.ReadPacket().Body);
+                peer.SendPacket(RequestCode.Beat, first);
+                var second = ClientHeartbeat.Parser.ParseFrom(peer.ReadPacket().Body);
+                Assert.AreNotEqual(first.ClientTimeMs, second.ClientTimeMs);
+                peer.SendPacket(RequestCode.Beat, first);
+                // 不驱动 Unity 主线程队列，收包与超时仍独立运转。
+                Assert.IsTrue(SpinWait.SpinUntil(() => client.State == TransportState.Stopped, 5000));
+                Assert.IsTrue(SpinWait.SpinUntil(() => { dispatcher.Drain(); return failure != null; }, 3000));
+                Assert.IsInstanceOf<TimeoutException>(failure);
+                Assert.AreEqual(0, terminations);
+                Assert.IsTrue(client.LastStartResult.Success);
+            }
+            using var next = BeginWsLogin(server, client, "fresh", out var retry);
+            AcceptWsLogin(next, retry);
+            Assert.AreEqual(TransportState.Connected, client.State);
+            client.StopAsync().GetAwaiter().GetResult();
+        }
+
         /// <summary>验证 WebSocket 模式下的主播登录、心跳往返、封禁/踢线/顶号终止通知及断线后重新登录。</summary>
         [TestCase("account_banned", false)]
+        [TestCase("auth_ticket_revoked", false)]
+        [TestCase("auth_identity_mismatch", false)]
         [TestCase("account_banned", true)]
         [TestCase("session_kicked", true)]
         [TestCase("session_replaced", true)]

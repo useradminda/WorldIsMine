@@ -149,6 +149,7 @@ public sealed class BattleResultPanel : MonoBehaviour
 
     private void onClickCloseBtn()
     {
+        if (!WorldIsMine.Net.Platform.LivePlatform.CanStart) return;
         BattleEngine.Instance.RestartBattle();
         BattleEngine.Instance.StartBattle();
     }

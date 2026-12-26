@@ -9,28 +9,48 @@ using WorldIsMine.Net.Transport;
 
 namespace WorldIsMine.Net.Services
 {
+    /// <summary>绑定后周期探测主服，检测无读写异常但不再回包的半开连接。</summary>
     public sealed class HeartbeatService : IDisposable
     {
+        /// <summary>每次绑定独立持有探测状态。旧循环结束时不能清理新连接正在等待的回包。</summary>
+        private sealed class Session
+        {
+            public readonly string ClientId;
+            public readonly string RoomId;
+            public readonly CancellationTokenSource Lifetime = new CancellationTokenSource();
+            public volatile TaskCompletionSource<ClientHeartbeat> Pending;
+            public long SentAt;
+
+            /// <summary>冻结本连接的主服身份。</summary>
+            public Session(string clientId, string roomId)
+            {
+                ClientId = clientId ?? string.Empty;
+                RoomId = roomId ?? string.Empty;
+            }
+        }
+
         private readonly ITransport _transport;
         private readonly TimeSpan _interval;
+        private readonly TimeSpan _timeout;
         private readonly MainThreadDispatcher _mainThread;
-        private CancellationTokenSource _lifetime;
-        private Task _loop;
-        private string _clientId = string.Empty;
-        private string _roomId = string.Empty;
+        private Session _session;
 
         public event Action<ClientHeartbeat> HeartbeatReceived;
         public event Action<Exception> Error;
+        internal event Action<CancellationToken> ConnectionFailed;
 
+        /// <summary>接收线程直接完成回包匹配，心跳判定不依赖 Unity 帧率。</summary>
         public HeartbeatService(
             ITransport transport,
             MessageRouter router,
             MainThreadDispatcher mainThread,
-            TimeSpan interval)
+            TimeSpan interval,
+            TimeSpan? timeout = null)
         {
             _transport = transport ?? throw new ArgumentNullException(nameof(transport));
             _mainThread = mainThread ?? throw new ArgumentNullException(nameof(mainThread));
             _interval = interval;
+            _timeout = timeout ?? TimeSpan.FromSeconds(10);
 
             router.Register(
                 RequestCode.Beat,
@@ -39,73 +59,84 @@ namespace WorldIsMine.Net.Services
                 OnResponse);
         }
 
+        /// <summary>为新绑定启动独立心跳循环。</summary>
         public void Start(string clientId, string roomId)
         {
             Stop();
-            _clientId = clientId ?? string.Empty;
-            _roomId = roomId ?? string.Empty;
-            _lifetime = new CancellationTokenSource();
-            CancellationToken token = _lifetime.Token;
-            _loop = Task.Run(() => RunAsync(token));
+            var session = new Session(clientId, roomId);
+            CancellationToken token = session.Lifetime.Token;
+            Volatile.Write(ref _session, session);
+            _ = Task.Run(() => RunAsync(session, token));
         }
 
+        /// <summary>正常断开、撤权或顶号时取消本次等待，不上报超时。</summary>
         public void Stop()
         {
-            try
-            {
-                _lifetime?.Cancel();
-            }
-            catch (ObjectDisposedException)
-            {
-            }
-
-            _lifetime?.Dispose();
-            _lifetime = null;
-            _loop = null;
+            Session session = Interlocked.Exchange(ref _session, null);
+            if (session == null)
+                return;
+            session.Lifetime.Cancel();
+            session.Lifetime.Dispose();
         }
 
-        public async Task SendOnceAsync(CancellationToken cancellationToken = default)
+        /// <summary>手动发包供联调使用，不代替周期探测。</summary>
+        public Task SendOnceAsync(CancellationToken cancellationToken = default)
         {
-            var heartbeat = new ClientHeartbeat
-            {
-                ClientId = _clientId,
-                RoomId = _roomId,
-                Tag = "unity",
-                ClientTimeMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
-            };
-
-            await _transport.SendAsync(
-                    RequestCode.Beat,
-                    ActionCode.Beat,
-                    heartbeat.ToByteArray(),
-                    cancellationToken)
-                .ConfigureAwait(false);
+            return SendAsync(CreateHeartbeat(Volatile.Read(ref _session)), cancellationToken);
         }
 
-        private async Task RunAsync(CancellationToken cancellationToken)
+        /// <summary>构建带毫秒时间戳的心跳，主服会原样回传客户端字段。</summary>
+        private static ClientHeartbeat CreateHeartbeat(Session session) => new ClientHeartbeat
+        {
+            ClientId = session?.ClientId ?? string.Empty,
+            RoomId = session?.RoomId ?? string.Empty,
+            Tag = "unity",
+            ClientTimeMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+        };
+
+        /// <summary>使用当前连接发送一条心跳探测。</summary>
+        private Task SendAsync(ClientHeartbeat heartbeat, CancellationToken token) =>
+            _transport.SendAsync(RequestCode.Beat, ActionCode.Beat, heartbeat.ToByteArray(), token);
+
+        /// <summary>只在本次探测发送并收到对应响应后安排下一次。异常由会话层关闭故障连接。</summary>
+        private async Task RunAsync(Session session, CancellationToken token)
         {
             try
             {
-                while (!cancellationToken.IsCancellationRequested)
+                while (!token.IsCancellationRequested)
                 {
-                    await Task.Delay(_interval, cancellationToken).ConfigureAwait(false);
-                    await SendOnceAsync(cancellationToken).ConfigureAwait(false);
+                    await Task.Delay(_interval, token).ConfigureAwait(false);
+                    token.ThrowIfCancellationRequested();
+                    ClientHeartbeat request = CreateHeartbeat(session);
+                    Interlocked.Exchange(ref session.SentAt, request.ClientTimeMs);
+                    session.Pending = new TaskCompletionSource<ClientHeartbeat>(
+                        TaskCreationOptions.RunContinuationsAsynchronously);
+                    await RequestAwaiter<ClientHeartbeat>.WaitAsync(session.Pending.Task, _timeout, token,
+                        ct => SendAsync(request, ct)).ConfigureAwait(false);
+                    session.Pending = null;
                 }
-            }
-            catch (OperationCanceledException)
-            {
             }
             catch (Exception ex)
             {
+                if (token.IsCancellationRequested)
+                    return;
+                ConnectionFailed?.Invoke(token);
                 _mainThread.Post(() => Error?.Invoke(ex));
             }
         }
 
+        /// <summary>只有本连接、对应时间戳的回包可让周期探测成功，手动心跳仍向主线程广播。</summary>
         private void OnResponse(ClientHeartbeat heartbeat, NetPacket packet)
         {
+            Session session = Volatile.Read(ref _session);
+            TaskCompletionSource<ClientHeartbeat> pending = session?.Pending;
+            if (pending != null && heartbeat.ClientTimeMs == Interlocked.Read(ref session.SentAt) &&
+                heartbeat.ClientId == session.ClientId && heartbeat.RoomId == session.RoomId)
+                pending.TrySetResult(heartbeat);
             _mainThread.Post(() => HeartbeatReceived?.Invoke(heartbeat));
         }
 
+        /// <summary>随网络客户端销毁释放探测任务。</summary>
         public void Dispose()
         {
             Stop();
