@@ -20,7 +20,8 @@ public class UI_StartGame_Panel : MonoBehaviour
             if (BattleEngine.Instance != null &&
                 (BattleEngine.Instance.IsBattleStarted || BattleEngine.Instance.IsBattleFinished))
                 gameObject.SetActive(false);
-            BeginButton.interactable = WorldIsMine.Net.Platform.LivePlatform.CanStart;
+            BeginButton.interactable = WorldIsMine.Net.Platform.LivePlatform.CanStart &&
+                BattleEngine.Instance != null && !BattleEngine.Instance.IsLocalStartPending;
         }
     }
 

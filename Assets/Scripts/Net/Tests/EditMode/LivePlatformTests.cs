@@ -379,13 +379,51 @@ namespace WorldIsMine.Net.Tests
         public void OnlyConfirmedOnlineLimitEndsGiftLookups()
         {
             const string expired = "{\"error\":\"session_limit_reached\"}";
-            var denied = Assert.Catch<Exception>(() =>
-                DyLoginService.ReadGiftResult(HttpStatusCode.Unauthorized, expired));
-            Assert.AreEqual("refresh_expired", denied.Message);
+            var checks = new DyGiftChecks();
+            var limit = DyLoginService.ReadGiftResult(HttpStatusCode.Unauthorized, expired);
+            Assert.IsNull(checks.Accept(limit, current: false));
+            Assert.IsNull(checks.Accept(new[] { "old" }, current: false));
+            Assert.IsFalse(checks.LimitReached);
+            CollectionAssert.IsEmpty(checks.Accept(
+                DyLoginService.ReadGiftResult(HttpStatusCode.OK, "{\"applied\":[]}"), current: true));
+            Assert.IsFalse(checks.LimitReached);
             Assert.Throws<HttpRequestException>(() =>
                 DyLoginService.ReadGiftResult(HttpStatusCode.Unauthorized, "{\"error\":\"refresh_expired\"}"));
             Assert.Throws<HttpRequestException>(() =>
                 DyLoginService.ReadGiftResult(HttpStatusCode.ServiceUnavailable, expired));
+            Assert.Throws<InvalidDataException>(() => DyLoginService.ReadGiftResult(HttpStatusCode.OK, "{}"));
+            Assert.IsNull(checks.Accept(limit, current: true));
+            Assert.IsTrue(checks.LimitReached);
+            StringAssert.Contains("重新启动", checks.Status);
+            Assert.IsFalse(new DyGiftChecks().LimitReached);
+        }
+
+        /// <summary>补查到期不清空待重试的回执，也不能提前确认 SDK 礼物。随后主服直达仍可各履约一次。</summary>
+        [Test]
+        public void GiftLookupLimitKeepsReportRetriesAndLiveConfirmations()
+        {
+            var ledger = new LiveInteractionLedger((_, _) => true);
+            var checks = new DyGiftChecks();
+            var pending = new LiveInteraction(InteractionKind.Gift, "pending", "观众");
+            ledger.Receive(pending, false);
+            ledger.Receive(new LiveInteraction(InteractionKind.Gift, "retry", "观众"), true);
+            ledger.PresentFrame(_ => true);
+            ledger.AfterRender((_, id) => { Assert.AreEqual("retry", id); return false; });
+            var batch = ledger.TakeDueGiftChecks(5);
+            CollectionAssert.AreEqual(new[] { "pending" }, batch);
+            var result = DyLoginService.ReadGiftResult(HttpStatusCode.Unauthorized,
+                "{\"error\":\"session_limit_reached\"}");
+            ledger.CompleteGiftChecks(batch, checks.Accept(result, current: true), 5);
+            Assert.IsTrue(checks.LimitReached);
+            var reports = new List<string>();
+            bool Report(InteractionKind kind, string id) { reports.Add(id); return true; }
+            ledger.AfterRender(Report, 5);
+            CollectionAssert.AreEqual(new[] { "retry" }, reports);
+            ledger.Receive(pending, true);
+            ledger.Receive(pending, true);
+            ledger.AfterRender(Report, 6);
+            ledger.AfterRender(Report, 100);
+            CollectionAssert.AreEqual(new[] { "retry", "pending" }, reports);
         }
 
         /// <summary>连续服务异常及一次换票作废都不扣核账次数，退避后原消息仍可确认。</summary>
@@ -549,7 +587,7 @@ namespace WorldIsMine.Net.Tests
             switch (outcome)
             {
                 case "ready":
-                    type.GetMethod("StartRound").Invoke(battle, null);
+                    type.GetMethod("CancelRestart").Invoke(battle, null);
                     break;
                 case "replaced":
                     same = false;
@@ -557,7 +595,7 @@ namespace WorldIsMine.Net.Tests
                     same = true;
                     break;
                 case "terminated":
-                    type.GetMethod("CancelWaiting").Invoke(battle, null);
+                    type.GetMethod("CancelRestart").Invoke(battle, null);
                     break;
                 case "pk":
                     type.GetMethod("BeginPk").Invoke(battle, new object[] { "pk" });
@@ -568,62 +606,43 @@ namespace WorldIsMine.Net.Tests
             Assert.IsFalse(ShouldStart());
         }
 
-        [TestCase("StartRound", true)]
-        [TestCase("CancelWaiting", false)]
-        [TestCase("BeginPk", false)]
-        public void SettlementGiftOnlyResumesOnLocalRound(string transition, bool expected)
-        {
-            var type = Type.GetType("LiveBattleLifecycle, Assembly-CSharp", true);
-            var battle = Activator.CreateInstance(type, true);
-            var calls = new List<bool>();
-            var resume = new object[] { (Action<bool>)calls.Add, 0d };
-            Assert.AreEqual(true, type.GetMethod("WaitForLocalRound").Invoke(battle, resume));
-            Assert.IsEmpty(calls);
-            type.GetMethod(transition).Invoke(battle, transition == "BeginPk" ? new object[] { "pk" } : null);
-            type.GetMethod("StartRound").Invoke(battle, null);
-            CollectionAssert.AreEqual(new[] { expected }, calls);
-        }
-
         [Test]
-        public void LocalWaitingTimeoutDoesNotCancelNewerGiftOrReplayExpiredGift()
-        {
-            var type = Type.GetType("LiveBattleLifecycle, Assembly-CSharp", true);
-            var battle = Activator.CreateInstance(type, true);
-            var calls = new List<bool>();
-            foreach (double time in new[] { 0d, 30d })
-                Assert.AreEqual(true, type.GetMethod("WaitForLocalRound").Invoke(battle,
-                    new object[] { (Action<bool>)calls.Add, time }));
-            Assert.AreEqual(1, type.GetMethod("ExpireWaiting").Invoke(battle, new object[] { 120d }));
-            type.GetMethod("StartRound").Invoke(battle, null);
-            CollectionAssert.AreEqual(new[] { false, true }, calls);
-        }
-
-        [TestCase(119, true)]
-        [TestCase(120, false)]
-        [TestCase(122, false)]
-        public void LocalGiftDeadlineIncludesTimeBeforeReconnect(int startAt, bool allowed)
+        public void NoGiftCarriesThroughTheLobbyOrSettlement()
         {
             var rounds = new LocalGiftRounds();
-            rounds.TryStart();
-            rounds.Finish();
-            var gift = rounds.Capture(0);
-            Assert.IsFalse(gift.DuringBattle);
-            rounds.SetPk(false);
-            Assert.IsTrue(rounds.CanDeliver(gift, 5));
-            var type = Type.GetType("LiveBattleLifecycle, Assembly-CSharp", true);
-            var battle = Activator.CreateInstance(type, true);
-            var old = new List<bool>();
-            var newer = new List<bool>();
-            // 先交付刚刚收到的，再交付重连拿回来的，过期检查不能只看队首。
-            foreach (var item in new[] { (newer, 5d), (old, gift.ReceivedAt) })
-                Assert.AreEqual(true, type.GetMethod("WaitForLocalRound").Invoke(battle,
-                    new object[] { (Action<bool>)item.Item1.Add, item.Item2 }));
+            Assert.IsFalse(rounds.AcceptsSdkGift);
+            var before = rounds.Capture("");
+            Assert.IsTrue(rounds.RequestStart());
+            string first = rounds.CurrentId;
+            Assert.IsTrue(Guid.TryParseExact(first, "N", out _));
+            Assert.IsTrue(rounds.StartPending);
+            Assert.IsFalse(rounds.TryStart());
+            Assert.IsFalse(rounds.AcceptsSdkGift);
+            var unconfirmed = rounds.Capture(first);
+            rounds.ConfirmStart(first);
+            Assert.IsFalse(rounds.AcceptsSdkGift);
             Assert.IsTrue(rounds.TryStart());
-            Assert.AreEqual(allowed, rounds.CanDeliver(gift, startAt));
-            type.GetMethod("ExpireWaiting").Invoke(battle, new object[] { (double)startAt });
-            type.GetMethod("StartRound").Invoke(battle, null);
-            CollectionAssert.AreEqual(new[] { allowed }, old);
-            CollectionAssert.AreEqual(new[] { true }, newer);
+            Assert.IsFalse(rounds.StartPending);
+            Assert.IsFalse(rounds.CanDeliver(unconfirmed));
+            Assert.IsTrue(rounds.AcceptsSdkGift);
+            Assert.IsFalse(rounds.CanDeliver(before));
+            Assert.IsFalse(rounds.CanDeliver(rounds.Capture("")));
+            Assert.IsFalse(rounds.CanDeliver(rounds.Capture("wrong")));
+            var inside = rounds.Capture(first);
+            Assert.IsTrue(rounds.CanDeliver(inside));
+            rounds.Finish();
+            Assert.IsFalse(rounds.AcceptsSdkGift);
+            var after = rounds.Capture(first);
+            Assert.IsFalse(rounds.CanDeliver(inside));
+            Assert.IsTrue(rounds.RequestStart());
+            Assert.AreNotEqual(first, rounds.CurrentId);
+            rounds.ConfirmStart(first);
+            Assert.IsFalse(rounds.TryStart());
+            rounds.ConfirmStart(rounds.CurrentId);
+            Assert.IsTrue(rounds.TryStart());
+            Assert.IsFalse(rounds.CanDeliver(after));
+            Assert.IsFalse(rounds.CanDeliver(rounds.Capture(first)));
+            Assert.IsTrue(rounds.CanDeliver(rounds.Capture(rounds.CurrentId)));
         }
 
         [Test]
@@ -638,8 +657,6 @@ namespace WorldIsMine.Net.Tests
             Assert.IsTrue(Transition("BeginPk", "second"));
             Assert.IsFalse(Transition("EndPk", "first"));
             Assert.AreEqual(true, type.GetProperty("IsPk").GetValue(battle));
-            Assert.AreEqual(false, type.GetMethod("WaitForLocalRound").Invoke(battle,
-                new object[] { (Action<bool>)(_ => Assert.Fail()), 0d }));
             Assert.IsTrue(Transition("EndPk", "second"));
             Assert.IsFalse(Transition("EndPk", "second"));
             Assert.AreEqual(false, type.GetProperty("IsPk").GetValue(battle));

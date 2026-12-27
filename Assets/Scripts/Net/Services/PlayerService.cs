@@ -10,50 +10,75 @@ using WorldIsMine.Net.Transport;
 
 namespace WorldIsMine.Net.Services
 {
-    /// <summary>收包线程和战斗主线程共用普通局次。短暂断线不切局，结算和进入 PK 时切断旧局。</summary>
+    /// <summary>普通局仅在实际开战后收礼。断流保留局号，结算、换场或进入 PK 立即失效。</summary>
     public sealed class LocalGiftRounds
     {
-        public const double WaitSeconds = 120;
-        public static double Now => (double)System.Diagnostics.Stopwatch.GetTimestamp() /
-            System.Diagnostics.Stopwatch.Frequency;
-
         public readonly struct Receipt
         {
-            internal readonly object Round;
-            public readonly bool DuringBattle;
-            public readonly double ReceivedAt;
-
-            internal Receipt(object round, bool duringBattle, double receivedAt)
-            {
-                Round = round;
-                DuringBattle = duringBattle;
-                ReceivedAt = receivedAt;
-            }
+            internal readonly string Id;
+            internal Receipt(string id) => Id = id;
         }
 
         private readonly object _gate = new object();
-        // 开局前的收件和接下来开打的普通局使用同一标识，PK 期间没有普通局。
-        private object _round = new object();
-        private bool _running;
+        private enum Stage { Idle, Requested, Confirmed, Playing }
+        private Stage _stage;
+        // 空串表示普通场未开局，null 表示当前为服务器管理的 PK 局。
+        private string _round = "";
+        internal event Action Changed;
+        public string CurrentId { get { lock (_gate) return _round; } }
+        public bool StartPending { get { lock (_gate) return _stage == Stage.Requested || _stage == Stage.Confirmed; } }
+        public bool AcceptsSdkGift { get { lock (_gate) return _round == null || _stage == Stage.Playing; } }
 
-        public Receipt Capture(double now)
-        {
-            lock (_gate) return new Receipt(_round, _running, now);
-        }
-
-        public bool CanDeliver(Receipt gift, double now)
+        // 收包线程按线序标记归属，确认后紧随的首礼可能比 Unity 下一帧更早到达。
+        public Receipt Capture(string id)
         {
             lock (_gate)
-                return _round != null && ReferenceEquals(_round, gift.Round) &&
-                    (gift.DuringBattle ? _running : now < gift.ReceivedAt + WaitSeconds);
+                return (_stage == Stage.Confirmed || _stage == Stage.Playing) && _round == id
+                    ? new Receipt(id) : default;
         }
 
+        internal bool WaitingForBattle(Receipt gift)
+        {
+            lock (_gate) return gift.Id != null && _round == gift.Id && _stage != Stage.Playing;
+        }
+
+        public bool CanDeliver(Receipt gift)
+        {
+            lock (_gate) return _stage == Stage.Playing && _round == gift.Id;
+        }
+
+        /// <summary>点击只申请一次局号，重连仍用原号。由主服确认后再启动战斗。</summary>
+        public bool RequestStart()
+        {
+            lock (_gate)
+            {
+                if (_round != "") return false;
+                _round = Guid.NewGuid().ToString("N");
+                _stage = Stage.Requested;
+            }
+            Changed?.Invoke();
+            return true;
+        }
+
+        public void ConfirmStart(string id)
+        {
+            lock (_gate)
+                if (_stage == Stage.Requested && _round == id) _stage = Stage.Confirmed;
+        }
+
+        internal void Disconnected()
+        {
+            lock (_gate)
+                if (_stage == Stage.Confirmed) _stage = Stage.Requested;
+        }
+
+        /// <summary>主线程核对直播就绪后只消费一次开局确认。</summary>
         public bool TryStart()
         {
             lock (_gate)
             {
-                if (_round == null) return false;
-                _running = true;
+                if (_stage != Stage.Confirmed) return false;
+                _stage = Stage.Playing;
                 return true;
             }
         }
@@ -62,18 +87,32 @@ namespace WorldIsMine.Net.Services
         {
             lock (_gate)
             {
-                if (_round != null) _round = new object();
-                _running = false;
+                if (string.IsNullOrEmpty(_round)) return;
+                _round = "";
+                _stage = Stage.Idle;
             }
+            Changed?.Invoke();
         }
 
         public void SetPk(bool active)
         {
             lock (_gate)
             {
-                if (active == (_round == null)) return;
-                _round = active ? null : new object();
-                _running = false;
+                if (active)
+                {
+                    _stage = Stage.Idle;
+                    _round = null;
+                }
+                else if (_round == null) _round = "";
+            }
+        }
+
+        internal void Reset()
+        {
+            lock (_gate)
+            {
+                _stage = Stage.Idle;
+                _round = "";
             }
         }
     }
@@ -139,7 +178,7 @@ namespace WorldIsMine.Net.Services
         private void OnPlayerGift(LivePlayerGiftNotify notify, NetPacket packet)
         {
             // 主线程可能到结算后才处理本包，必须在进入主线程队列前确定归属。
-            var receipt = LocalRounds.Capture(LocalGiftRounds.Now);
+            var receipt = LocalRounds.Capture(notify.LocalRoundId);
             _mainThread.Post(() =>
             {
                 GiftReceived?.Invoke(notify, receipt);

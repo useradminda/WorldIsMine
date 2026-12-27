@@ -155,7 +155,7 @@ public sealed class BattleResultPanel : MonoBehaviour
             ? WorldIsMine.Net.Runtime.NetworkRuntime.Instance.CaptureLiveSession() : null;
         // 重建会隐藏结算面板。若这时断流，恢复后继续本次点击，避免失去开局入口。
         if (!engine.RestartBattle() || sameSession?.Invoke() == false) return;
-        if (!engine.StartBattle() && sameSession != null)
+        if (!engine.StartBattle() && sameSession != null && !engine.IsLocalStartPending)
             engine.LiveBattle.RequestLocalRestart(sameSession);
     }
 }

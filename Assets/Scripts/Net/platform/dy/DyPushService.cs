@@ -27,6 +27,7 @@ namespace WorldIsMine.Net.Platform.Dy
             reason => Debug.LogError("[DY] " + reason));
         private readonly HashSet<string> _active = new HashSet<string>();
         private readonly Action _onDisconnected;
+        private readonly Func<bool> _acceptGift;
         private int _connectionVersion;
         private bool _recovering;
         private bool _subscribed;
@@ -35,11 +36,12 @@ namespace WorldIsMine.Net.Platform.Dy
         private readonly Dictionary<string, float> _backoff = new Dictionary<string, float>();
 
         /// <summary>获取 SDK 的推送和履约服务，房间就绪后才可创建。</summary>
-        internal DyPushService(ILiveOpenSdk sdk, Action onDisconnected)
+        internal DyPushService(ILiveOpenSdk sdk, Action onDisconnected, Func<bool> acceptGift)
         {
             _service = sdk.GetMessagePushService();
             _ack = sdk.GetMessageAckService();
             _onDisconnected = onDisconnected;
+            _acceptGift = acceptGift;
         }
 
         /// <summary>两种关键互动必须都已启动才能进入游戏。</summary>
@@ -125,7 +127,7 @@ namespace WorldIsMine.Net.Platform.Dy
                     _ledger.Receive(new LiveInteraction(InteractionKind.Like, message.MsgId,
                         like.Sender?.Nickname, count: ToCount(like.LikeCount)), false);
                     break;
-                case IGiftMessage gift when !gift.IsTestData && string.IsNullOrEmpty(gift.AudienceSecOpenId):
+                case IGiftMessage gift when !gift.IsTestData && string.IsNullOrEmpty(gift.AudienceSecOpenId) && _acceptGift():
                     _ledger.Receive(new LiveInteraction(InteractionKind.Gift, message.MsgId,
                         gift.Sender?.Nickname, count: ToCount(gift.GiftCount)), false);
                     break;

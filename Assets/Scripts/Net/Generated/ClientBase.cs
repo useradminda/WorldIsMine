@@ -35,59 +35,61 @@ namespace ClientProtocol {
             "cHMYByADKAsyMi54eHAuY2xpZW50LnYxLkNsaWVudEJpbmRSZXNwb25zZS5Q",
             "bGF5ZXJDYW1wc0VudHJ5EhsKE3dhaXRfZm9yX2xpdmVfcmVhZHkYCCABKAga",
             "UQoQUGxheWVyQ2FtcHNFbnRyeRILCgNrZXkYASABKAQSLAoFdmFsdWUYAiAB",
-            "KA4yHS54eHAuY2xpZW50LnYxLkxpdmVQbGF5ZXJDYW1wOgI4ASJyCg9DbGll",
-            "bnRIZWFydGJlYXQSEQoJY2xpZW50X2lkGAEgASgJEg8KB3Jvb21faWQYAiAB",
-            "KAkSCwoDdGFnGAMgASgJEhYKDmNsaWVudF90aW1lX21zGAQgASgDEhYKDnNl",
-            "cnZlcl90aW1lX21zGAUgASgDIh8KD0NsaWVudERlYnVnVGV4dBIMCgR0ZXh0",
-            "GAEgASgJIqgBCg5QbGF5ZXJTbmFwc2hvdBIRCglwbGF5ZXJfaWQYASABKAQS",
-            "EAoIcGxhdGZvcm0YAiABKAkSEwoHb3Blbl9pZBgDIAEoCUICGAESEAoIbmlj",
-            "a25hbWUYBCABKAkSDgoGYXZhdGFyGAUgASgJEg0KBWxldmVsGAYgASgNEgsK",
-            "A2V4cBgHIAEoBBINCgVwb3dlchgIIAEoBBIPCgd2ZXJzaW9uGAkgASgEIrUB",
-            "ChVMaXZlUGxheWVyRW50ZXJOb3RpZnkSDwoHcm9vbV9pZBgBIAEoCRItCgZw",
-            "bGF5ZXIYAiABKAsyHS54eHAuY2xpZW50LnYxLlBsYXllclNuYXBzaG90EhMK",
-            "C2ZpcnN0X2VudGVyGAMgASgIEhYKDnNlcnZlcl90aW1lX21zGAQgASgDEi8K",
-            "B21vZHVsZXMYBSABKAsyHi5za2J6LnBsYXllci5QbGF5ZXJNb2R1bGVzRGF0",
-            "YSJjChVMaXZlUGxheWVyTGVhdmVOb3RpZnkSDwoHcm9vbV9pZBgBIAEoCRIR",
-            "CglwbGF5ZXJfaWQYAiABKAQSDgoGcmVhc29uGAMgASgJEhYKDnNlcnZlcl90",
-            "aW1lX21zGAQgASgDIs4BChxMaXZlUGxheWVyQ2FtcFNlbGVjdGVkTm90aWZ5",
-            "Eg8KB3Jvb21faWQYASABKAkSEQoJcGxheWVyX2lkGAIgASgEEisKBGNhbXAY",
-            "AyABKA4yHS54eHAuY2xpZW50LnYxLkxpdmVQbGF5ZXJDYW1wEjQKDXByZXZp",
-            "b3VzX2NhbXAYBCABKA4yHS54eHAuY2xpZW50LnYxLkxpdmVQbGF5ZXJDYW1w",
-            "Eg8KB2NoYW5nZWQYBSABKAgSFgoOc2VydmVyX3RpbWVfbXMYBiABKAMixAIK",
-            "FExpdmVQbGF5ZXJHaWZ0Tm90aWZ5Eg8KB3Jvb21faWQYASABKAkSEQoJcGxh",
-            "eWVyX2lkGAIgASgEEg8KB2dpZnRfaWQYAyABKAkSEgoKZ2lmdF9jb3VudBgE",
-            "IAEoBRISCgpnaWZ0X3ZhbHVlGAUgASgDEhAKCGV2ZW50X2lkGAYgASgJEhYK",
-            "DnNlcnZlcl90aW1lX21zGAcgASgDEjQKC3Ryb29wX3NwYXduGAsgASgLMh8u",
-            "c2tiei5wbGF5ZXIuR2lmdFRyb29wU3Bhd25EYXRhEisKBGNhbXAYDCABKA4y",
-            "HS54eHAuY2xpZW50LnYxLkxpdmVQbGF5ZXJDYW1wSgQICBAJSgQICRAKSgQI",
-            "ChALUgx0cm9vcF9tb2R1bGVSDXNwYXduZWRfdHJvb3BSE3NwYXduZWRfdHJv",
-            "b3BfY291bnQi5QEKFUxpdmVDbGllbnRUZXN0UmVxdWVzdBIzCgZhY3Rpb24Y",
-            "ASABKA4yIy54eHAuY2xpZW50LnYxLkxpdmVDbGllbnRUZXN0QWN0aW9uEg8K",
-            "B29wZW5faWQYAiABKAkSEAoIbmlja25hbWUYAyABKAkSDgoGYXZhdGFyGAQg",
-            "ASgJEisKBGNhbXAYBSABKA4yHS54eHAuY2xpZW50LnYxLkxpdmVQbGF5ZXJD",
-            "YW1wEg8KB2dpZnRfaWQYBiABKAkSEgoKZ2lmdF9jb3VudBgHIAEoBRISCgpn",
-            "aWZ0X3ZhbHVlGAggASgFIoEBChZMaXZlQ2xpZW50VGVzdFJlc3BvbnNlEhAK",
-            "CGFjY2VwdGVkGAEgASgIEg4KBnJlYXNvbhgCIAEoCRIzCgZhY3Rpb24YAyAB",
-            "KA4yIy54eHAuY2xpZW50LnYxLkxpdmVDbGllbnRUZXN0QWN0aW9uEhAKCGV2",
-            "ZW50X2lkGAQgASgJKmAKDkxpdmVQbGF5ZXJDYW1wEhkKFUxJVkVfUExBWUVS",
-            "X0NBTVBfTk9ORRAAEhgKFExJVkVfUExBWUVSX0NBTVBfUkVEEAESGQoVTElW",
-            "RV9QTEFZRVJfQ0FNUF9CTFVFEAIqpgEKFExpdmVDbGllbnRUZXN0QWN0aW9u",
-            "EiAKHExJVkVfQ0xJRU5UX1RFU1RfQUNUSU9OX05PTkUQABIhCh1MSVZFX0NM",
-            "SUVOVF9URVNUX0FDVElPTl9FTlRFUhABEicKI0xJVkVfQ0xJRU5UX1RFU1Rf",
-            "QUNUSU9OX1NFTEVDVF9DQU1QEAISIAocTElWRV9DTElFTlRfVEVTVF9BQ1RJ",
-            "T05fR0lGVBADQhGqAg5DbGllbnRQcm90b2NvbGIGcHJvdG8z"));
+            "KA4yHS54eHAuY2xpZW50LnYxLkxpdmVQbGF5ZXJDYW1wOgI4ASKiAQoPQ2xp",
+            "ZW50SGVhcnRiZWF0EhEKCWNsaWVudF9pZBgBIAEoCRIPCgdyb29tX2lkGAIg",
+            "ASgJEgsKA3RhZxgDIAEoCRIWCg5jbGllbnRfdGltZV9tcxgEIAEoAxIWCg5z",
+            "ZXJ2ZXJfdGltZV9tcxgFIAEoAxIbCg5sb2NhbF9yb3VuZF9pZBgGIAEoCUgA",
+            "iAEBQhEKD19sb2NhbF9yb3VuZF9pZCIfCg9DbGllbnREZWJ1Z1RleHQSDAoE",
+            "dGV4dBgBIAEoCSKoAQoOUGxheWVyU25hcHNob3QSEQoJcGxheWVyX2lkGAEg",
+            "ASgEEhAKCHBsYXRmb3JtGAIgASgJEhMKB29wZW5faWQYAyABKAlCAhgBEhAK",
+            "CG5pY2tuYW1lGAQgASgJEg4KBmF2YXRhchgFIAEoCRINCgVsZXZlbBgGIAEo",
+            "DRILCgNleHAYByABKAQSDQoFcG93ZXIYCCABKAQSDwoHdmVyc2lvbhgJIAEo",
+            "BCK1AQoVTGl2ZVBsYXllckVudGVyTm90aWZ5Eg8KB3Jvb21faWQYASABKAkS",
+            "LQoGcGxheWVyGAIgASgLMh0ueHhwLmNsaWVudC52MS5QbGF5ZXJTbmFwc2hv",
+            "dBITCgtmaXJzdF9lbnRlchgDIAEoCBIWCg5zZXJ2ZXJfdGltZV9tcxgEIAEo",
+            "AxIvCgdtb2R1bGVzGAUgASgLMh4uc2tiei5wbGF5ZXIuUGxheWVyTW9kdWxl",
+            "c0RhdGEiYwoVTGl2ZVBsYXllckxlYXZlTm90aWZ5Eg8KB3Jvb21faWQYASAB",
+            "KAkSEQoJcGxheWVyX2lkGAIgASgEEg4KBnJlYXNvbhgDIAEoCRIWCg5zZXJ2",
+            "ZXJfdGltZV9tcxgEIAEoAyLOAQocTGl2ZVBsYXllckNhbXBTZWxlY3RlZE5v",
+            "dGlmeRIPCgdyb29tX2lkGAEgASgJEhEKCXBsYXllcl9pZBgCIAEoBBIrCgRj",
+            "YW1wGAMgASgOMh0ueHhwLmNsaWVudC52MS5MaXZlUGxheWVyQ2FtcBI0Cg1w",
+            "cmV2aW91c19jYW1wGAQgASgOMh0ueHhwLmNsaWVudC52MS5MaXZlUGxheWVy",
+            "Q2FtcBIPCgdjaGFuZ2VkGAUgASgIEhYKDnNlcnZlcl90aW1lX21zGAYgASgD",
+            "ItwCChRMaXZlUGxheWVyR2lmdE5vdGlmeRIPCgdyb29tX2lkGAEgASgJEhEK",
+            "CXBsYXllcl9pZBgCIAEoBBIPCgdnaWZ0X2lkGAMgASgJEhIKCmdpZnRfY291",
+            "bnQYBCABKAUSEgoKZ2lmdF92YWx1ZRgFIAEoAxIQCghldmVudF9pZBgGIAEo",
+            "CRIWCg5zZXJ2ZXJfdGltZV9tcxgHIAEoAxI0Cgt0cm9vcF9zcGF3bhgLIAEo",
+            "CzIfLnNrYnoucGxheWVyLkdpZnRUcm9vcFNwYXduRGF0YRIrCgRjYW1wGAwg",
+            "ASgOMh0ueHhwLmNsaWVudC52MS5MaXZlUGxheWVyQ2FtcBIWCg5sb2NhbF9y",
+            "b3VuZF9pZBgNIAEoCUoECAgQCUoECAkQCkoECAoQC1IMdHJvb3BfbW9kdWxl",
+            "Ug1zcGF3bmVkX3Ryb29wUhNzcGF3bmVkX3Ryb29wX2NvdW50IuUBChVMaXZl",
+            "Q2xpZW50VGVzdFJlcXVlc3QSMwoGYWN0aW9uGAEgASgOMiMueHhwLmNsaWVu",
+            "dC52MS5MaXZlQ2xpZW50VGVzdEFjdGlvbhIPCgdvcGVuX2lkGAIgASgJEhAK",
+            "CG5pY2tuYW1lGAMgASgJEg4KBmF2YXRhchgEIAEoCRIrCgRjYW1wGAUgASgO",
+            "Mh0ueHhwLmNsaWVudC52MS5MaXZlUGxheWVyQ2FtcBIPCgdnaWZ0X2lkGAYg",
+            "ASgJEhIKCmdpZnRfY291bnQYByABKAUSEgoKZ2lmdF92YWx1ZRgIIAEoBSKB",
+            "AQoWTGl2ZUNsaWVudFRlc3RSZXNwb25zZRIQCghhY2NlcHRlZBgBIAEoCBIO",
+            "CgZyZWFzb24YAiABKAkSMwoGYWN0aW9uGAMgASgOMiMueHhwLmNsaWVudC52",
+            "MS5MaXZlQ2xpZW50VGVzdEFjdGlvbhIQCghldmVudF9pZBgEIAEoCSpgCg5M",
+            "aXZlUGxheWVyQ2FtcBIZChVMSVZFX1BMQVlFUl9DQU1QX05PTkUQABIYChRM",
+            "SVZFX1BMQVlFUl9DQU1QX1JFRBABEhkKFUxJVkVfUExBWUVSX0NBTVBfQkxV",
+            "RRACKqYBChRMaXZlQ2xpZW50VGVzdEFjdGlvbhIgChxMSVZFX0NMSUVOVF9U",
+            "RVNUX0FDVElPTl9OT05FEAASIQodTElWRV9DTElFTlRfVEVTVF9BQ1RJT05f",
+            "RU5URVIQARInCiNMSVZFX0NMSUVOVF9URVNUX0FDVElPTl9TRUxFQ1RfQ0FN",
+            "UBACEiAKHExJVkVfQ0xJRU5UX1RFU1RfQUNUSU9OX0dJRlQQA0IRqgIOQ2xp",
+            "ZW50UHJvdG9jb2xiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PlayerProtocol.PlayerTroopReflection.Descriptor, global::PlayerProtocol.PlayerModulesReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::ClientProtocol.LivePlayerCamp), typeof(global::ClientProtocol.LiveClientTestAction), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.ClientBindRequest), global::ClientProtocol.ClientBindRequest.Parser, new[]{ "AnchorId", "AnchorName", "Platform", "RoomId", "AuthTicket" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.ClientBindResponse), global::ClientProtocol.ClientBindResponse.Parser, new[]{ "Accepted", "Reason", "AnchorId", "AnchorName", "Platform", "RoomId", "PlayerCamps", "WaitForLiveReady" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
-            new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.ClientHeartbeat), global::ClientProtocol.ClientHeartbeat.Parser, new[]{ "ClientId", "RoomId", "Tag", "ClientTimeMs", "ServerTimeMs" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.ClientHeartbeat), global::ClientProtocol.ClientHeartbeat.Parser, new[]{ "ClientId", "RoomId", "Tag", "ClientTimeMs", "ServerTimeMs", "LocalRoundId" }, new[]{ "LocalRoundId" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.ClientDebugText), global::ClientProtocol.ClientDebugText.Parser, new[]{ "Text" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.PlayerSnapshot), global::ClientProtocol.PlayerSnapshot.Parser, new[]{ "PlayerId", "Platform", "OpenId", "Nickname", "Avatar", "Level", "Exp", "Power", "Version" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.LivePlayerEnterNotify), global::ClientProtocol.LivePlayerEnterNotify.Parser, new[]{ "RoomId", "Player", "FirstEnter", "ServerTimeMs", "Modules" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.LivePlayerLeaveNotify), global::ClientProtocol.LivePlayerLeaveNotify.Parser, new[]{ "RoomId", "PlayerId", "Reason", "ServerTimeMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.LivePlayerCampSelectedNotify), global::ClientProtocol.LivePlayerCampSelectedNotify.Parser, new[]{ "RoomId", "PlayerId", "Camp", "PreviousCamp", "Changed", "ServerTimeMs" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.LivePlayerGiftNotify), global::ClientProtocol.LivePlayerGiftNotify.Parser, new[]{ "RoomId", "PlayerId", "GiftId", "GiftCount", "GiftValue", "EventId", "ServerTimeMs", "TroopSpawn", "Camp" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.LivePlayerGiftNotify), global::ClientProtocol.LivePlayerGiftNotify.Parser, new[]{ "RoomId", "PlayerId", "GiftId", "GiftCount", "GiftValue", "EventId", "ServerTimeMs", "TroopSpawn", "Camp", "LocalRoundId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.LiveClientTestRequest), global::ClientProtocol.LiveClientTestRequest.Parser, new[]{ "Action", "OpenId", "Nickname", "Avatar", "Camp", "GiftId", "GiftCount", "GiftValue" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.LiveClientTestResponse), global::ClientProtocol.LiveClientTestResponse.Parser, new[]{ "Accepted", "Reason", "Action", "EventId" }, null, null, null, null)
           }));
@@ -950,6 +952,7 @@ namespace ClientProtocol {
       tag_ = other.tag_;
       clientTimeMs_ = other.clientTimeMs_;
       serverTimeMs_ = other.serverTimeMs_;
+      localRoundId_ = other.localRoundId_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1019,6 +1022,35 @@ namespace ClientProtocol {
       }
     }
 
+    /// <summary>Field number for the "local_round_id" field.</summary>
+    public const int LocalRoundIdFieldNumber = 6;
+    private readonly static string LocalRoundIdDefaultValue = "";
+
+    private string localRoundId_;
+    /// <summary>
+    /// 仅普通局切换或重绑时携带。缺省不改变局次，显式空串表示结束。
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string LocalRoundId {
+      get { return localRoundId_ ?? LocalRoundIdDefaultValue; }
+      set {
+        localRoundId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "local_round_id" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasLocalRoundId {
+      get { return localRoundId_ != null; }
+    }
+    /// <summary>Clears the value of the "local_round_id" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearLocalRoundId() {
+      localRoundId_ = null;
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1039,6 +1071,7 @@ namespace ClientProtocol {
       if (Tag != other.Tag) return false;
       if (ClientTimeMs != other.ClientTimeMs) return false;
       if (ServerTimeMs != other.ServerTimeMs) return false;
+      if (LocalRoundId != other.LocalRoundId) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1051,6 +1084,7 @@ namespace ClientProtocol {
       if (Tag.Length != 0) hash ^= Tag.GetHashCode();
       if (ClientTimeMs != 0L) hash ^= ClientTimeMs.GetHashCode();
       if (ServerTimeMs != 0L) hash ^= ServerTimeMs.GetHashCode();
+      if (HasLocalRoundId) hash ^= LocalRoundId.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1089,6 +1123,10 @@ namespace ClientProtocol {
         output.WriteRawTag(40);
         output.WriteInt64(ServerTimeMs);
       }
+      if (HasLocalRoundId) {
+        output.WriteRawTag(50);
+        output.WriteString(LocalRoundId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1119,6 +1157,10 @@ namespace ClientProtocol {
         output.WriteRawTag(40);
         output.WriteInt64(ServerTimeMs);
       }
+      if (HasLocalRoundId) {
+        output.WriteRawTag(50);
+        output.WriteString(LocalRoundId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1143,6 +1185,9 @@ namespace ClientProtocol {
       }
       if (ServerTimeMs != 0L) {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(ServerTimeMs);
+      }
+      if (HasLocalRoundId) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(LocalRoundId);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1170,6 +1215,9 @@ namespace ClientProtocol {
       }
       if (other.ServerTimeMs != 0L) {
         ServerTimeMs = other.ServerTimeMs;
+      }
+      if (other.HasLocalRoundId) {
+        LocalRoundId = other.LocalRoundId;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1210,6 +1258,10 @@ namespace ClientProtocol {
             ServerTimeMs = input.ReadInt64();
             break;
           }
+          case 50: {
+            LocalRoundId = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -1247,6 +1299,10 @@ namespace ClientProtocol {
           }
           case 40: {
             ServerTimeMs = input.ReadInt64();
+            break;
+          }
+          case 50: {
+            LocalRoundId = input.ReadString();
             break;
           }
         }
@@ -3049,6 +3105,7 @@ namespace ClientProtocol {
       serverTimeMs_ = other.serverTimeMs_;
       troopSpawn_ = other.troopSpawn_ != null ? other.troopSpawn_.Clone() : null;
       camp_ = other.camp_;
+      localRoundId_ = other.localRoundId_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -3169,6 +3226,21 @@ namespace ClientProtocol {
       }
     }
 
+    /// <summary>Field number for the "local_round_id" field.</summary>
+    public const int LocalRoundIdFieldNumber = 13;
+    private string localRoundId_ = "";
+    /// <summary>
+    /// 普通场仅在同一局仍进行中时交付。PK 使用其独立的 session_id。
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string LocalRoundId {
+      get { return localRoundId_; }
+      set {
+        localRoundId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -3193,6 +3265,7 @@ namespace ClientProtocol {
       if (ServerTimeMs != other.ServerTimeMs) return false;
       if (!object.Equals(TroopSpawn, other.TroopSpawn)) return false;
       if (Camp != other.Camp) return false;
+      if (LocalRoundId != other.LocalRoundId) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -3209,6 +3282,7 @@ namespace ClientProtocol {
       if (ServerTimeMs != 0L) hash ^= ServerTimeMs.GetHashCode();
       if (troopSpawn_ != null) hash ^= TroopSpawn.GetHashCode();
       if (Camp != global::ClientProtocol.LivePlayerCamp.None) hash ^= Camp.GetHashCode();
+      if (LocalRoundId.Length != 0) hash ^= LocalRoundId.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -3263,6 +3337,10 @@ namespace ClientProtocol {
         output.WriteRawTag(96);
         output.WriteEnum((int) Camp);
       }
+      if (LocalRoundId.Length != 0) {
+        output.WriteRawTag(106);
+        output.WriteString(LocalRoundId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -3309,6 +3387,10 @@ namespace ClientProtocol {
         output.WriteRawTag(96);
         output.WriteEnum((int) Camp);
       }
+      if (LocalRoundId.Length != 0) {
+        output.WriteRawTag(106);
+        output.WriteString(LocalRoundId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -3345,6 +3427,9 @@ namespace ClientProtocol {
       }
       if (Camp != global::ClientProtocol.LivePlayerCamp.None) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Camp);
+      }
+      if (LocalRoundId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(LocalRoundId);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -3387,6 +3472,9 @@ namespace ClientProtocol {
       }
       if (other.Camp != global::ClientProtocol.LivePlayerCamp.None) {
         Camp = other.Camp;
+      }
+      if (other.LocalRoundId.Length != 0) {
+        LocalRoundId = other.LocalRoundId;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -3446,6 +3534,10 @@ namespace ClientProtocol {
             Camp = (global::ClientProtocol.LivePlayerCamp) input.ReadEnum();
             break;
           }
+          case 106: {
+            LocalRoundId = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -3502,6 +3594,10 @@ namespace ClientProtocol {
           }
           case 96: {
             Camp = (global::ClientProtocol.LivePlayerCamp) input.ReadEnum();
+            break;
+          }
+          case 106: {
+            LocalRoundId = input.ReadString();
             break;
           }
         }

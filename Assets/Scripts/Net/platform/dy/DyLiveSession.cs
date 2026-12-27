@@ -75,7 +75,8 @@ namespace WorldIsMine.Net.Platform.Dy
                 _roomId = (await waiting)?.RoomId;
                 if (string.IsNullOrWhiteSpace(_roomId)) throw new LoginDeniedException("missing_room");
                 _rooms.OnRoomInfoChanged += OnRoomChanged;
-                _push = new DyPushService(_sdk, OnPushDisconnected);
+                _push = new DyPushService(_sdk, OnPushDisconnected,
+                    () => _runtime.Client.Player.LocalRounds.AcceptsSdkGift);
                 _runtime.GiftConfirmed += _push.ConfirmGift;
                 _runtime.GiftRejected += _push.RejectGift;
                 StartCoroutine(AfterRender());
@@ -129,6 +130,7 @@ namespace WorldIsMine.Net.Platform.Dy
                         throw new LoginDeniedException(result.Reason);
 
                     if (result.Success) delay = 1;
+                    var checks = new DyGiftChecks();
                     float? waitingSince = null;
                     while (result.Success && _runtime.ReadyForPlatformPush &&
                            _runtime.Client.State == TransportState.Connected)
@@ -146,12 +148,13 @@ namespace WorldIsMine.Net.Platform.Dy
                         }
                         waitingSince = null;
                         _push.EnsureStarted(token);
-                        SetReady(_push.Ready, _push.Ready ? "" : "正在连接直播互动…");
-                        if (Time.unscaledTime >= _nextGiftCheck && (_giftCheck == null || _giftCheck.IsCompleted))
+                        SetReady(_push.Ready, _push.Ready ? checks.Status : "正在连接直播互动…");
+                        if (!checks.LimitReached && Time.unscaledTime >= _nextGiftCheck &&
+                            (_giftCheck == null || _giftCheck.IsCompleted))
                         {
                             _nextGiftCheck = Time.unscaledTime + 1;
                             string[] ids = _push.TakeDueGiftChecks(next, out var counts);
-                            if (ids.Length > 0) _giftCheck = CheckGiftsAsync(next, ids, counts, token);
+                            if (ids.Length > 0) _giftCheck = CheckGiftsAsync(next, checks, ids, counts, token);
                         }
                         await Task.Delay(100, token);
                     }
@@ -191,19 +194,16 @@ namespace WorldIsMine.Net.Platform.Dy
         }
 
         /// <summary>以当前连接身份核实已展示礼物，换票、撤权或断线后丢弃过期响应。</summary>
-        private async Task CheckGiftsAsync(PlatformSession session, string[] ids, int[] counts, CancellationToken token)
+        private async Task CheckGiftsAsync(PlatformSession session, DyGiftChecks checks, string[] ids, int[] counts,
+            CancellationToken token)
         {
             string[] applied = null;
             try
             {
                 string[] result = await _login.GetAppliedGiftsAsync(session, ids, counts, token);
-                if (Current()) applied = result;
+                applied = checks.Accept(result, Current());
             }
             catch (Exception) when (token.IsCancellationRequested) { }
-            catch (LoginDeniedException denied)
-            {
-                if (Current()) Terminate(Describe(denied.Message));
-            }
             catch (Exception) { Debug.LogWarning("[DY] 暂未取得礼物处理结果，稍后重试。"); }
             finally
             {

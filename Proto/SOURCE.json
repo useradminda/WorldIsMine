@@ -11,7 +11,7 @@
   "generator": "Grpc.Tools/protoc 2.71.0",
   "files": {
     "client/game_config.proto": "E1B5CFB3E5441C296FC84846C11E970CD94A7594A99DAB904EC65862FFB5705A",
-    "client/client_base.proto": "88BA67617479FB64E842E4FB0B9F8425E25AC9A784D8D5536891098900E8C10C",
+    "client/client_base.proto": "A2CE18441C4BB8A221B1524DA07BE34D8AE5F4B66D4CA5435A93F11CCAE355BB",
     "client/pk_client.proto": "4838A51C971756539AEAAE4A7B40846891165F6EFD5557D2DA40CF61262ADB29",
     "pk/pk_common.proto": "AEF2BE8166B897AD953BE3960CFE1D8FF28D3FDE0B91034E6D67CF85820A1DA3",
     "pk/pk_events.proto": "77769D4196479CFE434CE40BBED544C044ECA5F52A9DBCAB3B1E31F5AF77FAAC",
@@ -22,7 +22,7 @@
   },
   "liveDeliveryUpdate": {
     "sourceCommit": "1800c9f26471be4e38a38268fcabb46e900b88cd",
-    "sourceState": "服务端工作树，绑定阵营快照、配置与开推许可分离、礼物来源阵营、双端规则字段和同局断线未送达出兵。未改路由。",
+    "sourceState": "服务端工作树，绑定阵营快照、配置与开推许可分离、礼物来源阵营、双端规则字段、同局断线未送达出兵及普通场心跳和礼物局号。未改路由。",
     "files": ["client/client_base.proto", "client/game_config.proto", "pk/pk_events.proto"]
   },
   "gameConfigUpdate": {

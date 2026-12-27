@@ -140,11 +140,10 @@ public class BattleEngine : MonoSingleton<BattleEngine>
     void Update()
     {
         EnforceDesignAspect();
-        ExpireWaitingGifts();
         if (battleInit == false)
             return;
         // PK 快照或结算面板的再次开局都可能早于恢复许可。初始普通场仍由主播点击开始。
-        if (!battleStarted && !battleFinished && LiveBattle.ShouldStart)
+        if (!battleStarted && !battleFinished && (LiveBattle.ShouldStart || IsLocalStartPending))
             StartBattle();
         if (battleFinished || !battleStarted)
             return;
@@ -192,7 +191,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
     private void OnDestroy()
     {
         LocalRounds?.Finish();
-        LiveBattle.CancelWaiting();
+        LiveBattle.CancelRestart();
         ClearBattle();
         if (battleTimeManager != null)
         {
@@ -215,15 +214,10 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         Debug.Log($"Battle finished. DestroyedWall={destroyedWallCamp}, Winner={winnerCamp}");
     }
 
-    private void ExpireWaitingGifts()
-    {
-        int expired = LiveBattle.ExpireWaiting(LocalGiftRounds.Now);
-        if (expired > 0)
-            Debug.LogWarning($"[DY] 普通场等待开局超时，{expired} 笔礼物未出兵、未确认履约。");
-    }
 
     private static LocalGiftRounds LocalRounds => WorldIsMine.Net.Platform.LivePlatform.Required
         ? WorldIsMine.Net.Runtime.NetworkRuntime.Instance?.Client?.Player.LocalRounds : null;
+    public bool IsLocalStartPending => LocalRounds?.StartPending == true;
 
     public bool StartBattle()
     {
@@ -234,10 +228,18 @@ public class BattleEngine : MonoSingleton<BattleEngine>
             return false;
         }
 
-        if (!LiveBattle.IsPk && LocalRounds?.TryStart() == false) return false;
-        ExpireWaitingGifts();
+        if (!LiveBattle.IsPk && WorldIsMine.Net.Platform.LivePlatform.Required)
+        {
+            var rounds = LocalRounds;
+            if (rounds == null) return false;
+            if (!rounds.TryStart())
+            {
+                if (!rounds.StartPending) rounds.RequestStart();
+                return false;
+            }
+        }
         battleStarted = true;
-        LiveBattle.StartRound();
+        LiveBattle.CancelRestart();
         GlobalEventManager.Instance?.StartBattle();
         battleTimeManager?.StartTimer();
         for (int i = 0; i < UnitManager.Instance.UnitList.Count; i++)
@@ -799,13 +801,9 @@ public class BattleEngine : MonoSingleton<BattleEngine>
     }
 }
 
-/// <summary>只暂存开局前或结算驻留时新收的普通场出兵。战场内已部分生成的旧请求仍随清场取消。</summary>
+/// <summary>仅记录当前 PK 和主播发起的普通局重开请求，不跨局暂存礼物。</summary>
 internal sealed class LiveBattleLifecycle
 {
-    private const int MaxWaiting = 4096;
-    private double _nextExpiry = double.PositiveInfinity;
-    private readonly Queue<(double Deadline, Action<bool> Resume)> _waiting =
-        new Queue<(double Deadline, Action<bool> Resume)>();
     private Func<bool> _restartSession;
     public string SessionId { get; private set; }
     public bool IsPk => SessionId != null;
@@ -829,7 +827,7 @@ internal sealed class LiveBattleLifecycle
     {
         if (string.IsNullOrEmpty(sessionId) || SessionId == sessionId) return false;
         SessionId = sessionId;
-        CancelWaiting();
+        CancelRestart();
         return true;
     }
 
@@ -840,49 +838,5 @@ internal sealed class LiveBattleLifecycle
         return true;
     }
 
-    public bool WaitForLocalRound(Action<bool> resume, double now)
-    {
-        if (IsPk || _waiting.Count >= MaxWaiting) return false;
-        double deadline = now + LocalGiftRounds.WaitSeconds;
-        _waiting.Enqueue((deadline, resume));
-        _nextExpiry = Math.Min(_nextExpiry, deadline);
-        return true;
-    }
-
-    public int ExpireWaiting(double now)
-    {
-        if (now < _nextExpiry) return 0;
-        // 重连暂存的旧包可能晚于新包入队，不能仅凭队首判断所有礼物都未到期。
-        _nextExpiry = double.PositiveInfinity;
-        int expired = 0;
-        for (int remaining = _waiting.Count; remaining > 0; --remaining)
-        {
-            var item = _waiting.Dequeue();
-            if (item.Deadline <= now)
-            {
-                item.Resume(false);
-                expired++;
-            }
-            else
-            {
-                _waiting.Enqueue(item);
-                _nextExpiry = Math.Min(_nextExpiry, item.Deadline);
-            }
-        }
-        return expired;
-    }
-
-    public void StartRound()
-    {
-        _restartSession = null;
-        _nextExpiry = double.PositiveInfinity;
-        while (_waiting.Count > 0) _waiting.Dequeue().Resume(!IsPk);
-    }
-
-    public void CancelWaiting()
-    {
-        _restartSession = null;
-        _nextExpiry = double.PositiveInfinity;
-        while (_waiting.Count > 0) _waiting.Dequeue().Resume(false);
-    }
+    public void CancelRestart() => _restartSession = null;
 }

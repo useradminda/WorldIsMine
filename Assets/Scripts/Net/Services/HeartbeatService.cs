@@ -20,10 +20,17 @@ namespace WorldIsMine.Net.Services
             public readonly CancellationTokenSource Lifetime = new CancellationTokenSource();
             public volatile TaskCompletionSource<ClientHeartbeat> Pending;
             public long SentAt;
+            public readonly CancellationToken Token;
+            public readonly SemaphoreSlim RoundGate = new SemaphoreSlim(1, 1);
+            public volatile bool RoundsReady;
+            public volatile TaskCompletionSource<ClientHeartbeat> RoundReply;
+            public long RoundSentAt;
+            public string ExpectedRound;
 
             /// <summary>冻结本连接的主服身份。</summary>
             public Session(string clientId, string roomId)
             {
+                Token = Lifetime.Token;
                 ClientId = clientId ?? string.Empty;
                 RoomId = roomId ?? string.Empty;
             }
@@ -34,6 +41,8 @@ namespace WorldIsMine.Net.Services
         private readonly TimeSpan _timeout;
         private readonly MainThreadDispatcher _mainThread;
         private Session _session;
+        private readonly LocalGiftRounds _rounds;
+        private const string RoundTag = "local_round";
 
         public event Action<ClientHeartbeat> HeartbeatReceived;
         public event Action<Exception> Error;
@@ -45,12 +54,15 @@ namespace WorldIsMine.Net.Services
             MessageRouter router,
             MainThreadDispatcher mainThread,
             TimeSpan interval,
-            TimeSpan? timeout = null)
+            TimeSpan? timeout = null,
+            LocalGiftRounds rounds = null)
         {
             _transport = transport ?? throw new ArgumentNullException(nameof(transport));
             _mainThread = mainThread ?? throw new ArgumentNullException(nameof(mainThread));
             _interval = interval;
             _timeout = timeout ?? TimeSpan.FromSeconds(10);
+            _rounds = rounds;
+            if (_rounds != null) _rounds.Changed += ReportLocalRound;
 
             router.Register(
                 RequestCode.Beat,
@@ -75,8 +87,66 @@ namespace WorldIsMine.Net.Services
             Session session = Interlocked.Exchange(ref _session, null);
             if (session == null)
                 return;
+            lock (session) _rounds?.Disconnected();
             session.Lifetime.Cancel();
             session.Lifetime.Dispose();
+        }
+
+        /// <summary>正式重绑先等查局许可，再同步仍在进行的普通局。PK 期间不发送普通局信号。</summary>
+        internal void EnableLocalRounds()
+        {
+            Session session = Volatile.Read(ref _session);
+            if (session == null || _rounds == null) return;
+            session.RoundsReady = true;
+            ReportLocalRound();
+        }
+
+        private void ReportLocalRound()
+        {
+            Session session = Volatile.Read(ref _session);
+            if (session?.RoundsReady != true) return;
+            // 许可和普通场切换分属收包线程与主线程，读取局号和排入发送队列必须同序。
+            lock (session)
+            {
+                string round = _rounds.CurrentId;
+                if (round != null) _ = ReportLocalRoundAsync(session, round);
+            }
+        }
+
+        /// <summary>仅在开局、结束和重绑时同步。按当前连接串行写并核对回包，周期心跳不带局号。</summary>
+        private async Task ReportLocalRoundAsync(Session session, string round)
+        {
+            CancellationToken token = session.Token;
+            try
+            {
+                await session.RoundGate.WaitAsync(token).ConfigureAwait(false);
+                try
+                {
+                    token.ThrowIfCancellationRequested();
+                    if (_rounds.CurrentId == null) return;
+                    var request = CreateHeartbeat(session);
+                    request.Tag = RoundTag;
+                    request.LocalRoundId = session.ExpectedRound = round;
+                    request.ClientTimeMs = Math.Max(request.ClientTimeMs, session.RoundSentAt + 1);
+                    Interlocked.Exchange(ref session.RoundSentAt, request.ClientTimeMs);
+                    session.RoundReply = new TaskCompletionSource<ClientHeartbeat>(
+                        TaskCreationOptions.RunContinuationsAsynchronously);
+                    await RequestAwaiter<ClientHeartbeat>.WaitAsync(session.RoundReply.Task, _timeout, token,
+                        ct => SendAsync(request, ct)).ConfigureAwait(false);
+                }
+                finally
+                {
+                    session.RoundReply = null;
+                    session.RoundGate.Release();
+                }
+            }
+            catch (Exception ex)
+            {
+                // PK 接管或下一局已替换该信号，迟到的失败无权断开健康连接。
+                if (token.IsCancellationRequested || _rounds.CurrentId != round) return;
+                ConnectionFailed?.Invoke(token);
+                _mainThread.Post(() => Error?.Invoke(ex));
+            }
         }
 
         /// <summary>手动发包供联调使用，不代替周期探测。</summary>
@@ -129,16 +199,31 @@ namespace WorldIsMine.Net.Services
         private void OnResponse(ClientHeartbeat heartbeat, NetPacket packet)
         {
             Session session = Volatile.Read(ref _session);
-            TaskCompletionSource<ClientHeartbeat> pending = session?.Pending;
-            if (pending != null && heartbeat.ClientTimeMs == Interlocked.Read(ref session.SentAt) &&
-                heartbeat.ClientId == session.ClientId && heartbeat.RoomId == session.RoomId)
-                pending.TrySetResult(heartbeat);
+            if (session != null && heartbeat.ClientId == session.ClientId && heartbeat.RoomId == session.RoomId)
+            {
+                if (heartbeat.Tag == RoundTag)
+                {
+                    // 必须在继续读下一包之前确认局号，不能等待异步发送任务恢复或主线程派发。
+                    lock (session)
+                    {
+                        var pending = session.RoundReply;
+                        if (ReferenceEquals(session, Volatile.Read(ref _session)) && pending != null &&
+                            heartbeat.HasLocalRoundId && heartbeat.LocalRoundId == session.ExpectedRound &&
+                            heartbeat.ClientTimeMs == Interlocked.Read(ref session.RoundSentAt) &&
+                            pending.TrySetResult(heartbeat))
+                            _rounds.ConfirmStart(heartbeat.LocalRoundId);
+                    }
+                }
+                else if (heartbeat.ClientTimeMs == Interlocked.Read(ref session.SentAt))
+                    session.Pending?.TrySetResult(heartbeat);
+            }
             _mainThread.Post(() => HeartbeatReceived?.Invoke(heartbeat));
         }
 
         /// <summary>随网络客户端销毁释放探测任务。</summary>
         public void Dispose()
         {
+            if (_rounds != null) _rounds.Changed -= ReportLocalRound;
             Stop();
         }
     }

@@ -16,6 +16,21 @@ namespace WorldIsMine.Net.Platform.Dy
         internal LoginDeniedException(string reason) : base(reason) { }
     }
 
+    /// <summary>每次绑定独立维护补查时限。只读接口到期不撤销游戏连接和 SDK 履约资格。</summary>
+    public sealed class DyGiftChecks
+    {
+        public bool LimitReached { get; private set; }
+        public string Status => LimitReached ? "在线已满 24 小时，礼物补查已停止。请在本局结束后从直播伴侣重新启动。" : "";
+
+        /// <summary>只处理当前连接的有效应答。到期不算作一次空结果，也不影响已排队的回执。</summary>
+        public string[] Accept(string[] applied, bool current)
+        {
+            if (!current) return null;
+            if (applied == null) LimitReached = true;
+            return applied;
+        }
+    }
+
     /// <summary>向同一游戏网关换取仅本房间有效的游戏票据，绝不在客户端持有应用密钥。</summary>
     public sealed class DyLoginService : IPlatformLogin
     {
@@ -111,12 +126,12 @@ namespace WorldIsMine.Net.Platform.Dy
             return ReadGiftResult(response.StatusCode, json);
         }
 
-        /// <summary>只有成功响应中的明确空数组才代表本批未入账，服务异常或缺少字段应留给后续重查。</summary>
+        /// <summary>只有明确到期才返回 null。有效空数组表示未入账，服务异常或缺少字段需重查。</summary>
         public static string[] ReadGiftResult(HttpStatusCode statusCode, string json)
         {
             if (statusCode == HttpStatusCode.Unauthorized &&
                 JsonUtility.FromJson<Failure>(json)?.error == "session_limit_reached")
-                throw new LoginDeniedException("refresh_expired");
+                return null;
             if (statusCode != HttpStatusCode.OK) throw new HttpRequestException("gift_status_unavailable");
             return JsonUtility.FromJson<GiftResult>(json)?.applied ??
                 throw new InvalidDataException("invalid_gift_status");

@@ -299,11 +299,12 @@ namespace WorldIsMine.Net.Runtime
             int remaining = Math.Min(_waitingForAdapter.Count, 256);
             while (remaining-- > 0 && GiftAdapterAttached && _waitingForAdapter.Count > 0)
             {
+                if (Client.Player.LocalRounds.WaitingForBattle(_waitingForAdapter.Peek().Receipt)) break;
                 var (local, pk, receipt) = _waitingForAdapter.Dequeue();
                 if (local != null)
                 {
-                    if (current?.Status != PKSessionStatus.Running) OnPlayerGifted(local, receipt);
-                    else if (local.TroopSpawn != null && RememberLocalGift(local.EventId))
+                    if (current?.Status != PKSessionStatus.Running) DispatchLocalGift(local, receipt, true);
+                    else if (RememberLocalGift(local.EventId))
                         GiftRejected?.Invoke(local.EventId);
                 }
                 else if (current?.Status == PKSessionStatus.Running && current.SessionId == pk.SessionId)
@@ -555,6 +556,7 @@ namespace WorldIsMine.Net.Runtime
                 bind.AnchorId != _liveIdentity.AnchorId || bind.RoomId != _liveIdentity.RoomId ||
                 bind.Platform != _liveIdentity.Platform)
             {
+                Client.Player.LocalRounds.Reset();
                 _sessionLifetime = lifetime;
                 _previousBinding = null;
                 _localGiftIds.Clear();
@@ -852,14 +854,22 @@ namespace WorldIsMine.Net.Runtime
             return true;
         }
 
-        private void OnPlayerGifted(LivePlayerGiftNotify notify, LocalGiftRounds.Receipt receipt)
+        private void OnPlayerGifted(LivePlayerGiftNotify notify, LocalGiftRounds.Receipt receipt) =>
+            DispatchLocalGift(notify, receipt, false);
+
+        private void DispatchLocalGift(LivePlayerGiftNotify notify, LocalGiftRounds.Receipt receipt, bool fromQueue)
         {
             if (!IsCurrentGift(notify.RoomId) || _localGiftIds.Contains(notify.EventId)) return;
-            if (Platform.LivePlatform.Required && notify.TroopSpawn != null &&
-                !Client.Player.LocalRounds.CanDeliver(receipt, LocalGiftRounds.Now))
+            // 首礼可能在确认与开战帧之间到达。后续同局礼物排在它后面，确认前的包没有有效回执。
+            if (Platform.LivePlatform.Required && !fromQueue && receipt.Id != null &&
+                (_waitingForAdapter.Count > 0 || Client.Player.LocalRounds.WaitingForBattle(receipt)))
+            {
+                EnqueueWaitingGift(notify, null, receipt);
+                return;
+            }
+            if (Platform.LivePlatform.Required && !Client.Player.LocalRounds.CanDeliver(receipt))
             {
                 RememberLocalGift(notify.EventId);
-                Debug.LogWarning($"[DY] 普通局已切换或等待超时，礼物 {notify.EventId} 未出兵。");
                 GiftRejected?.Invoke(notify.EventId);
                 return;
             }

@@ -112,6 +112,175 @@ namespace WorldIsMine.Net.Tests
             finally { listener.Stop(); }
         }
 
+        /// <summary>只有查局完成后才同步普通局，同一场重绑保留 ID。周期探测不得结束当前局。</summary>
+        [Test]
+        public void LocalRound_ReportsStartFinishAndRebindInOrder()
+        {
+            var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            try
+            {
+                var dispatcher = new MainThreadDispatcher();
+                using var client = CreateClient(listener, dispatcher);
+                var rounds = client.Player.LocalRounds;
+                ClientHeartbeat ReadRound(TcpClient peer, string expected)
+                {
+                    var packet = ReadPacket(peer);
+                    Assert.AreEqual(RequestCode.Beat, packet.RequestCode);
+                    var heartbeat = ClientHeartbeat.Parser.ParseFrom(packet.Body);
+                    Assert.AreEqual("local_round", heartbeat.Tag);
+                    Assert.IsTrue(heartbeat.HasLocalRoundId);
+                    Assert.AreEqual(expected, heartbeat.LocalRoundId);
+                    return heartbeat;
+                }
+                void DrainThroughMarker(TcpClient peer)
+                {
+                    string marker = Guid.NewGuid().ToString("N");
+                    bool reached = false;
+                    void OnBeat(ClientHeartbeat beat) => reached |= beat.Tag == marker;
+                    client.Heartbeat.HeartbeatReceived += OnBeat;
+                    Send(peer, RequestCode.Beat, new ClientHeartbeat { Tag = marker });
+                    Assert.IsTrue(SpinWait.SpinUntil(() => { dispatcher.Drain(); return reached; }, 3000));
+                    client.Heartbeat.HeartbeatReceived -= OnBeat;
+                }
+                string original;
+                using (var peer = BeginLogin(listener, client, out var start, true))
+                {
+                    var bind = Accepted();
+                    bind.WaitForLiveReady = true;
+                    Send(peer, RequestCode.Bind, bind);
+                    Send(peer, RequestCode.S2CGameConfig, FullConfig());
+                    Send(peer, RequestCode.S2CGameConfig, new S2CGameConfigPush { LiveReadyOnly = true });
+                    Assert.IsTrue(start.GetAwaiter().GetResult().Success);
+                    Send(peer, RequestCode.Beat, ReadRound(peer, ""));
+                    Assert.IsTrue(rounds.RequestStart());
+                    original = rounds.CurrentId;
+                    var first = ReadRound(peer, original);
+                    var stale = first.Clone();
+                    stale.ClientTimeMs--;
+                    Send(peer, RequestCode.Beat, stale);
+                    stale = first.Clone();
+                    stale.LocalRoundId = Guid.NewGuid().ToString("N");
+                    Send(peer, RequestCode.Beat, stale);
+                    DrainThroughMarker(peer);
+                    Assert.IsFalse(rounds.TryStart());
+                    Assert.IsFalse(rounds.RequestStart());
+                    Assert.IsFalse(rounds.AcceptsSdkGift);
+                    Send(peer, RequestCode.Beat, first);
+                    DrainThroughMarker(peer);
+                    Assert.IsTrue(rounds.TryStart());
+                    Assert.IsTrue(rounds.AcceptsSdkGift);
+                    client.Heartbeat.SendOnceAsync().GetAwaiter().GetResult();
+                    Assert.IsFalse(ClientHeartbeat.Parser.ParseFrom(ReadPacket(peer).Body).HasLocalRoundId);
+                    client.StopAsync().GetAwaiter().GetResult();
+                }
+                using (var peer = BeginLogin(listener, client, out var start, true))
+                {
+                    var bind = Accepted();
+                    bind.WaitForLiveReady = true;
+                    Send(peer, RequestCode.Bind, bind);
+                    Send(peer, RequestCode.S2CGameConfig, FullConfig());
+                    bool seen = false;
+                    client.Heartbeat.HeartbeatReceived += x => seen |= x.Tag == "before_ready";
+                    Send(peer, RequestCode.Beat, new ClientHeartbeat { Tag = "before_ready" });
+                    Assert.IsTrue(SpinWait.SpinUntil(() => { dispatcher.Drain(); return seen; }, 3000));
+                    Assert.IsFalse(peer.GetStream().DataAvailable);
+                    Send(peer, RequestCode.S2CGameConfig, new S2CGameConfigPush { LiveReadyOnly = true });
+                    Assert.IsTrue(start.GetAwaiter().GetResult().Success);
+                    Send(peer, RequestCode.Beat, ReadRound(peer, original));
+                    DrainThroughMarker(peer);
+                    Assert.IsFalse(rounds.TryStart(), "同局重绑不能重复启动");
+                    Assert.IsTrue(rounds.AcceptsSdkGift);
+                    rounds.Finish();
+                    Assert.IsTrue(rounds.RequestStart());
+                    var finish = ReadRound(peer, "");
+                    Assert.AreNotEqual(original, rounds.CurrentId);
+                    Assert.IsFalse(peer.GetStream().DataAvailable);
+                    Assert.IsFalse(rounds.TryStart(), "上一局结束回执尚未收到");
+                    Send(peer, RequestCode.Beat, finish);
+                    var next = ReadRound(peer, rounds.CurrentId);
+                    Send(peer, RequestCode.Beat, finish);
+                    LocalGiftRounds.Receipt early = default, firstGift = default;
+                    client.Player.GiftReceived += (gift, receipt) =>
+                    {
+                        if (gift.EventId == "early") early = receipt;
+                        if (gift.EventId == "first") firstGift = receipt;
+                    };
+                    void Gift(string id) => Send(peer, RequestCode.S2CPlayerGift, new LivePlayerGiftNotify
+                        { EventId = id, LocalRoundId = next.LocalRoundId });
+                    Gift("early");
+                    DrainThroughMarker(peer);
+                    Assert.IsFalse(rounds.TryStart(), "迟到的结束回执不能启动新局");
+                    Send(peer, RequestCode.Beat, next);
+                    Gift("first");
+                    Send(peer, RequestCode.Beat, next);
+                    DrainThroughMarker(peer);
+                    Assert.IsFalse(rounds.CanDeliver(firstGift));
+                    Assert.IsTrue(rounds.TryStart());
+                    Assert.IsFalse(rounds.TryStart());
+                    Assert.IsFalse(rounds.CanDeliver(early));
+                    Assert.IsTrue(rounds.CanDeliver(firstGift));
+                }
+            }
+            finally { listener.Stop(); }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LocalRound_MissingAcknowledgementClosesOnlyTheCurrentConnection(bool opening)
+        {
+            var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            try
+            {
+                var dispatcher = new MainThreadDispatcher();
+                using var client = new NetworkClient(new NetworkConfig
+                {
+                    TransportMode = NetworkTransportMode.Tcp,
+                    Port = ((IPEndPoint)listener.LocalEndpoint).Port,
+                    RequestTimeoutSeconds = 1
+                }, dispatcher);
+                using var peer = BeginLogin(listener, client, out var start, true);
+                var bind = Accepted();
+                bind.WaitForLiveReady = true;
+                Send(peer, RequestCode.Bind, bind);
+                Send(peer, RequestCode.S2CGameConfig, FullConfig());
+                Send(peer, RequestCode.S2CGameConfig, new S2CGameConfigPush { LiveReadyOnly = true });
+                Assert.IsTrue(start.GetAwaiter().GetResult().Success);
+                var signal = ClientHeartbeat.Parser.ParseFrom(ReadPacket(peer).Body);
+                Assert.IsTrue(signal.HasLocalRoundId);
+                var rounds = client.Player.LocalRounds;
+                if (opening)
+                {
+                    Send(peer, RequestCode.Beat, signal);
+                    Assert.IsTrue(rounds.RequestStart());
+                    signal = ClientHeartbeat.Parser.ParseFrom(ReadPacket(peer).Body);
+                    Assert.AreEqual(rounds.CurrentId, signal.LocalRoundId);
+                }
+                // 主服拒绝时仍回显时间戳，缺失局号不能算作开局或结束确认。
+                signal.ClearLocalRoundId();
+                Send(peer, RequestCode.Beat, signal);
+                Assert.IsTrue(SpinWait.SpinUntil(() => client.State != TransportState.Connected, 3000));
+                Assert.IsFalse(rounds.TryStart());
+                Assert.IsFalse(rounds.AcceptsSdkGift);
+                if (!opening) return;
+                string pending = rounds.CurrentId;
+                client.StopAsync().GetAwaiter().GetResult();
+                using var rebound = BeginLogin(listener, client, out var retry, true);
+                Send(rebound, RequestCode.Bind, bind);
+                Send(rebound, RequestCode.S2CGameConfig, FullConfig());
+                Send(rebound, RequestCode.S2CGameConfig, new S2CGameConfigPush { LiveReadyOnly = true });
+                Assert.IsTrue(retry.GetAwaiter().GetResult().Success);
+                var repeated = ClientHeartbeat.Parser.ParseFrom(ReadPacket(rebound).Body);
+                Assert.AreEqual(pending, repeated.LocalRoundId);
+                Assert.IsFalse(rounds.TryStart());
+                Send(rebound, RequestCode.Beat, repeated);
+                Assert.IsTrue(SpinWait.SpinUntil(rounds.TryStart, 3000));
+                Assert.IsFalse(rounds.TryStart());
+            }
+            finally { listener.Stop(); }
+        }
+
         /// <summary>礼物到达后延迟一帧处理，普通断流仍能确认，撤权、顶号、换房时拒绝履约。</summary>
         [TestCase("disconnect", true)]
         [TestCase("session_replaced", false)]

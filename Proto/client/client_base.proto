@@ -34,6 +34,8 @@ message ClientHeartbeat {
   string tag = 3;
   int64 client_time_ms = 4;
   int64 server_time_ms = 5;
+  // 仅普通局切换或重绑时携带。缺省不改变局次，显式空串表示结束。
+  optional string local_round_id = 6;
 }
 
 message ClientDebugText {
@@ -95,6 +97,8 @@ message LivePlayerGiftNotify {
   skbz.player.GiftTroopSpawnData troop_spawn = 11;
   // 发出礼物时的权威阵营，避免断线期间错过选队通知。
   LivePlayerCamp camp = 12;
+  // 普通场仅在同一局仍进行中时交付。PK 使用其独立的 session_id。
+  string local_round_id = 13;
 }
 
 enum LiveClientTestAction {

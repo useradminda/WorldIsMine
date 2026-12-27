@@ -23,7 +23,7 @@ namespace WorldIsMine.Net.Platform
         Task<PlatformSession> LoginAsync(string startupToken, string roomId, CancellationToken cancellation);
         /// <summary>仅对同一游戏会话续登。</summary>
         Task<PlatformSession> RefreshAsync(PlatformSession current, CancellationToken cancellation);
-        /// <summary>仅查询本场已展示礼物的主服处理结果，不触发业务操作。</summary>
+        /// <summary>仅查询本场已展示礼物。返回 null 表示当前在线凭据已到补查时限，临时故障抛异常。</summary>
         Task<string[]> GetAppliedGiftsAsync(PlatformSession current, string[] messageIds, int[] displayedCounts,
             CancellationToken cancellation);
         /// <summary>注销当前会话并返回停推权限。换房只释放旧游戏凭据，永不申请停推。</summary>

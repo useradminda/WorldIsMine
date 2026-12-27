@@ -46,6 +46,7 @@ namespace WorldIsMine.Net.Runtime
         private readonly object _stopGate = new object();
         private Task _stopping = Task.CompletedTask;
         private volatile AnchorSessionStartResult _lastStartResult;
+        private ClientBindResponse _roundOwner;
         private volatile AnchorSessionStartResult _configuredSession;
         private volatile AnchorSessionStartResult _loadedSession;
         private volatile GameConfigService _configuring;
@@ -74,7 +75,8 @@ namespace WorldIsMine.Net.Runtime
                 _router,
                 MainThread,
                 _config.HeartbeatInterval,
-                _config.RequestTimeout);
+                _config.RequestTimeout,
+                Player.LocalRounds);
             Heartbeat.ConnectionFailed += token => { _ = StopAsync(token); };
             Heartbeat.Error += ex => Error?.Invoke(ex);
 
@@ -278,6 +280,7 @@ namespace WorldIsMine.Net.Runtime
             }
             string version = _gameConfig.Version;
             _configuredSession = session;
+            if (session.Bind.WaitForLiveReady) Heartbeat.EnableLocalRounds();
             _configuring?.Complete();
             MainThread.Post(() =>
             {
@@ -301,6 +304,10 @@ namespace WorldIsMine.Net.Runtime
                     _transport.DisconnectAfterPacket();
                     return;
                 }
+                if (_roundOwner != null && (_roundOwner.AnchorId != response.AnchorId ||
+                    _roundOwner.RoomId != response.RoomId || _roundOwner.Platform != response.Platform))
+                    Player.LocalRounds.Reset();
+                _roundOwner = response;
                 Pk.SetIdentity(response.AnchorId, response.RoomId);
                 Heartbeat.Start(response.AnchorId, response.RoomId);
                 _lastStartResult = result;
@@ -312,6 +319,7 @@ namespace WorldIsMine.Net.Runtime
                 _loadedSession = null;
                 _configuring?.Fail(new IOException("主播会话已被终止。"));
                 Heartbeat.Stop();
+                Player.LocalRounds.Reset();
                 Pk.Reset();
                 _transport.DisconnectAfterPacket();
                 MainThread.Post(() =>

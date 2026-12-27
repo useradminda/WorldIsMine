@@ -416,19 +416,25 @@ namespace WorldIsMine.Net.Tests
             var dispatcher = new MainThreadDispatcher();
             var player = new PlayerService(router, dispatcher);
             var rounds = player.LocalRounds;
+            Assert.IsTrue(rounds.RequestStart());
+            rounds.ConfirmStart(rounds.CurrentId);
             Assert.IsTrue(rounds.TryStart());
             int delivered = 0;
             player.GiftReceived += (_, receipt) =>
             {
-                Assert.IsTrue(receipt.DuringBattle);
-                if (rounds.CanDeliver(receipt, receipt.ReceivedAt + 2)) delivered++;
+                if (rounds.CanDeliver(receipt)) delivered++;
             };
-            var gift = new LivePlayerGiftNotify { EventId = "in-battle" };
+            var gift = new LivePlayerGiftNotify { EventId = "in-battle", LocalRoundId = rounds.CurrentId };
             router.Dispatch(new NetPacket(RequestCode.S2CPlayerGift, ActionCode.None, 1, gift.ToByteArray()));
             if (finishBeforeDispatch) rounds.Finish();
             // 同场重连报告无局。原局已结算时即使重新开了普通局也不能接手旧出兵。
             rounds.SetPk(false);
-            if (finishBeforeDispatch) Assert.IsTrue(rounds.TryStart());
+            if (finishBeforeDispatch)
+            {
+                Assert.IsTrue(rounds.RequestStart());
+                rounds.ConfirmStart(rounds.CurrentId);
+                Assert.IsTrue(rounds.TryStart());
+            }
             dispatcher.Drain();
             Assert.AreEqual(finishBeforeDispatch ? 0 : 1, delivered);
         }
@@ -441,27 +447,35 @@ namespace WorldIsMine.Net.Tests
             var dispatcher = new MainThreadDispatcher();
             var rounds = new LocalGiftRounds();
             var pk = new PkService(transport, router, dispatcher, rounds);
-            var prior = rounds.Capture(0);
+            Assert.IsTrue(rounds.RequestStart());
+            rounds.ConfirmStart(rounds.CurrentId);
+            Assert.IsTrue(rounds.TryStart());
+            var prior = rounds.Capture(rounds.CurrentId);
             var snapshot = new SessionSnapshot { SessionId = "lost", Status = PKSessionStatus.Running };
             router.Dispatch(new NetPacket(RequestCode.S2CPkStart, ActionCode.None, 1,
                 new PKStartClientResponse { Accepted = true, Snapshot = snapshot }.ToByteArray()));
-            var during = rounds.Capture(1);
+            var during = rounds.Capture(rounds.CurrentId);
+            Assert.IsTrue(rounds.AcceptsSdkGift);
+            Assert.IsFalse(rounds.RequestStart());
             Assert.IsFalse(rounds.TryStart());
             router.Dispatch(new NetPacket(RequestCode.S2CPkStart, ActionCode.None, 2,
                 new PKStartClientResponse { Reason = "server_unavailable" }.ToByteArray()));
+            Assert.IsFalse(rounds.RequestStart());
             Assert.IsFalse(rounds.TryStart());
             int clears = 0;
             pk.NoActiveSession += () => clears++;
             router.Dispatch(new NetPacket(RequestCode.S2CPkStart, ActionCode.None, 3,
                 new PKStartClientResponse { Reason = "room_not_in_pk" }.ToByteArray()));
-            var next = rounds.Capture(2);
+            Assert.IsFalse(rounds.AcceptsSdkGift);
             dispatcher.Drain();
             Assert.AreEqual(1, clears);
             Assert.IsNull(pk.CurrentSession);
+            Assert.IsTrue(rounds.RequestStart());
+            rounds.ConfirmStart(rounds.CurrentId);
             Assert.IsTrue(rounds.TryStart());
-            Assert.IsFalse(rounds.CanDeliver(prior, 3));
-            Assert.IsFalse(rounds.CanDeliver(during, 3));
-            Assert.IsTrue(rounds.CanDeliver(next, 3));
+            Assert.IsFalse(rounds.CanDeliver(prior));
+            Assert.IsFalse(rounds.CanDeliver(during));
+            Assert.IsTrue(rounds.CanDeliver(rounds.Capture(rounds.CurrentId)));
         }
 
         /// <summary>查询失败保留运行状态，明确无局才清除。</summary>

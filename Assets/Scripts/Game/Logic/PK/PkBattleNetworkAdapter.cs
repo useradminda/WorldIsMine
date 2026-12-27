@@ -194,7 +194,7 @@ namespace WorldIsMine.Game.PK
         private void OnSessionTerminated(AnchorSessionStartResult result)
         {
             _spawnGeneration++;
-            if (battleEngine != null) battleEngine.LiveBattle.CancelWaiting();
+            if (battleEngine != null) battleEngine.LiveBattle.CancelRestart();
             _playerCamps.Clear();
             ResetSession();
         }
@@ -526,33 +526,18 @@ namespace WorldIsMine.Game.PK
             bool Valid() => this != null && generation == _spawnGeneration &&
                 runtime != null && runtime == networkRuntime && engine != null && engine == battleEngine &&
                 !engine.IsBattleFinished && engine.LiveBattle.SessionId == match && current() &&
+                (match != null || (engine.IsBattleStarted && runtime.Client.Player.LocalRounds.CanDeliver(receipt))) &&
                 (isActiveAndEnabled
                     ? ReferenceEquals(runtime.ValidateGiftAssets?.Target, this)
                     : runtime.ValidateGiftAssets == null && Time.unscaledTime < _resumeDeadline);
-            void Enqueue(bool allowed)
+            if (!Valid())
             {
-                if (!allowed || !Valid() || (match == null &&
-                    !runtime.Client.Player.LocalRounds.CanDeliver(receipt, LocalGiftRounds.Now)))
-                {
-                    done(false);
-                    return;
-                }
-                UnitManager.Instance.EnqueueSpawn(unitId, camp, count,
-                    valid: Valid, paused: () => this != null && !isActiveAndEnabled,
-                    completed: done, batchLimit: batchLimit);
-            }
-
-            // 清场会清除旧战场的出兵队列。驻留期间新收到的普通礼物另存，仍须全部生成才完成。
-            if ((!engine.IsBattleStarted || engine.IsBattleFinished) && match == null)
-            {
-                if (receipt.DuringBattle || !engine.LiveBattle.WaitForLocalRound(Enqueue, receipt.ReceivedAt))
-                {
-                    Debug.LogWarning("[DY] 等待开局期间普通场出兵无法暂存，未确认履约。");
-                    done(false);
-                }
+                done(false);
                 return;
             }
-            Enqueue(true);
+            UnitManager.Instance.EnqueueSpawn(unitId, camp, count,
+                valid: Valid, paused: () => this != null && !isActiveAndEnabled,
+                completed: done, batchLimit: batchLimit);
         }
 
         /// <summary>更新收到的观众选队结果。</summary>
