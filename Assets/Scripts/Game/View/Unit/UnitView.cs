@@ -328,10 +328,14 @@ public class UnitView : IView
     }
 
     /// <summary>在指定位置播放状态特效，每次取出都设置尺寸以免继承上次的星级缩放。</summary>
+    /// <summary>按指定位置和缩放播放特效，反击刀光优先进入实例批次。</summary>
     public void PlayEffect(string prefabName, Vector3 pos, float time, float scale = 1f)
     {
         if (prefabName == "")
             return;
+        if (BattleSlashBatch.TryPlay(prefabName, pos, transform.rotation, scale))
+            return;
+
         GameObject go = UnitViewFactory.CreateGob(prefabName, pos, transform.forward);
         go.transform.localScale = Vector3.one * scale;
         go.GetOrAddComponent<RecycleGobComponent>().SetRecycleGobTime(time, prefabName);
@@ -356,13 +360,16 @@ public class UnitView : IView
         go.GetOrAddComponent<RecycleGobComponent>().SetRecycleGobTime(time, prefabName);
     }
 
-    /// <summary>播放脱离单位的特效，登记定时回收并返回本次实例供技能调整。</summary>
+    /// <summary>脱离单位播放特效。刀光由批次管理并返回空，其他特效返回实例供技能调整。</summary>
     public GameObject PlayNoAttachEffect(string prefabName, float time)
     {
         if (string.IsNullOrWhiteSpace(prefabName))
         {
             return null;
         }
+
+        if (BattleSlashBatch.TryPlay(prefabName, transform.position, transform.rotation, 1f))
+            return null;
 
         GameObject go = UnitViewFactory.CreateGob(prefabName, transform.position, transform.forward);
         if (go == null)

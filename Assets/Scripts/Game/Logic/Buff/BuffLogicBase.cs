@@ -61,6 +61,21 @@ public abstract class BuffLogicBase
         remainTime = duration > 0f ? duration : BuffCfg.time;
     }
 
+    /// <summary>仅在自然到期时结算，结算生效后按单位半径播放表中配置的到期特效。</summary>
+    public void Expire()
+    {
+        if (!OnExpire() || string.IsNullOrWhiteSpace(BuffCfg.expireBuffEff) || mUnitLogic.UnitView == null)
+            return;
+
+        mUnitLogic.UnitView.PlayEffect(BuffCfg.expireBuffEff, mUnitLogic.CurPos, 2f, mUnitLogic.Prop.Radius);
+    }
+
+    /// <summary>在状态移除前结算到期效果，返回是否允许播放到期特效。</summary>
+    protected virtual bool OnExpire()
+    {
+        return true;
+    }
+
     public abstract void Exit();
 
     public virtual bool TryPreventDeath()

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using UnityEngine.Pool;
 using UnityEngine;
 
 /// <summary>在困兽之斗期间累计承伤，按受击次数反击，并向命中的存活敌军附加配置的状态。</summary>
@@ -10,6 +10,7 @@ public class CounterSpiralBuffLogic : BuffLogicBase
     private int accumulatedDamage;
     private int attackCountToTrigger = DefaultAttackCountToTrigger;
     private int hitBuffId;
+    private float counterRadius;
 
     /// <summary>绑定施放者本次星级对应的反击配置。</summary>
     public CounterSpiralBuffLogic(
@@ -29,6 +30,7 @@ public class CounterSpiralBuffLogic : BuffLogicBase
         attackCountToTrigger = int.TryParse(values[0], out int count) && count > 0
             ? count : DefaultAttackCountToTrigger;
         hitBuffId = values.Length > 1 && int.TryParse(values[1], out int id) ? id : 0;
+        counterRadius = GetCounterDamageRadius();
     }
 
     /// <summary>达到门槛时按本轮累计承伤结算一次范围反击。</summary>
@@ -56,9 +58,8 @@ public class CounterSpiralBuffLogic : BuffLogicBase
         }
         receivedAttackCount = 0;
         accumulatedDamage = 0;
-        float radius = GetCounterDamageRadius();
-        PlayTriggerEffect(radius > 0f ? radius / OriginalSlashRadius : 1f);
-        DealCounterDamage(Mathf.Max(0, counterDamage), radius);
+        PlayTriggerEffect(counterRadius > 0f ? counterRadius / OriginalSlashRadius : 1f);
+        DealCounterDamage(Mathf.Max(0, counterDamage));
         return 0;
     }
 
@@ -98,28 +99,20 @@ public class CounterSpiralBuffLogic : BuffLogicBase
         return 0f;
     }
 
-    /// <summary>按水平距离筛选目标，伤害结算后只对存活单位施加命中状态。</summary>
-    private void DealCounterDamage(int counterDamage, float counterRadius)
+    /// <summary>从战场网格取得本轮目标快照，伤害结算后只对存活单位施加命中状态。</summary>
+    private void DealCounterDamage(int counterDamage)
     {
         if (counterDamage <= 0 || counterRadius <= 0f)
         {
             return;
         }
 
-        ECampType enemyCamp = mUnitLogic.CampType == ECampType.Red ? ECampType.Blue : ECampType.Red;
-        List<UnitLogicBase> enemyUnits = UnitManager.Instance.GetCampUnitList(enemyCamp);
-        float counterRadiusSqr = counterRadius * counterRadius;
+        using var lease = ListPool<UnitLogicBase>.Get(out var enemyUnits);
+        MapCellManager.Instance.GetCounterTargets(mUnitLogic.CurPos, counterRadius, mUnitLogic.OtherCampTypeInt, enemyUnits);
         for (int i = 0; i < enemyUnits.Count; i++)
         {
             UnitLogicBase target = enemyUnits[i];
             if (target == null || target.IsDead)
-            {
-                continue;
-            }
-
-            Vector3 offset = target.CurPos - mUnitLogic.CurPos;
-            offset.y = 0f;
-            if (offset.sqrMagnitude > counterRadiusSqr)
             {
                 continue;
             }

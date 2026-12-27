@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6444aaab9126b9148bfa97589d312a11, type: 3}
+  m_Name: Atlas
+  m_EditorClassIdentifier: 
+  material: {fileID: 2100000, guid: 60b89190673d3aa4ba29d4b40328bdbe, type: 2}
+  clips:
+  - path: "Effects/V1_Fx_\u53CD\u51FB\u87BA\u65CB(\u7EA2\u8272\u5200\u5149\u5468\u56F4)"
+    tile: 0
+    width: 27
+    height: 1
+    forward: 0
+    duration: 0.52
+  - path: "Effects/V1_Fx_\u5411\u524D\u7A81\u523A(\u5C04\u7BAD\u571F\u9EC4\u8272)"
+    tile: 1
+    width: 23
+    height: 1.5
+    forward: 5
+    duration: 0.75
+  - path: "Effects/V1_Fx_\u58EB\u5175\u5200\u7279\u6548_Soldier1_1"
+    tile: 2
+    width: 5.6
+    height: 1.53
+    forward: 1.72
+    duration: 0.31
+  - path: "Effects/V1_Fx_\u58EB\u5175\u5200\u7279\u6548_Soldier1_2_qin"
+    tile: 3
+    width: 5
+    height: 1.53
+    forward: 1.24
+    duration: 0.31
+  - path: "Effects/V1_Fx_\u58EB\u5175\u7A81\u523A\u7279\u6548"
+    tile: 4
+    width: 10
+    height: 1
+    forward: 2.7
+    duration: 0.5
+  - path: "Effects/V1_Fx_\u58EB\u5175\u9A91\u58EB\u5200\u7279\u6548"
+    tile: 5
+    width: 7.8
+    height: 2.56
+    forward: 2.18
+    duration: 0.31
+  - path: "Effects/V1_Fx_\u58EB\u5175\u9A91\u58EB\u7A81\u523A\u7279\u6548"
+    tile: 6
+    width: 12
+    height: 1
+    forward: 3
+    duration: 0.5
+  - path: "Effects/V1_Fx_\u6A2A\u5411\u5200\u950B\u7D2B\u8272"
+    tile: 7
+    width: 16
+    height: 2.5
+    forward: 0.5
+    duration: 0.75
+  - path: "Effects/V1_Fx_\u6A2A\u5411\u5200\u950B\u7EA2\u8272"
+    tile: 8
+    width: 16
+    height: 2.5
+    forward: 0.5
+    duration: 0.75
+  - path: "Effects/V1_Fx_\u6A2A\u5411\u5200\u950B\u84DD\u8272"
+    tile: 9
+    width: 15
+    height: 2.5
+    forward: 1
+    duration: 0.78
+  - path: "Effects/V1_Fx_\u6A2A\u5411\u5200\u950B\u9EC4\u8272"
+    tile: 10
+    width: 15
+    height: 2.5
+    forward: 1
+    duration: 0.65
+  - path: "Effects/V1_Fx_\u7AD6\u5411\u5200\u950B\u7EA2\u8272"
+    tile: 11
+    width: 17
+    height: 3
+    forward: 2
+    duration: 0.75
+  - path: "Effects/V1_Fx_\u7AD6\u5411\u5200\u950B\u84DD\u8272"
+    tile: 12
+    width: 17
+    height: 3
+    forward: 2
+    duration: 0.75

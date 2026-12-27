@@ -46,6 +46,7 @@ public class SkillRemoteSkill : SkillLogicBase
             GetAttackDamageSnapshot());
     }
 
+    /// <summary>按飞行器类型确定技能生效时的发射方向和目标点。</summary>
     public override void OnSkillDoEffect(UnitLogicBase target, List<int> resultUnitIndexList)
     {
         if (SkillCfg.needTarget == 2)
@@ -61,10 +62,10 @@ public class SkillRemoteSkill : SkillLogicBase
                 || flyObjectCfg.flyType == "areaRandom"
                 || flyObjectCfg.flyType == "blackHall"
                 || flyObjectCfg.flyType == "translateArea");
-        bool isLineFlyObject = flyObjectCfg != null && flyObjectCfg.flyType == "line";
+        bool isPathFlyObject = flyObjectCfg != null && (flyObjectCfg.flyType == "line" || flyObjectCfg.flyType == "boomerang");
         bool isStoneFlyObject = flyObjectCfg != null && flyObjectCfg.flyType == "stone";
 
-        if ((!isAreaFlyObject && !isLineFlyObject && !isStoneFlyObject && (target == null || target.IsDead))
+        if ((!isAreaFlyObject && !isPathFlyObject && !isStoneFlyObject && (target == null || target.IsDead))
             || (target != null && !BNormalSkill && target.UnitType == EUnitType.Wall))
         {
             return;

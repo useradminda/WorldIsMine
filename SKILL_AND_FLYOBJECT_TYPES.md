@@ -13,6 +13,7 @@
 | `flyObjectId` | 需要飞行器时，指向 `FlyObjectCfg` 的 ID |
 | `searchRange`、`skillArea` | 目标搜索范围、范围伤害半径；具体使用由技能或飞行器决定 |
 | `skillDamageRate` | 根据施法者攻击力计算本次技能伤害快照 |
+| `effectScale` | `line`、`area` 和 `areaRandom` 播放时按预制体原尺寸缩放，留空或非正数沿用原尺寸。伤害半径由 `skillArea` 控制。 |
 | `cd` | 技能冷却时间 |
 | `buffId` | 命中后追加的 Buff ID 数组 |
 | `needTarget` | 目标要求：`0` 不强制目标，`1` 敌方目标，`2` 施法者自己，`3` 敌方英雄 |
@@ -44,7 +45,7 @@
 | `transformToCityDoor` | `TransformToCityDoorSkill` | 搜索结果中的敌人传送到其所属阵营城门，并清理不适合继续保留的搜索目标。通常使用 `skillArea` 作为范围。`skillParam` 没有特殊格式。 | [TransformToCityDoorSkill.cs](Assets/Scripts/Game/Logic/Skill/TransformToCityDoorSkill.cs) |
 | `triggerBeforeDie` | `TriggerBeforeDieSkill` | 死亡前触发型技能。冷却满足时调用自身技能效果，当前实现主要给施法者添加 `buffId`。 | [TriggerBeforeDieSkill.cs](Assets/Scripts/Game/Logic/Skill/TriggerBeforeDieSkill.cs) |
 | `killNow` | `KillNowSkill` | 对满足条件的敌方英雄执行立即击杀。`skillParam` 可配置生命值阈值，使用 `0~1` 小数；未能解析时使用默认阈值 `0.15`。 | [KillNowSkill.cs](Assets/Scripts/Game/Logic/Skill/KillNowSkill.cs) |
-| `push` | `PushSkill` | `skillParam` 填一个正数作为冲锋速度倍率，例 `1.5`。留空或无效时沿用 1.5 倍。马超（100013）和许褚（100021）可分别调整。关联的 `aroundArea` 飞行器用 `liveTime` 控制持续时间，用 `damClipTime` 控制伤害间隔。 | [PushSkill.cs](Assets/Scripts/Game/Logic/Skill/PushSkill.cs)、[AroundAreaFlyObject.cs](Assets/Scripts/Game/Logic/Skill/FlyObject/AroundAreaFlyObject.cs) |
+| `push` | `PushSkill` | `skillParam` 按 `冲锋速度倍率,每点速度增加的攻击倍率,自身最大生命值伤害系数` 填写，省略的尾项按 0 计算。每段伤害 = 施放时攻击力 ×（技能倍率 + 当前冲锋速度 × 第二项）+ 自身当前生命上限 × 第三项，合计后取整。五星马超 `2,0.01` 在速度 60 时按 180% 攻击力结算。五星许褚 `1.8,0,0.015` 每段附加自身生命上限的 1.5%。冲锋速度按常驻移速、冲锋速度倍率和当前逻辑速率相乘计算，途中加减速从下一段生效，撞墙停步保留移速属性加成。关联的 `aroundArea` 飞行器用 `liveTime` 控制持续时间，用 `damClipTime` 控制伤害间隔。 | [PushSkill.cs](Assets/Scripts/Game/Logic/Skill/PushSkill.cs)、[AroundAreaFlyObject.cs](Assets/Scripts/Game/Logic/Skill/FlyObject/AroundAreaFlyObject.cs) |
 | `createWall` | `CreateWallSkill` | 在施法者前方创建 RVO 动态矩形障碍。技能使用自身配置的 `flyObjectId` 查找飞行器，尺寸参数从关联飞行器的 `flyParam` 读取，格式为 `长,宽,正前方距离`，例如 `10,5,5`。 | [CreateWallSkill.cs](Assets/Scripts/Game/Logic/Skill/CreateWallSkill.cs)、[CreateWallFlyObject.cs](Assets/Scripts/Game/Logic/Skill/FlyObject/CreateWallFlyObject.cs) |
 | `rectSkill` | `RectSkill` | 释放瞬间进行一次前方矩形判定，不创建飞行器。`skillParam` 格式为 `矩形宽度,前方长度`，例如 `30,5`。技能会直接遍历敌方阵营，再用施法方向判断矩形范围，并按技能表伤害和 Buff 结算。 | [RectSkill.cs](Assets/Scripts/Game/Logic/Skill/RectSkill.cs) |
 
@@ -65,12 +66,12 @@
 | `jumpArrow` | `JumpArrowFlyObject` | 追踪式跳跃箭。飞行时按 `searchRange` 搜索未攻击过的敌人，命中后可继续寻找下一个目标，次数由 `triggerDamageCount` 控制，目标失效时会重新搜索。 |
 | `globalStone` | `GlobalStoneFlyObject` | 全局投石的一发抛物线飞行器。到达指定位置后按技能表 `skillArea` 搜索并造成一次范围伤害，支持额外发射延迟和飞行时间设置。全局投石的释放流程由战场投石控制器负责触发。 |
 | `globalArrow` | `GlobalArrowFlyObject` | 全局箭或全局技能投射物。飞到指定落点后进行一次范围搜索和伤害；通过 `DamageContext` 可让同一轮全局技能避免重复伤害同一单位。当前代码的伤害规则由该类内部处理。 |
-| `areaRandom` | `AreaRandomFlyObject` | 持续范围伤害，但每次触发时会从搜索结果中取随机单位位置作为新的表现位置。`damClipTime`、`liveTime`、`triggerDamageCount` 与 `skillArea` 控制触发。 |
+| `areaRandom` | `AreaRandomFlyObject` | 创建时立即选点，随后每隔 `damClipTime` 秒随机选敌，按实际落点的 `skillArea` 半径结算伤害和状态。`flyParam` 填正数时，以初始落点为中心按该半径选敌。留空时，以前一次落点为中心按 `skillArea` 选敌。未选中敌人时落在选区中心。`triggerDamageCount` 限制结算段数，`liveTime` 控制整体存活和回收。 |
 | `aroundArea` | `AroundAreaFlyObject` | 跟随施法者当前位置的持续范围飞行器。每次按 `damClipTime` 搜索施法者周围敌人并结算伤害，`liveTime` 到期或施法者死亡后销毁。冲撞技能使用它处理伤害层。 |
 | `createWall` | `CreateWallFlyObject` | 创建临时 RVO 动态障碍和对应表现对象。它读取自身 `flyParam` 的 `长,宽,正前方距离`，生命周期来自 `liveTime`，结束时移除 RVO 障碍并回收表现。 |
 | `pointToPoint` | `PointToPointFlyObject` | 对同一目标创建多发追踪飞行器，每发使用随机贝塞尔控制点。`flyParam` 格式为 `发数,发射间隔`，例如 `3,0.1`；目标死亡、为空或 UID 不匹配时整组销毁。 |
 | `blackHall` | `BlackHallFlyObject` | 跟随施法者的范围牵引效果。按 `damClipTime` 搜索技能范围内敌人，调用 RVO 移动接口把敌人拉向施法者。`flyParam` 是牵引倍率，例如 `1`；持续时间来自 `liveTime`。 |
-| `translateArea` | `TranslateAreaFlyObject` | 诸葛亮的移形换位（飞行器 109）在阵法范围内将敌人送回各自城门。`flyParam` 按总额度、每名士兵消耗、每名武将消耗填写三个正整数，用英文逗号分隔。留空或无效时沿用 `100,1,20`。余额不足时跳过该目标，两类目标均无法支付时结束。范围使用技能表 `skillArea`，生命周期使用 `liveTime`。 |
+| `translateArea` | `TranslateAreaFlyObject` | 诸葛亮的八卦阵将敌军送回所属城门。城门本身不参与传送，不受伤害，也不消耗额度。`flyParam` 依次填写总额度、士兵消耗、武将消耗，可再填士兵即死概率和武将最大生命伤害两个整数百分数。攻城器械按士兵处理。三项写法 `100,1,20` 仅传送，五项写法 `150,1,20,15,2` 表示士兵有 15% 概率即死，武将每次损失最大生命的 2%。余额不足时跳过该目标。回城点在阵内时，同一单位离阵后方可再次触发。阵法按 `skillArea` 自动缩放，半径 18 对应原尺寸的 1.2 倍。`liveTime` 为最长持续时间，额度耗尽时提前结束。 |
 
 ## 4. 特殊分支和容易混淆的地方
 

@@ -1,126 +1,75 @@
-using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 
-public class AreaRandomFlyObject : FlyObjectLogicBase
+/// <summary>处理雷电与冰箭等连续随机落点技能，每段先选敌，再以实际落点搜索受击单位。</summary>
+public class AreaRandomFlyObject : AreaFlyObject
 {
-    private float liveTime = 0;
-    private float damageClipTime = 0;
-    private int triggeredDamageCount;
-    private bool damagePending;
-    private List<GameObject> flyObjectGobList = new List<GameObject>();
+    private readonly List<AreaEffect> effects = new List<AreaEffect>();
+    private Vector3 searchCenter;
+    private float selectionRadius;
+    private bool hasImpactPoint;
 
-    public override void SetFlyObjectInfo(FlyObjectCfg flyObjectCfg, Vector3 oriPos, Vector3 tarPos, UnitLogicBase atkUnitLogic, List<UnitLogicBase> targetLogicList, UnitLogicBase searchTargetUnit, SkillLogicBase skillLogic, int attackDamage, int uIndex)
+    /// <summary>第一段立即开始选点。填写飞行器参数时围绕初始落点选敌，留空沿用逐段追击。</summary>
+    protected override float BeginArea()
     {
-        base.SetFlyObjectInfo(flyObjectCfg, oriPos, tarPos, atkUnitLogic, targetLogicList, searchTargetUnit, skillLogic, attackDamage, uIndex);
-        flyObjectGobList.Clear();
-        liveTime = flyObjectCfg.liveTime;
-        damageClipTime = flyObjectCfg.damClipTime;
-        triggeredDamageCount = 0;
-        damagePending = false;
+        searchCenter = mTarPos;
+        hasImpactPoint = false;
+        if (!float.TryParse(mFlyObjectCfg.flyParam, NumberStyles.Float, CultureInfo.InvariantCulture, out selectionRadius)
+            || selectionRadius <= 0f || float.IsInfinity(selectionRadius) || float.IsNaN(selectionRadius))
+            selectionRadius = 0f;
+        return 0f;
     }
 
-    public override void FlyObjectUpdate(float dt)
+    /// <summary>扣除选点与结算经过的时间，防止逐段累积帧误差导致少触发一次。</summary>
+    protected override float NextDelay(float remaining)
     {
-        if (CanTriggerDamage())
+        return Mathf.Max(0f, remaining + mFlyObjectCfg.damClipTime);
+    }
+
+    /// <summary>选点和伤害各使用一次地图查询，只有第二次查询使用实际冰爆或落雷的伤害范围。</summary>
+    protected override int RequestTargets()
+    {
+        if (hasImpactPoint) return base.RequestTargets();
+        return selectionRadius > 0f
+            ? MapCellManager.Instance.RequestSearch(searchCenter, selectionRadius, mAtkUnitLogic.OtherCampTypeInt)
+            : MapCellManager.Instance.RequestSearch(mTarPos, mSkillLogic.SkillCfg.skillArea, mAtkUnitLogic.OtherCampTypeInt);
+    }
+
+    /// <summary>首帧确定落点，下一帧在该位置播放特效并结算，不使用上一次搜索的名单造成伤害。</summary>
+    protected override bool ResolveSearch(List<int> indices, List<int> uids, int randomIndex)
+    {
+        if (!hasImpactPoint)
         {
-            damageClipTime -= dt;
-            if (damageClipTime < 0 && !damagePending)
-            {
-                reqSearchTar();
-                damagePending = true;
-            }
+            mTarPos = SelectImpactPoint(indices, uids, randomIndex);
+            hasImpactPoint = true;
+            return false;
         }
 
-        liveTime -= dt;
-        if (liveTime < 0)
-            die();
+        hasImpactPoint = false;
+        effects.Add(CreateAreaEffect());
+        return base.ResolveSearch(indices, uids, randomIndex);
     }
 
-    public override void FlyObjectLateUpdate(float dt)
+    /// <summary>优先使用地图随机目标，失效时顺延到其他存活敌军，没有敌人时仍在选区中心落下。</summary>
+    private Vector3 SelectImpactPoint(List<int> indices, List<int> uids, int randomIndex)
     {
-        if (!damagePending)
+        int start = Mathf.Max(0, indices.IndexOf(randomIndex));
+        for (int i = 0; i < indices.Count; i++)
         {
-            return;
+            int index = (start + i) % indices.Count;
+            if (UnitTargetSnapshot.TryGet(indices, uids, index, out UnitLogicBase target)
+                && target.CampTypeInt != mAtkUnitLogic.CampTypeInt)
+                return target.CurPos;
         }
-        setSearchTar();
-        setRandomPos();
-        damage();
-        triggeredDamageCount++;
-        damageClipTime = mFlyObjectCfg.damClipTime;
-        damagePending = false;
+        return selectionRadius > 0f ? searchCenter : mTarPos;
     }
 
-    private bool CanTriggerDamage()
+    /// <summary>结束时归还每一段独立的表现对象，避免重开后继续播放。</summary>
+    protected override void RecycleEffects()
     {
-        return mFlyObjectCfg.triggerDamageCount < 0 || triggeredDamageCount < mFlyObjectCfg.triggerDamageCount;
-    }
-
-    private int searchReqIndex = -1;
-    List<int> resultUnitIndexList = new List<int>();
-    List<int> resultUnitUidList = new List<int>();
-    private int neastIndex = -1;
-    private int randomIndex = -1;
-    private void reqSearchTar()
-    {
-        searchReqIndex = MapCellManager.Instance.RequestSearch(mTarPos, mSkillLogic.SkillCfg.skillArea, mAtkUnitLogic.OtherCampTypeInt);
-    }
-
-    private void setSearchTar()
-    {
-        resultUnitIndexList.Clear();
-        neastIndex = -1;
-        randomIndex = -1;
-        MapCellManager.Instance.GetResult(searchReqIndex, resultUnitIndexList, ref neastIndex, ref randomIndex);
-        UnitTargetSnapshot.Capture(resultUnitIndexList, resultUnitUidList);
-    }
-
-    private void damage()
-    {
-        if (resultUnitIndexList.Count > 0)
-        {
-            for (int i = 0; i < resultUnitIndexList.Count; i++)
-            {
-                int unitIndex = resultUnitIndexList[i];
-                if (!UnitTargetSnapshot.TryGet(resultUnitIndexList, resultUnitUidList, i, out UnitLogicBase tarUnitLogic) || tarUnitLogic.CampTypeInt == mAtkUnitLogic.CampTypeInt)
-                {
-                    continue;
-                }
-                CreateArriveEffect(tarUnitLogic.CurPos);
-                BattleLogicDamageTools.DoDamage(mAtkUnitLogic, tarUnitLogic, GetFinalDamage(tarUnitLogic), resultUnitUidList[i], mSkillLogic.SkillCfg.dieType, mTarPos);
-                mSkillLogic.ApplyBuffs(tarUnitLogic);
-            }
-        }
-        DamageEnemyWallInArea(mTarPos, mSkillLogic.SkillCfg.skillArea);
-    }
-
-    public override void ClearForBattle()
-    {
-        die();
-    }
-
-    private void die()
-    {
-        UnitFactory.RemoveFlyObjectLogic(this);
-        for (int i = 0; i < flyObjectGobList.Count; i++)
-        {
-            UnitViewFactory.RemoveGob(mFlyObjectCfg.prefab, flyObjectGobList[i]);
-        }
-        flyObjectGobList.Clear();
-    }
-
-    private void setRandomPos()
-    {
-        mTarPos = getRandomPos();
-        GameObject flyObject = UnitViewFactory.CreateGob(mFlyObjectCfg.prefab, mTarPos, Vector3.zero);
-        flyObjectGobList.Add(flyObject);
-    }
-
-    private Vector3 getRandomPos()
-    {
-        if (randomIndex < 0)
-            return mTarPos;
-        UnitLogicBase tarUnitLogic = UnitManager.Instance.UnitList[randomIndex];
-        return tarUnitLogic.CurPos;
+        foreach (AreaEffect effect in effects)
+            effect.Recycle(mFlyObjectCfg.prefab);
+        effects.Clear();
     }
 }

@@ -11,8 +11,9 @@ public sealed class HeroPortraitMotion : BaseMeshEffect
 
     private const int Columns = 24, Rows = 30, FrameRate = 30;
     private const float Width = 252f, Height = 315f, EntranceDuration = 1.05f;
-    private HeroPortraitSettings.Profile profile;
-    private Region[] regions;
+    // 两份运行时缓存必须配套，避免编辑器重载脚本后只恢复动作配置。
+    [System.NonSerialized] private HeroPortraitSettings.Profile profile;
+    [System.NonSerialized] private Region[] regions;
     private int heroId, revision, frame;
     private bool summon;
     private float startTime;
@@ -45,6 +46,8 @@ public sealed class HeroPortraitMotion : BaseMeshEffect
     protected override void OnEnable()
     {
         base.OnEnable();
+        if (!Application.IsPlaying(gameObject) || heroId == 0) return;
+        if (regions == null) PrepareRegions();
         if (profile != null) Restart();
     }
 
@@ -77,7 +80,7 @@ public sealed class HeroPortraitMotion : BaseMeshEffect
     /// <summary>可见时以独立于战斗倍速的时间刷新，检查器参数变更后同步更新作用范围。</summary>
     private void Update()
     {
-        if (!Application.isPlaying || !portrait.enabled || portrait.sprite == null) return;
+        if (!Application.IsPlaying(gameObject) || !portrait.enabled || portrait.sprite == null) return;
         if (settings != null && settings.Revision != revision)
         {
             PrepareRegions();
@@ -93,7 +96,9 @@ public sealed class HeroPortraitMotion : BaseMeshEffect
     /// <summary>根据当前时间直接计算立绘顶点偏移，在四角原始坐标范围内换算显示尺寸和纹理坐标。</summary>
     public override void ModifyMesh(VertexHelper mesh)
     {
-        if (!IsActive() || profile == null || settings == null || portrait.sprite == null || mesh.currentVertCount != 4) return;
+        // 编辑模式和预制体舞台保留原始四边形，独立立绘预览由 PreviewGrid 驱动。
+        if (!Application.IsPlaying(gameObject) || !IsActive() || profile == null || regions == null) return;
+        if (settings == null || portrait.sprite == null || mesh.currentVertCount != 4) return;
         BuildMesh(mesh, profile, regions, frame, summon, settings.intensity);
     }
 

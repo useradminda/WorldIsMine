@@ -30,12 +30,14 @@ public class BuffLogicMachine
     }
 
     /// <summary>同一状态的多段命中直接刷新计时，避免重复分配逻辑对象和挂载特效。</summary>
-    public bool AddBuff(UnitLogicBase unit, int buffCfgId, float duration = -1f, UnitLogicBase source = null)
+    public bool AddBuff(UnitLogicBase unit, int buffCfgId, float duration = -1f, UnitLogicBase source = null, bool secondaryElectric = false)
     {
         for (int i = 0; i < buffList.Count; i++)
         {
             if (buffList[i].CfgId == buffCfgId)
             {
+                if (secondaryElectric && buffList[i] is ParalysisBuffLogic electric)
+                    electric.MarkSecondary();
                 if (buffList[i] is TauntBuffLogic taunt)
                 {
                     if (!TauntBuffLogic.CanApply(unit, source))
@@ -50,6 +52,8 @@ public class BuffLogicMachine
         BuffLogicBase buffLogic = BuffLogicFactory.Create(buffCfgId, unit, this, source);
         if (buffLogic == null)
             return false;
+        if (secondaryElectric && buffLogic is ParalysisBuffLogic secondary)
+            secondary.MarkSecondary();
         buffList.Add(buffLogic);
         buffLogic.Refresh(duration);
         buffLogic.Enter();
@@ -94,6 +98,7 @@ public class BuffLogicMachine
         buffLogic.Exit();
     }
 
+    /// <summary>推进状态计时，自然到期时先结算效果，再移除并清理状态。</summary>
     public void UpdateBuffMachine(float dt)
     {
         for (int i = buffList.Count - 1; i >= 0; i--)
@@ -102,6 +107,7 @@ public class BuffLogicMachine
             buffLogic.Update(dt);
             if (buffLogic.IsTimeFlow && buffLogic.RemainTIme <= 0)
             {
+                buffLogic.Expire();
                 buffList.RemoveAt(i);
                 buffLogic.Exit();
             }

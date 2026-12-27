@@ -359,6 +359,19 @@ public class SkillLogicBase
         return unitLogic.GetAttackDamage(skillCfg.skillDamageRate);
     }
 
+    /// <summary>计算本段伤害，默认沿用施法时的伤害，有动态倍率的技能可用原始攻击力重新计算。</summary>
+    public virtual int GetTriggerDamage(int snapshotDamage, float attackAtCast)
+    {
+        return snapshotDamage;
+    }
+
+    /// <summary>创建随身范围特效，默认沿发射方向播放，具体技能可自定义朝向和播放方式。</summary>
+    public virtual UnityEngine.GameObject CreateAroundAreaEffect(
+        FlyObjectCfg config, UnityEngine.Vector3 position, UnityEngine.Vector3 forward, UnitLogicBase target)
+    {
+        return UnitViewFactory.CreateGob(config.prefab, position, forward);
+    }
+
     protected int GetFinalDamage(int attackDamage, UnitLogicBase target)
     {
         return -BattleLogicDamageTools.CalcFinalDamage(unitLogic.SoliderCfg.unitType, target.SoliderCfg.unitType, attackDamage, unitLogic.SoliderCfg.restrainValue);

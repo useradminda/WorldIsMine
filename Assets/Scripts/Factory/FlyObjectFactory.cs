@@ -3,6 +3,7 @@ using UnityEngine;
 
 public static class FlyObjectFactory
 {
+    /// <summary>按配置创建并登记飞行器，传入本次施法的目标和伤害快照。</summary>
     public static FlyObjectLogicBase CreateFlyObjectLogic(
         int flyObjectCfgId,
         Vector3 oriPos,
@@ -35,6 +36,7 @@ public static class FlyObjectFactory
         return flyObjectLogic;
     }
 
+    /// <summary>根据飞行器表的类型选择轨迹和命中逻辑。</summary>
     private static FlyObjectLogicBase CreateFlyObjectLogic(string flyType)
     {
         switch (flyType)
@@ -47,6 +49,8 @@ public static class FlyObjectFactory
                 return new StoneFlyObject();
             case "line":
                 return new LineFlyObject();
+            case "boomerang":
+                return new BoomerangFlyObject();
             case "lineRender":
                 return new LineRenderFlyObject();
             case "jumpArrow":

@@ -8,7 +8,13 @@ public class AroundAreaFlyObject : FlyObjectLogicBase
     private float damageClipTime;
     private int triggeredDamageCount;
     private bool damagePending;
+    // 固定节拍的飞行器保留跨帧余量，最后一次命中可在到期帧的搜索完成后结算。
+    private bool fixedInterval;
+    private float wallDamageScale;
     private bool destroyed;
+    private int snapshotDamage;
+    private float attackAtCast;
+    private Vector3 originalEffectScale;
 
     private readonly List<int> resultUnitIndexList = new List<int>();
     private readonly List<int> resultUnitUidList = new List<int>();
@@ -31,21 +37,38 @@ public class AroundAreaFlyObject : FlyObjectLogicBase
         base.SetFlyObjectInfo(flyObjectCfg, oriPos, tarPos, atkUnitLogic, targetLogicList, searchTargetUnit, skillLogic, attackDamage, uIndex);
         liveTime = flyObjectCfg.liveTime;
         damageClipTime = flyObjectCfg.damClipTime;
+        ReadIntervalSettings(flyObjectCfg.flyParam);
         triggeredDamageCount = 0;
         damagePending = false;
         destroyed = false;
         searchReqIndex = -1;
         resultUnitIndexList.Clear();
         resultUnitUidList.Clear();
-        mTarPos = atkUnitLogic != null ? atkUnitLogic.CurPos : oriPos;
-        // 气浪沿冲锋的水平朝向展开，目标重叠时也能保持正确方向。
-        var push = skillLogic as PushSkill;
-        Vector3 forward = push != null ? push.GetChargeDirection(searchTargetUnit) : tarPos - oriPos;
-        mFlyObjectGob = UnitViewFactory.CreateGob(flyObjectCfg.prefab, mTarPos, forward);
-        if (push != null && mFlyObjectGob.TryGetComponent<ChargeShield>(out var wave))
-        {
-            wave.Play(liveTime);
-        }
+        snapshotDamage = attackDamage;
+        attackAtCast = atkUnitLogic.Attack;
+        mTarPos = atkUnitLogic.CurPos;
+        mFlyObjectGob = skillLogic.CreateAroundAreaEffect(flyObjectCfg, mTarPos, tarPos - oriPos, searchTargetUnit);
+        Transform effect = mFlyObjectGob.transform;
+        originalEffectScale = effect.localScale;
+        float scale = skillLogic.SkillCfg.effectScale;
+        if (scale > 0f)
+            effect.localScale = originalEffectScale * scale;
+    }
+
+    /// <summary>读取固定判定模式和可选城门系数，旧配置及其他随身范围技能保持全额伤害。</summary>
+    private void ReadIntervalSettings(string param)
+    {
+        wallDamageScale = 1f;
+        const string prefix = "fixedInterval,";
+        fixedInterval = param == "fixedInterval";
+        if (string.IsNullOrEmpty(param) || !param.StartsWith(prefix, System.StringComparison.Ordinal))
+            return;
+
+        fixedInterval = true;
+        if (float.TryParse(param.Substring(prefix.Length), System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out float scale)
+            && scale >= 0f && !float.IsInfinity(scale))
+            wallDamageScale = scale;
     }
 
     /// <summary>跟随施法者，并在伤害间隔结束后发起范围搜索。</summary>
@@ -77,7 +100,7 @@ public class AroundAreaFlyObject : FlyObjectLogicBase
         if (CanTriggerDamage())
         {
             damageClipTime -= dt;
-            if (damageClipTime <= 0f && !damagePending)
+            if (damageClipTime <= (fixedInterval ? 0.00001f : 0f) && !damagePending)
             {
                 searchReqIndex = MapCellManager.Instance.RequestSearch(
                     mTarPos,
@@ -88,7 +111,7 @@ public class AroundAreaFlyObject : FlyObjectLogicBase
         }
 
         liveTime -= dt;
-        if (liveTime <= 0f)
+        if (liveTime <= 0f && !(fixedInterval && damagePending))
         {
             Die();
         }
@@ -110,11 +133,13 @@ public class AroundAreaFlyObject : FlyObjectLogicBase
         Damage();
 
         triggeredDamageCount++;
-        damageClipTime = mFlyObjectCfg.damClipTime;
+        damageClipTime = fixedInterval
+            ? Mathf.Max(0f, damageClipTime + mFlyObjectCfg.damClipTime)
+            : mFlyObjectCfg.damClipTime;
         damagePending = false;
         searchReqIndex = -1;
 
-        if (!CanTriggerDamage())
+        if (liveTime <= 0f || !CanTriggerDamage())
         {
             Die();
         }
@@ -135,6 +160,9 @@ public class AroundAreaFlyObject : FlyObjectLogicBase
             return;
         }
 
+        // 每段都从施法快照计算一次，敌军和城门共用本段伤害，再分别计算克制。
+        mAttackDamage = mSkillLogic.GetTriggerDamage(snapshotDamage, attackAtCast);
+
         for (int i = 0; i < resultUnitIndexList.Count; i++)
         {
             if (!UnitTargetSnapshot.TryGet(resultUnitIndexList, resultUnitUidList, i, out UnitLogicBase target)
@@ -154,7 +182,7 @@ public class AroundAreaFlyObject : FlyObjectLogicBase
                 mTarPos);
             mSkillLogic.ApplyBuffs(target);
         }
-        DamageEnemyWallInArea(mTarPos, mSkillLogic.SkillCfg.skillArea);
+        DamageEnemyWallInArea(mTarPos, mSkillLogic.SkillCfg.skillArea, wallDamageScale);
     }
 
     /// <summary>战斗清理时回收飞行器。</summary>
@@ -175,6 +203,7 @@ public class AroundAreaFlyObject : FlyObjectLogicBase
         UnitFactory.RemoveFlyObjectLogic(this);
         if (mFlyObjectGob != null)
         {
+            mFlyObjectGob.transform.localScale = originalEffectScale;
             UnitViewFactory.RemoveGob(mFlyObjectCfg.prefab, mFlyObjectGob);
             mFlyObjectGob = null;
         }

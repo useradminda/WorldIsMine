@@ -37,6 +37,8 @@ public static class BuffLogicFactory
             case BuffDefine.EBuffType.Taunt:
                 return TauntBuffLogic.CanApply(unitLogic, source)
                     ? new TauntBuffLogic(unitLogic, buffLogicMachine, buffCfgId, source) : null;
+            case BuffDefine.EBuffType.Vulnerability:
+                return new VulnerabilityBuffLogic(unitLogic, buffLogicMachine, buffCfgId);
             case BuffDefine.EBuffType.CallSoldier:
                 return new CallSoldierBuffLogic(unitLogic, buffLogicMachine, buffCfgId);
             default:

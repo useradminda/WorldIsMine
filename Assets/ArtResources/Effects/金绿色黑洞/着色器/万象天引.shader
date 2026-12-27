@@ -2,7 +2,7 @@ Shader "WorldIsMine/Effects/万象天引"
 {
     Properties
     {
-        [PerRendererData] _Vortex ("开始时间与持续时长", Vector) = (0,0,0,0)
+        [PerRendererData] _Vortex ("开始时间、持续时长与主天体缩放", Vector) = (0,0,0,0)
         [NoScaleOffset] _Flow ("漩涡扰动", 2D) = "gray" {}
         [HDR] _Jade ("翡翠流光", Color) = (0.12,1.14,0.57,1)
         [HDR] _Gold ("熔金光环", Color) = (1.85,1.1,0.24,1)
@@ -52,7 +52,7 @@ Shader "WorldIsMine/Effects/万象天引"
             {
                 UNITY_SETUP_INSTANCE_ID(v);
                 Varyings o;
-                float2 timing = UNITY_ACCESS_INSTANCED_PROP(VortexProps,_Vortex).xy;
+                float3 timing = UNITY_ACCESS_INSTANCED_PROP(VortexProps,_Vortex).xyz;
                 // 没有关联飞行器时，允许在编辑器单独循环查看预制体。
                 float duration = timing.y > 0 ? timing.y : 5.0;
                 float age = timing.y > 0 ? max(0, _Time.y - timing.x) : frac((_Time.y + 1.4) / duration) * duration;
@@ -69,6 +69,8 @@ Shader "WorldIsMine/Effects/万象天引"
                 float scale = length(unity_ObjectToWorld._m00_m10_m20);
                 float sphere = open * (1 - smoothstep(4.78, 5.0, time)) * (1 + 0.026 * sin(time * 6.2));
                 float3 up = float3(0,2.24 * sphere,0);
+                // 补偿小天体缩放引起的高度差，使双星与主星的可见核心共线。
+                center.y += max(0.0, timing.z - scale) * up.y;
                 float3 right = UNITY_MATRIX_V[0].xyz;
                 float3 high = UNITY_MATRIX_V[1].xyz;
                 float sn, cs;

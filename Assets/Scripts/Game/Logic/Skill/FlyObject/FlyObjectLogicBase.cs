@@ -85,7 +85,8 @@ public class FlyObjectLogicBase
         return offset.sqrMagnitude <= radius * radius ? enemyWall : null;
     }
 
-    protected void DamageEnemyWallInArea(Vector3 center, float radius)
+    /// <summary>只对范围内的敌方城门缩放本段最终伤害，包含速度或生命加成，不修改对其他单位的伤害。</summary>
+    protected void DamageEnemyWallInArea(Vector3 center, float radius, float wallDamageScale = 1f)
     {
         UnitLogicBase enemyWall = FindEnemyWallInArea(center, radius);
         if (enemyWall == null || mSkillLogic == null)
@@ -97,7 +98,7 @@ public class FlyObjectLogicBase
         BattleLogicDamageTools.DoDamage(
             mAtkUnitLogic,
             enemyWall,
-            GetFinalDamage(enemyWall),
+            Mathf.RoundToInt(GetFinalDamage(enemyWall) * wallDamageScale),
             enemyWall.UId,
             mSkillLogic.SkillCfg.dieType,
             hitPoint);

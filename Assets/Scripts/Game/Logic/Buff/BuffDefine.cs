@@ -11,6 +11,7 @@ public class BuffDefine
         LastStand = 6,
         CounterSpiral = 7,
         Taunt = 8,
+        Vulnerability = 9,
         CallSoldier = 108,
     }
 }

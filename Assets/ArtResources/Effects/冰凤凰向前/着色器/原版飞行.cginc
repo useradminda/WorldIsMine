@@ -6,11 +6,11 @@ UNITY_INSTANCING_BUFFER_START(PhoenixData)
     UNITY_DEFINE_INSTANCED_PROP(float4, _Flight)
 UNITY_INSTANCING_BUFFER_END(PhoenixData)
 
-// 实例以出池时间为零点，场景预览时直接显示平飞状态。
+// 每次出池从平飞循环的起点播放，预览时使用全局时间。
 float PhoenixTime()
 {
     float2 flight = UNITY_ACCESS_INSTANCED_PROP(PhoenixData, _Flight).xy;
-    return flight.y > 0 ? max(0, _Time.y - flight.x) : _Time.y + 2.1;
+    return flight.y > 0 ? max(0, _Time.y - flight.x) : _Time.y;
 }
 
 #ifndef PHOENIX_MIST
@@ -37,12 +37,10 @@ float3x4 PhoenixBone(float id, float y)
                     tex2Dlod(_Poses,float4(x+2*_Poses_TexelSize.x,y,0,0)));
 }
 
-// 俯冲结束后以原控制器三倍速播放翼拍，重复最后三分之一秒。
+// 只采样平飞段的二十帧振翼，不再播放高空俯冲和前冲位移。
 void PhoenixSkin(inout PhoenixInput v)
 {
-    // 录制时首个样本已经执行了一帧动画。
-    float frame = max(0, PhoenixTime()*60 - 1);
-    frame = frame < 122 ? frame : 122 + frac((frame-122)/20)*20;
+    float frame = 122 + frac(PhoenixTime()*3)*20;
     float y = (frame+0.5)*_Poses_TexelSize.y;
     float3x4 skin = PhoenixBone(v.bone.x,y)*v.weight.x;
     if (v.weight.y>0) skin += PhoenixBone(v.bone.y,y)*v.weight.y;

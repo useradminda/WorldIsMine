@@ -46,8 +46,8 @@ Shader "WorldIsMine/Effects/冰凤凰/原版冰雾"
             {
                 UNITY_SETUP_INSTANCE_ID(v);
                 MistOutput o;
-                float age = PhoenixTime();
-                float frame = age <= 5 ? age*30 : 90+frac((age-5)*0.5)*60;
+                // 冰雾也只使用稳定平飞段，避免起手时在高空留下俯冲尾迹。
+                float frame = 90+frac(PhoenixTime()*0.5)*60;
                 float2 lookup = float2(v.vertex.x, (frame+0.5)*_Mist_TexelSize.y);
                 float4 particle = tex2Dlod(_Mist,float4(lookup,0,0));
                 // 原粒子渲染器使用整幅尺寸作为半径，恢复相同的屏幕覆盖范围。

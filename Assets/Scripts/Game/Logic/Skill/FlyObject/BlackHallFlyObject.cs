@@ -2,11 +2,21 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
+/// <summary>万象天引的固定牵引场，按配置生成环绕小天体，并将同一目标所受的引力合并。</summary>
 public class BlackHallFlyObject : FlyObjectLogicBase
 {
     private float liveTime;
     private float searchCooldown;
     private float pullMultiplier;
+    private float mainRadius;
+    private int satelliteCount;
+    private float orbitRadius;
+    private float satelliteRadius;
+    private float satellitePull;
+    private float angularSpeed;
+    private Vector3 orbitOffset;
+    private GameObject firstSatellite;
+    private GameObject secondSatellite;
     private int searchRequest = -1;
     private bool searchPending;
     private bool destroyed;
@@ -33,18 +43,67 @@ public class BlackHallFlyObject : FlyObjectLogicBase
         resultUids.Clear();
         pulledTargets.Clear();
 
-        if (!float.TryParse(flyObjectCfg.flyParam, NumberStyles.Float,
-                CultureInfo.InvariantCulture, out pullMultiplier) || pullMultiplier <= 0f)
+        mainRadius = skillLogic.SkillCfg.skillArea;
+        if (!ReadGravityParameters(flyObjectCfg.flyParam))
         {
-            Debug.LogError($"BlackHall flyParam is invalid: {flyObjectCfg.flyParam}");
+            Debug.LogError($"黑洞飞行器 {flyObjectCfg.id} 的牵引参数无效：{flyObjectCfg.flyParam}");
             Die();
             return;
         }
 
-        // 基类已记录固定落点。对象池需要有效朝向，旧粒子预制体没有涡盘组件。
-        mFlyObjectGob = UnitViewFactory.CreateGob(flyObjectCfg.prefab, mTarPos, Vector3.forward);
-        if (mFlyObjectGob.TryGetComponent<GravityVortex>(out var vortex))
-            vortex.Play(skillLogic.SkillCfg.skillArea, liveTime);
+        mFlyObjectGob = CreateVortex(mTarPos, mainRadius, 0f);
+        if (satelliteCount == 0) return;
+
+        orbitOffset = Vector3.right * orbitRadius;
+        firstSatellite = CreateVortex(mTarPos + orbitOffset, satelliteRadius, mainRadius);
+        if (satelliteCount == 2)
+            secondSatellite = CreateVortex(mTarPos - orbitOffset, satelliteRadius, mainRadius);
+    }
+
+    /// <summary>单值只设置主吸力，扩展参数依次为主吸力、数量、轨道半径、小天体半径、吸力和每秒角度。</summary>
+    private bool ReadGravityParameters(string value)
+    {
+        satelliteCount = 0;
+        orbitRadius = satelliteRadius = 0f;
+        string[] parts = (value ?? string.Empty).Split(',');
+        if (!ReadPositive(parts[0], out pullMultiplier)) return false;
+        if (parts.Length == 1) return true;
+        if (parts.Length != 6 || !int.TryParse(parts[1], out satelliteCount)
+            || satelliteCount < 1 || satelliteCount > 2
+            || !ReadPositive(parts[2], out orbitRadius)
+            || !ReadPositive(parts[3], out satelliteRadius)
+            || !ReadPositive(parts[4], out satellitePull)
+            || !ReadPositive(parts[5], out float degreesPerSecond))
+            return false;
+
+        angularSpeed = degreesPerSecond * Mathf.Deg2Rad;
+        return true;
+    }
+
+    /// <summary>按配置表的小数点格式读取有效正数。</summary>
+    private static bool ReadPositive(string value, out float result)
+    {
+        return float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out result)
+            && result > 0f && !float.IsInfinity(result);
+    }
+
+    /// <summary>大小天体共用原黑洞预制体，每次出池按各自的吸附范围重置表现。</summary>
+    private GameObject CreateVortex(Vector3 position, float radius, float parentRadius)
+    {
+        GameObject effect = UnitViewFactory.CreateGob(mFlyObjectCfg.prefab, position, Vector3.forward);
+        if (effect.TryGetComponent<GravityVortex>(out var vortex))
+            vortex.Play(radius, liveTime, parentRadius);
+        return effect;
+    }
+
+    /// <summary>两颗小天体使用同一轨道偏移的正负值，保证连线始终过大天体圆心。</summary>
+    private void UpdateOrbit(float elapsed)
+    {
+        float angle = elapsed * angularSpeed;
+        orbitOffset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * orbitRadius;
+        firstSatellite.transform.position = mTarPos + orbitOffset;
+        if (satelliteCount == 2)
+            secondSatellite.transform.position = mTarPos - orbitOffset;
     }
 
     /// <summary>按配置维护黑洞存活时间和目标搜索间隔。</summary>
@@ -55,12 +114,14 @@ public class BlackHallFlyObject : FlyObjectLogicBase
 
         liveTime -= dt;
         if (liveTime <= 0f) { Die(); return; }
+        if (satelliteCount > 0)
+            UpdateOrbit(mFlyObjectCfg.liveTime - liveTime);
 
         searchCooldown -= dt;
         if (!searchPending && searchCooldown <= 0f)
         {
             searchRequest = MapCellManager.Instance.RequestSearch(
-                mTarPos, mSkillLogic.SkillCfg.skillArea, mAtkUnitLogic.OtherCampTypeInt);
+                mTarPos, Mathf.Max(mainRadius, orbitRadius + satelliteRadius), mAtkUnitLogic.OtherCampTypeInt);
             searchPending = searchRequest >= 0;
             searchCooldown = Mathf.Max(0.02f, mFlyObjectCfg.damClipTime);
         }
@@ -106,17 +167,37 @@ public class BlackHallFlyObject : FlyObjectLogicBase
         }
     }
 
-    /// <summary>沿地面将目标拉向黑洞中心，并记录需要解除牵引的单位。</summary>
+    /// <summary>计算单个天体作用范围内的水平牵引，超出半径或位于中心时不产生方向力。</summary>
+    private static Vector3 PullFrom(Vector3 delta, float radius, float multiplier)
+    {
+        float distanceSquared = delta.sqrMagnitude;
+        if (distanceSquared <= 0.0001f || distanceSquared > radius * radius)
+            return Vector3.zero;
+        return delta * (multiplier / Mathf.Sqrt(distanceSquared));
+    }
+
+    /// <summary>先合成所有天体的方向和强度，再向单位提交一次牵引，避免后一次覆盖前一次。</summary>
+    private Vector3 CalculatePull(Vector3 position)
+    {
+        Vector3 delta = mTarPos - position;
+        delta.y = 0f;
+        Vector3 pull = PullFrom(delta, mainRadius, pullMultiplier);
+        if (satelliteCount > 0)
+            pull += PullFrom(delta + orbitOffset, satelliteRadius, satellitePull);
+        if (satelliteCount == 2)
+            pull += PullFrom(delta - orbitOffset, satelliteRadius, satellitePull);
+        return pull;
+    }
+
+    /// <summary>只对有效的可移动敌军施加合力，记录身份供结束时清理。</summary>
     private bool TryPullTarget(UnitLogicBase target)
     {
-        Vector3 pullDirection = mTarPos - target.CurPos;
-        pullDirection.y = 0f;
-        if (pullDirection.sqrMagnitude <= 0.0001f)
-        {
-            return false;
-        }
+        if (target.UnitType == EUnitType.Wall || target.Agenter == null) return false;
+        Vector3 pull = CalculatePull(target.CurPos);
+        float strength = pull.magnitude;
+        if (strength <= 0.0001f) return false;
 
-        target.SetExternalPull(pullDirection.normalized, pullMultiplier, 0.12f);
+        target.SetExternalPull(pull, strength, 0.12f);
         pulledTargets[target] = target.UId;
         return true;
     }
@@ -132,6 +213,7 @@ public class BlackHallFlyObject : FlyObjectLogicBase
     {
         if (destroyed) return;
         destroyed = true;
+        searchPending = false;
         foreach (KeyValuePair<UnitLogicBase, int> pair in pulledTargets)
         {
             if (pair.Key != null && pair.Key.UId == pair.Value)
@@ -140,11 +222,12 @@ public class BlackHallFlyObject : FlyObjectLogicBase
             }
         }
         pulledTargets.Clear();
-        if (mFlyObjectGob != null)
-        {
-            UnitViewFactory.RemoveGob(mFlyObjectCfg.prefab, mFlyObjectGob);
-            mFlyObjectGob = null;
-        }
+        if (firstSatellite != null)
+            UnitViewFactory.RemoveGob(mFlyObjectCfg.prefab, firstSatellite);
+        if (secondSatellite != null)
+            UnitViewFactory.RemoveGob(mFlyObjectCfg.prefab, secondSatellite);
+        firstSatellite = secondSatellite = null;
+        base.ClearForBattle();
         UnitFactory.RemoveFlyObjectLogic(this);
     }
 }

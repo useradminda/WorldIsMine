@@ -133,6 +133,7 @@ public class UnitLogicBase
     public int Index => index;
 
     private int attackBuffValue;
+    private float damageTakenBonus;
     private bool recycleIdQueued;
     private bool crossedBattleCenter;
     private bool isReinforcement;
@@ -212,6 +213,7 @@ public class UnitLogicBase
         soliderCfg = SoliderCfgConfig.Ins.SearchById(cfgId);
         logicRatio = 1f;
         attackBuffValue = 0;
+        damageTakenBonus = 0f;
         knockbackRemaining = 0f;
         externalPullDirection = Vector3.zero;
         externalPullMultiplier = 0f;
@@ -445,6 +447,7 @@ public class UnitLogicBase
         Agenter.velocity = Vector3.zero;
     }
 
+    /// <summary>按目标的易伤加成结算伤害，再判断致命伤、免死和反击，治疗不受易伤影响。</summary>
     public int ChangeHp(int damage, string dieType, Vector3 beHitPoint)
     {
         if (IsDead)
@@ -453,6 +456,11 @@ public class UnitLogicBase
         }
 
         bool isAttack = damage < 0;
+        if (isAttack && damageTakenBonus > 0f)
+        {
+            double adjusted = System.Math.Round(damage * (1d + damageTakenBonus), System.MidpointRounding.AwayFromZero);
+            damage = (int)System.Math.Max(-int.MaxValue, adjusted);
+        }
         if (damage < 0 && Prop.Hp + damage <= 0)
         {
             TryTriggerBeforeDieSkill();
@@ -714,6 +722,12 @@ public class UnitLogicBase
     public void ChangeAttackBuffValue(int value)
     {
         attackBuffValue += value;
+    }
+
+    /// <summary>在易伤状态生效和退出时更新受伤加成，避免每次受击查找状态。</summary>
+    public void ChangeDamageTakenBonus(float value)
+    {
+        damageTakenBonus += value;
     }
 
     /// <summary>使用当前攻击力和技能配置的伤害倍率计算伤害，最后统一取整。</summary>

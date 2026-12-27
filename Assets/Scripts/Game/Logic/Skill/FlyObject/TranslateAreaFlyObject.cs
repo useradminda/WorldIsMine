@@ -7,6 +7,12 @@ public class TranslateAreaFlyObject : FlyObjectLogicBase
     private int remainingCost;
     private int soldierCost;
     private int heroCost;
+    private int soldierKillPercent;
+    private int heroDamagePercent;
+    private float radiusSquared;
+    // 只有阵法覆盖回城点时才需要记录，防止同一次入阵每帧都触发传送。
+    private readonly HashSet<(UnitLogicBase unit, int uid)> returnedInside = new HashSet<(UnitLogicBase, int)>();
+    private System.Predicate<(UnitLogicBase unit, int uid)> hasLeftFormation;
     private bool HasBudget => remainingCost >= soldierCost || remainingCost >= heroCost;
 
     private int searchRequest = -1;
@@ -31,6 +37,9 @@ public class TranslateAreaFlyObject : FlyObjectLogicBase
         searchPending = false;
         liveTime = flyObjectCfg.liveTime;
         ReadTranslateCosts(flyObjectCfg);
+        radiusSquared = skillLogic.SkillCfg.skillArea * skillLogic.SkillCfg.skillArea;
+        returnedInside.Clear();
+        hasLeftFormation = HasLeftFormation;
         resultIndices.Clear();
         resultUids.Clear();
         mTarPos = tarPos;
@@ -42,24 +51,49 @@ public class TranslateAreaFlyObject : FlyObjectLogicBase
         }
     }
 
-    /// <summary>按总额度、士兵消耗、武将消耗的顺序读取三个正整数，旧表留空时沿用原值。</summary>
+    /// <summary>前三项为总额度和两类单位的消耗，后两项可选，分别为小兵即死和武将最大生命伤害百分数。</summary>
     private void ReadTranslateCosts(FlyObjectCfg cfg)
     {
+        soldierKillPercent = 0;
+        heroDamagePercent = 0;
         if (!string.IsNullOrWhiteSpace(cfg.flyParam))
         {
             string[] parts = cfg.flyParam.Split(',');
-            if (parts.Length == 3
+            if ((parts.Length == 3 || parts.Length == 5)
                 && int.TryParse(parts[0], out remainingCost) && remainingCost > 0
                 && int.TryParse(parts[1], out soldierCost) && soldierCost > 0
                 && int.TryParse(parts[2], out heroCost) && heroCost > 0)
+            {
+                if (parts.Length == 5)
+                {
+                    soldierKillPercent = ReadPercent(parts[3], cfg.id);
+                    heroDamagePercent = ReadPercent(parts[4], cfg.id);
+                }
                 return;
+            }
 
-            Debug.LogWarning($"传送飞行器 {cfg.id} 的 flyParam 应为三个正整数，已使用默认值 100,1,20。");
+            Debug.LogWarning($"传送飞行器 {cfg.id} 的额度或参数数量无效，已使用默认值 100,1,20。");
         }
 
         remainingCost = 100;
         soldierCost = 1;
         heroCost = 20;
+    }
+
+    /// <summary>读取整数百分比，错误配置只关闭对应的附加效果。</summary>
+    private static int ReadPercent(string value, int cfgId)
+    {
+        if (int.TryParse(value, out int percent) && percent >= 0 && percent <= 100)
+            return percent;
+        Debug.LogWarning($"传送飞行器 {cfgId} 的百分数 {value} 应为 0 到 100 的整数，本项按 0 处理。");
+        return 0;
+    }
+
+    /// <summary>已回城单位离阵后可以再次被传送，死亡和复用的单位同时解除记录。</summary>
+    private bool HasLeftFormation((UnitLogicBase unit, int uid) entry)
+    {
+        return entry.unit.UId != entry.uid || entry.unit.IsDead || entry.unit.Agenter == null
+            || (entry.unit.CurPos - mTarPos).sqrMagnitude > radiusSquared;
     }
 
     /// <summary>在阵法有效且还有可用额度时搜索敌人。</summary>
@@ -72,6 +106,8 @@ public class TranslateAreaFlyObject : FlyObjectLogicBase
             Die();
             return;
         }
+        if (returnedInside.Count > 0)
+            returnedInside.RemoveWhere(hasLeftFormation);
         if (!searchPending)
         {
             searchRequest = MapCellManager.Instance.RequestSearch(
@@ -94,12 +130,15 @@ public class TranslateAreaFlyObject : FlyObjectLogicBase
         for (int i = 0; i < resultIndices.Count && HasBudget; i++)
         {
             if (!UnitTargetSnapshot.TryGet(resultIndices, resultUids, i, out UnitLogicBase enemy)
-                || enemy == null || enemy.IsDead || enemy.CampTypeInt == mAtkUnitLogic.CampTypeInt
-                || BattleEngine.Instance == null || enemy.Agenter == null)
+                || enemy.UnitType == EUnitType.Wall || enemy.CampTypeInt == mAtkUnitLogic.CampTypeInt
+                || BattleEngine.Instance == null || enemy.Agenter == null
+                || (enemy.CurPos - mTarPos).sqrMagnitude > radiusSquared
+                || returnedInside.Contains((enemy, enemy.UId)))
             {
                 continue;
             }
-            int translateCost = UnitFactory.IsHero(enemy.SoliderCfg.id) ? heroCost : soldierCost;
+            bool isHero = BattleDefine.IsHeroConfig(enemy.SoliderCfg);
+            int translateCost = isHero ? heroCost : soldierCost;
             if (translateCost > remainingCost)
             {
                 continue;
@@ -107,15 +146,34 @@ public class TranslateAreaFlyObject : FlyObjectLogicBase
             playTranslateEffect(enemy.CurPos);
 
             Vector3 doorPoint = BattleEngine.Instance.GetCityDoorPoint(enemy.CampType);
-            Vector3 doorForward = BattleEngine.Instance.GetCityDoorForward(enemy.CampType);
-            enemy.TeleportTo(doorPoint, doorForward);
+            enemy.TeleportTo(doorPoint, BattleEngine.Instance.GetCityDoorForward(enemy.CampType));
             remainingCost -= translateCost;
+            if ((doorPoint - mTarPos).sqrMagnitude <= radiusSquared)
+                returnedInside.Add((enemy, enemy.UId));
+            ApplyTransferDamage(enemy, isHero, doorPoint);
         }
 
         if (!HasBudget)
         {
             Die();
         }
+    }
+
+    /// <summary>传送后按最大生命值伤害武将，士兵和器械共用即死概率，统一走战斗伤害及击杀结算。</summary>
+    private void ApplyTransferDamage(UnitLogicBase enemy, bool isHero, Vector3 doorPoint)
+    {
+        int damage;
+        if (isHero)
+        {
+            if (heroDamagePercent == 0) return;
+            damage = Mathf.Max(1, Mathf.RoundToInt(enemy.Prop.MaxHp * (heroDamagePercent / 100f)));
+        }
+        else
+        {
+            if (soldierKillPercent == 0 || Random.Range(0, 100) >= soldierKillPercent) return;
+            damage = enemy.Prop.Hp;
+        }
+        BattleLogicDamageTools.DoDamage(mAtkUnitLogic, enemy, -damage, enemy.UId, mSkillLogic.SkillCfg.dieType, doorPoint);
     }
 
     /// <summary>清场时回收阵法。</summary>
@@ -129,6 +187,7 @@ public class TranslateAreaFlyObject : FlyObjectLogicBase
     {
         if (destroyed) return;
         destroyed = true;
+        returnedInside.Clear();
         if (mFlyObjectGob != null)
         {
             UnitViewFactory.RemoveGob(mFlyObjectCfg.prefab, mFlyObjectGob);

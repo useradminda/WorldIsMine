@@ -9,14 +9,15 @@ public sealed class GravityVortex : MonoBehaviour
     private static MaterialPropertyBlock properties;
     private const float MeshRadius = 10f;
 
-    /// <summary>用本次技能的配置重置范围和时间轴，之后由着色器完成吸入和收束。</summary>
-    public void Play(float radius, float lifetime)
+    /// <summary>出池时重置大小、排序和时间轴，小天体使用主天体的核心高度并绘制在涡盘上方。</summary>
+    public void Play(float radius, float lifetime, float parentRadius = 0f)
     {
         transform.localScale = Vector3.one * (radius / MeshRadius);
+        vortexRenderer.sortingOrder = parentRadius > 0f ? 1 : 0;
         if (properties == null)
             properties = new MaterialPropertyBlock();
 
-        properties.SetVector(VortexId, new Vector4(Time.time, lifetime, 0f, 0f));
+        properties.SetVector(VortexId, new Vector4(Time.time, lifetime, parentRadius / MeshRadius, 0f));
         vortexRenderer.SetPropertyBlock(properties);
     }
 }

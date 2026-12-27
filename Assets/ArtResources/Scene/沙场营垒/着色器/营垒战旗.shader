@@ -28,6 +28,8 @@ Shader "WorldIsMine/沙场/营垒战旗" {
      float phase=2.98*_Time.y-p.z*.93-p.y*.62+p.x*.25;
      float a=sin(phase)+.3*sin(phase*1.84);
      p.x+=a*v.uv.z*_Wind*.65;
+     // 旗布朝镜头一侧鼓起，背风时避免旗杆穿过字形。
+     if(v.uv.w>.5) p.x+=max(0.0, .12+.39*(1-abs(v.uv.x*2-1))-a*v.uv.z*_Wind*.65)*saturate(v.uv.y*8);
      p.z+=v.uv.z*_Wind*(1.28+.55*sin(phase*.57));
      p.y+=v.uv.z*_Wind*.29*cos(phase);
      // 用已有的风相位近似旗布弯曲，避免逐帧更新网格。
@@ -58,7 +60,8 @@ Shader "WorldIsMine/沙场/营垒战旗" {
      float diamond=abs(q.x+q.y*1.45-.40);
      float2 a=(uv-float2(.5,.46))*float2(1.16,1.56)+.5;
      float glyph=tex2D(_MainTex,float2((saturate(a.x)+i.uv.z-1)*.5,1-saturate(a.y))).r;
-     c*=.82+.21*sin(uv.x*13+.6)+.12*cos(uv.x*27+uv.y*3);
+     // 旗面仅使用顶点阶段随风变化的明暗，避免固定的深色竖纹。
+     c*=.93;
      c=lerp(c,half3(.99,.70,.24),saturate(stripe+.24*(1-smoothstep(.01,.024,diamond))));
      c=lerp(c,half3(1,.893,.544),glyph);
     }

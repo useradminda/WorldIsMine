@@ -8,6 +8,7 @@ using UnityEngine.UI;
 public class PlayerInfoPanel : MonoBehaviour
 {
     [SerializeField] private RawImage playerAvatar;
+    [SerializeField] private Texture defaultAvatar;
     [SerializeField] private TextMeshProUGUI playerNameText;
     [SerializeField] private TextMeshProUGUI vipLevelText;
     [SerializeField] private Image avatarFrame;
@@ -19,7 +20,6 @@ public class PlayerInfoPanel : MonoBehaviour
     /// </summary>
     private void Awake()
     {
-        VipTipButton.onClick.RemoveAllListeners();
         VipTipButton.onClick.AddListener(OnClickVipTipButton);
     }
 
@@ -30,15 +30,16 @@ public class PlayerInfoPanel : MonoBehaviour
     {
         playerNameText.text = player.Name;
         vipLevelText.text = player.VipLevel.ToString();
-        playerAvatar.texture = UITextureFactory.Load(player.AvatarAddress);
+        playerAvatar.texture = UITextureFactory.Load(player.AvatarAddress) ?? defaultAvatar;
         avatarFrame.enabled = true;
+        vipTipPanel.SetActive(false);
     }
 
     /// <summary>
-    /// 点开 VIP 详情界面。
+    /// 再次点击问号时收起页头提示。
     /// </summary>
     public void OnClickVipTipButton()
     {
-        vipTipPanel.SetActive(true);
+        vipTipPanel.SetActive(!vipTipPanel.activeSelf);
     }
 }
