@@ -150,7 +150,12 @@ public sealed class BattleResultPanel : MonoBehaviour
     private void onClickCloseBtn()
     {
         if (!WorldIsMine.Net.Platform.LivePlatform.CanStart) return;
-        BattleEngine.Instance.RestartBattle();
-        BattleEngine.Instance.StartBattle();
+        var engine = BattleEngine.Instance;
+        var sameSession = WorldIsMine.Net.Platform.LivePlatform.Required
+            ? WorldIsMine.Net.Runtime.NetworkRuntime.Instance.CaptureLiveSession() : null;
+        // 重建会隐藏结算面板。若这时断流，恢复后继续本次点击，避免失去开局入口。
+        if (!engine.RestartBattle() || sameSession?.Invoke() == false) return;
+        if (!engine.StartBattle() && sameSession != null)
+            engine.LiveBattle.RequestLocalRestart(sameSession);
     }
 }

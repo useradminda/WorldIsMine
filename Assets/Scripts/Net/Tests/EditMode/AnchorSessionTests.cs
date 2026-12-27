@@ -77,6 +77,41 @@ namespace WorldIsMine.Net.Tests
             }
         }
 
+        /// <summary>完整配置先解除暂存上限，查局完成前仍不能开推，单独的许可不能替代配置。</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void LiveReady_RequiresConfigurationAndRecovery(bool sendConfig)
+        {
+            var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            try
+            {
+                var dispatcher = new MainThreadDispatcher();
+                using var client = CreateClient(listener, dispatcher);
+                using var peer = BeginLogin(listener, client, out var start, true);
+                var bind = Accepted();
+                bind.WaitForLiveReady = true;
+                Send(peer, RequestCode.Bind, bind);
+                if (sendConfig)
+                {
+                    int gifts = 0;
+                    client.Player.PlayerGifted += _ => gifts++;
+                    Send(peer, RequestCode.S2CGameConfig, FullConfig());
+                    for (int i = 0; i < 128; i++)
+                        Send(peer, RequestCode.S2CPlayerGift, new LivePlayerGiftNotify { EventId = i.ToString() });
+                    Assert.IsTrue(SpinWait.SpinUntil(() => { dispatcher.Drain(); return gifts == 128; }, 3000));
+                    Assert.IsFalse(start.IsCompleted);
+                    Assert.IsFalse(client.IsGameConfigReady);
+                }
+                Send(peer, RequestCode.S2CGameConfig, new S2CGameConfigPush { LiveReadyOnly = true });
+                if (sendConfig)
+                    Assert.IsTrue(start.GetAwaiter().GetResult().Success && client.IsGameConfigReady);
+                else
+                    Assert.Throws<InvalidDataException>(() => start.GetAwaiter().GetResult());
+            }
+            finally { listener.Stop(); }
+        }
+
         /// <summary>礼物到达后延迟一帧处理，普通断流仍能确认，撤权、顶号、换房时拒绝履约。</summary>
         [TestCase("disconnect", true)]
         [TestCase("session_replaced", false)]

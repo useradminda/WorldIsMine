@@ -24,43 +24,46 @@ namespace ClientProtocol {
     static GameConfigReflection() {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
-            "ChhjbGllbnQvZ2FtZV9jb25maWcucHJvdG8SDXh4cC5jbGllbnQudjEibgoO",
-            "R2FtZUdpZnRDb25maWcSCgoCaWQYASABKAUSDAoEbmFtZRgCIAEoCRIQCghw",
-            "bGF0Zm9ybRgDIAEoCRIMCgRjb3N0GAQgASgCEg4KBnByZWZhYhgFIAEoCRIS",
-            "CgpnaWZ0X3ZhbHVlGAYgASgFIl8KE0dhbWVFcXVpcG1lbnRDb25maWcSCgoC",
-            "aWQYASABKAUSDAoEbmFtZRgCIAEoCRIQCghwbGF0Zm9ybRgDIAEoCRIMCgRj",
-            "b3N0GAQgASgCEg4KBnByZWZhYhgFIAEoCSJaCg5HYW1lQnVmZkNvbmZpZxIK",
-            "CgJpZBgBIAEoBRIMCgRuYW1lGAIgASgJEhAKCHBsYXRmb3JtGAMgASgJEgwK",
-            "BGNvc3QYBCABKAISDgoGcHJlZmFiGAUgASgJImAKE0dhbWVGbHlPYmplY3RD",
-            "b25maWcSCgoCaWQYASABKAUSDAoEbmFtZRgCIAEoCRINCgVzcGVlZBgDIAEo",
-            "AhIQCghmbHlfdHlwZRgEIAEoCRIOCgZwcmVmYWIYBSABKAkiyAEKD0dhbWVT",
-            "a2lsbENvbmZpZxIKCgJpZBgBIAEoBRIMCgRuYW1lGAIgASgJEhQKDHNlYXJj",
-            "aF9yYW5nZRgDIAEoAhIUCgxhdHRhY2tfcmFuZ2UYBCABKAISEgoKc2tpbGxf",
-            "YXJlYRgFIAEoAhIOCgZkYW1hZ2UYBiABKAUSEAoIY29vbGRvd24YByABKAIS",
-            "DgoGbm9ybWFsGAggASgFEhIKCnNraWxsX3R5cGUYCSABKAUSFQoNZmx5X29i",
-            "amVjdF9pZBgKIAEoBSKlAQoRR2FtZVNvbGRpZXJDb25maWcSCgoCaWQYASAB",
-            "KAUSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIRCglza2ls",
-            "bF9pZHMYBCADKAUSCgoCaHAYBSABKAUSDgoGYXR0YWNrGAYgASgFEhIKCm1v",
-            "dmVfc3BlZWQYByABKAISDgoGcmFkaXVzGAggASgCEg4KBnByZWZhYhgJIAEo",
-            "CSLVAgoRUzJDR2FtZUNvbmZpZ1B1c2gSDwoHdmVyc2lvbhgBIAEoCRIsCgVn",
-            "aWZ0cxgCIAMoCzIdLnh4cC5jbGllbnQudjEuR2FtZUdpZnRDb25maWcSNgoK",
-            "ZXF1aXBtZW50cxgDIAMoCzIiLnh4cC5jbGllbnQudjEuR2FtZUVxdWlwbWVu",
-            "dENvbmZpZxIsCgVidWZmcxgEIAMoCzIdLnh4cC5jbGllbnQudjEuR2FtZUJ1",
-            "ZmZDb25maWcSNwoLZmx5X29iamVjdHMYBSADKAsyIi54eHAuY2xpZW50LnYx",
-            "LkdhbWVGbHlPYmplY3RDb25maWcSLgoGc2tpbGxzGAYgAygLMh4ueHhwLmNs",
-            "aWVudC52MS5HYW1lU2tpbGxDb25maWcSMgoIc29sZGllcnMYByADKAsyIC54",
-            "eHAuY2xpZW50LnYxLkdhbWVTb2xkaWVyQ29uZmlnQhGqAg5DbGllbnRQcm90",
-            "b2NvbGIGcHJvdG8z"));
+            "ChhjbGllbnQvZ2FtZV9jb25maWcucHJvdG8SDXh4cC5jbGllbnQudjEi1AEK",
+            "DkdhbWVHaWZ0Q29uZmlnEgoKAmlkGAEgASgFEgwKBG5hbWUYAiABKAkSEAoI",
+            "cGxhdGZvcm0YAyABKAkSDAoEY29zdBgEIAEoAhIOCgZwcmVmYWIYBSABKAkS",
+            "EgoKZ2lmdF92YWx1ZRgGIAEoBRISCgpkaXNwbGF5X2lkGAcgASgFEhAKCHRy",
+            "b29wX2lkGAggASgNEhMKC3Ryb29wX2NvdW50GAkgASgFEhMKC3JlZF91bml0",
+            "X2lkGAogASgFEhQKDGJsdWVfdW5pdF9pZBgLIAEoBSJfChNHYW1lRXF1aXBt",
+            "ZW50Q29uZmlnEgoKAmlkGAEgASgFEgwKBG5hbWUYAiABKAkSEAoIcGxhdGZv",
+            "cm0YAyABKAkSDAoEY29zdBgEIAEoAhIOCgZwcmVmYWIYBSABKAkiWgoOR2Ft",
+            "ZUJ1ZmZDb25maWcSCgoCaWQYASABKAUSDAoEbmFtZRgCIAEoCRIQCghwbGF0",
+            "Zm9ybRgDIAEoCRIMCgRjb3N0GAQgASgCEg4KBnByZWZhYhgFIAEoCSJgChNH",
+            "YW1lRmx5T2JqZWN0Q29uZmlnEgoKAmlkGAEgASgFEgwKBG5hbWUYAiABKAkS",
+            "DQoFc3BlZWQYAyABKAISEAoIZmx5X3R5cGUYBCABKAkSDgoGcHJlZmFiGAUg",
+            "ASgJIsgBCg9HYW1lU2tpbGxDb25maWcSCgoCaWQYASABKAUSDAoEbmFtZRgC",
+            "IAEoCRIUCgxzZWFyY2hfcmFuZ2UYAyABKAISFAoMYXR0YWNrX3JhbmdlGAQg",
+            "ASgCEhIKCnNraWxsX2FyZWEYBSABKAISDgoGZGFtYWdlGAYgASgFEhAKCGNv",
+            "b2xkb3duGAcgASgCEg4KBm5vcm1hbBgIIAEoBRISCgpza2lsbF90eXBlGAkg",
+            "ASgFEhUKDWZseV9vYmplY3RfaWQYCiABKAUipQEKEUdhbWVTb2xkaWVyQ29u",
+            "ZmlnEgoKAmlkGAEgASgFEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24Y",
+            "AyABKAkSEQoJc2tpbGxfaWRzGAQgAygFEgoKAmhwGAUgASgFEg4KBmF0dGFj",
+            "axgGIAEoBRISCgptb3ZlX3NwZWVkGAcgASgCEg4KBnJhZGl1cxgIIAEoAhIO",
+            "CgZwcmVmYWIYCSABKAki7gIKEVMyQ0dhbWVDb25maWdQdXNoEg8KB3ZlcnNp",
+            "b24YASABKAkSLAoFZ2lmdHMYAiADKAsyHS54eHAuY2xpZW50LnYxLkdhbWVH",
+            "aWZ0Q29uZmlnEjYKCmVxdWlwbWVudHMYAyADKAsyIi54eHAuY2xpZW50LnYx",
+            "LkdhbWVFcXVpcG1lbnRDb25maWcSLAoFYnVmZnMYBCADKAsyHS54eHAuY2xp",
+            "ZW50LnYxLkdhbWVCdWZmQ29uZmlnEjcKC2ZseV9vYmplY3RzGAUgAygLMiIu",
+            "eHhwLmNsaWVudC52MS5HYW1lRmx5T2JqZWN0Q29uZmlnEi4KBnNraWxscxgG",
+            "IAMoCzIeLnh4cC5jbGllbnQudjEuR2FtZVNraWxsQ29uZmlnEjIKCHNvbGRp",
+            "ZXJzGAcgAygLMiAueHhwLmNsaWVudC52MS5HYW1lU29sZGllckNvbmZpZxIX",
+            "Cg9saXZlX3JlYWR5X29ubHkYCCABKAhCEaoCDkNsaWVudFByb3RvY29sYgZw",
+            "cm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.GameGiftConfig), global::ClientProtocol.GameGiftConfig.Parser, new[]{ "Id", "Name", "Platform", "Cost", "Prefab", "GiftValue" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.GameGiftConfig), global::ClientProtocol.GameGiftConfig.Parser, new[]{ "Id", "Name", "Platform", "Cost", "Prefab", "GiftValue", "DisplayId", "TroopId", "TroopCount", "RedUnitId", "BlueUnitId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.GameEquipmentConfig), global::ClientProtocol.GameEquipmentConfig.Parser, new[]{ "Id", "Name", "Platform", "Cost", "Prefab" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.GameBuffConfig), global::ClientProtocol.GameBuffConfig.Parser, new[]{ "Id", "Name", "Platform", "Cost", "Prefab" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.GameFlyObjectConfig), global::ClientProtocol.GameFlyObjectConfig.Parser, new[]{ "Id", "Name", "Speed", "FlyType", "Prefab" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.GameSkillConfig), global::ClientProtocol.GameSkillConfig.Parser, new[]{ "Id", "Name", "SearchRange", "AttackRange", "SkillArea", "Damage", "Cooldown", "Normal", "SkillType", "FlyObjectId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.GameSoldierConfig), global::ClientProtocol.GameSoldierConfig.Parser, new[]{ "Id", "Name", "Description", "SkillIds", "Hp", "Attack", "MoveSpeed", "Radius", "Prefab" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.S2CGameConfigPush), global::ClientProtocol.S2CGameConfigPush.Parser, new[]{ "Version", "Gifts", "Equipments", "Buffs", "FlyObjects", "Skills", "Soldiers" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.S2CGameConfigPush), global::ClientProtocol.S2CGameConfigPush.Parser, new[]{ "Version", "Gifts", "Equipments", "Buffs", "FlyObjects", "Skills", "Soldiers", "LiveReadyOnly" }, null, null, null, null)
           }));
     }
     #endregion
@@ -108,6 +111,11 @@ namespace ClientProtocol {
       cost_ = other.cost_;
       prefab_ = other.prefab_;
       giftValue_ = other.giftValue_;
+      displayId_ = other.displayId_;
+      troopId_ = other.troopId_;
+      troopCount_ = other.troopCount_;
+      redUnitId_ = other.redUnitId_;
+      blueUnitId_ = other.blueUnitId_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -189,6 +197,72 @@ namespace ClientProtocol {
       }
     }
 
+    /// <summary>Field number for the "display_id" field.</summary>
+    public const int DisplayIdFieldNumber = 7;
+    private int displayId_;
+    /// <summary>
+    /// 已核准的客户端展示编号。0 表示未开放此礼物，禁止使用游戏编号猜测。
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int DisplayId {
+      get { return displayId_; }
+      set {
+        displayId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "troop_id" field.</summary>
+    public const int TroopIdFieldNumber = 8;
+    private uint troopId_;
+    /// <summary>
+    /// 仅展示或计分的礼物以下四项均为零。出兵数量为单件数量。
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint TroopId {
+      get { return troopId_; }
+      set {
+        troopId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "troop_count" field.</summary>
+    public const int TroopCountFieldNumber = 9;
+    private int troopCount_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int TroopCount {
+      get { return troopCount_; }
+      set {
+        troopCount_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "red_unit_id" field.</summary>
+    public const int RedUnitIdFieldNumber = 10;
+    private int redUnitId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int RedUnitId {
+      get { return redUnitId_; }
+      set {
+        redUnitId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "blue_unit_id" field.</summary>
+    public const int BlueUnitIdFieldNumber = 11;
+    private int blueUnitId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int BlueUnitId {
+      get { return blueUnitId_; }
+      set {
+        blueUnitId_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -210,6 +284,11 @@ namespace ClientProtocol {
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Cost, other.Cost)) return false;
       if (Prefab != other.Prefab) return false;
       if (GiftValue != other.GiftValue) return false;
+      if (DisplayId != other.DisplayId) return false;
+      if (TroopId != other.TroopId) return false;
+      if (TroopCount != other.TroopCount) return false;
+      if (RedUnitId != other.RedUnitId) return false;
+      if (BlueUnitId != other.BlueUnitId) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -223,6 +302,11 @@ namespace ClientProtocol {
       if (Cost != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Cost);
       if (Prefab.Length != 0) hash ^= Prefab.GetHashCode();
       if (GiftValue != 0) hash ^= GiftValue.GetHashCode();
+      if (DisplayId != 0) hash ^= DisplayId.GetHashCode();
+      if (TroopId != 0) hash ^= TroopId.GetHashCode();
+      if (TroopCount != 0) hash ^= TroopCount.GetHashCode();
+      if (RedUnitId != 0) hash ^= RedUnitId.GetHashCode();
+      if (BlueUnitId != 0) hash ^= BlueUnitId.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -265,6 +349,26 @@ namespace ClientProtocol {
         output.WriteRawTag(48);
         output.WriteInt32(GiftValue);
       }
+      if (DisplayId != 0) {
+        output.WriteRawTag(56);
+        output.WriteInt32(DisplayId);
+      }
+      if (TroopId != 0) {
+        output.WriteRawTag(64);
+        output.WriteUInt32(TroopId);
+      }
+      if (TroopCount != 0) {
+        output.WriteRawTag(72);
+        output.WriteInt32(TroopCount);
+      }
+      if (RedUnitId != 0) {
+        output.WriteRawTag(80);
+        output.WriteInt32(RedUnitId);
+      }
+      if (BlueUnitId != 0) {
+        output.WriteRawTag(88);
+        output.WriteInt32(BlueUnitId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -299,6 +403,26 @@ namespace ClientProtocol {
         output.WriteRawTag(48);
         output.WriteInt32(GiftValue);
       }
+      if (DisplayId != 0) {
+        output.WriteRawTag(56);
+        output.WriteInt32(DisplayId);
+      }
+      if (TroopId != 0) {
+        output.WriteRawTag(64);
+        output.WriteUInt32(TroopId);
+      }
+      if (TroopCount != 0) {
+        output.WriteRawTag(72);
+        output.WriteInt32(TroopCount);
+      }
+      if (RedUnitId != 0) {
+        output.WriteRawTag(80);
+        output.WriteInt32(RedUnitId);
+      }
+      if (BlueUnitId != 0) {
+        output.WriteRawTag(88);
+        output.WriteInt32(BlueUnitId);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -326,6 +450,21 @@ namespace ClientProtocol {
       }
       if (GiftValue != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(GiftValue);
+      }
+      if (DisplayId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(DisplayId);
+      }
+      if (TroopId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(TroopId);
+      }
+      if (TroopCount != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(TroopCount);
+      }
+      if (RedUnitId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(RedUnitId);
+      }
+      if (BlueUnitId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(BlueUnitId);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -356,6 +495,21 @@ namespace ClientProtocol {
       }
       if (other.GiftValue != 0) {
         GiftValue = other.GiftValue;
+      }
+      if (other.DisplayId != 0) {
+        DisplayId = other.DisplayId;
+      }
+      if (other.TroopId != 0) {
+        TroopId = other.TroopId;
+      }
+      if (other.TroopCount != 0) {
+        TroopCount = other.TroopCount;
+      }
+      if (other.RedUnitId != 0) {
+        RedUnitId = other.RedUnitId;
+      }
+      if (other.BlueUnitId != 0) {
+        BlueUnitId = other.BlueUnitId;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -400,6 +554,26 @@ namespace ClientProtocol {
             GiftValue = input.ReadInt32();
             break;
           }
+          case 56: {
+            DisplayId = input.ReadInt32();
+            break;
+          }
+          case 64: {
+            TroopId = input.ReadUInt32();
+            break;
+          }
+          case 72: {
+            TroopCount = input.ReadInt32();
+            break;
+          }
+          case 80: {
+            RedUnitId = input.ReadInt32();
+            break;
+          }
+          case 88: {
+            BlueUnitId = input.ReadInt32();
+            break;
+          }
         }
       }
     #endif
@@ -441,6 +615,26 @@ namespace ClientProtocol {
           }
           case 48: {
             GiftValue = input.ReadInt32();
+            break;
+          }
+          case 56: {
+            DisplayId = input.ReadInt32();
+            break;
+          }
+          case 64: {
+            TroopId = input.ReadUInt32();
+            break;
+          }
+          case 72: {
+            TroopCount = input.ReadInt32();
+            break;
+          }
+          case 80: {
+            RedUnitId = input.ReadInt32();
+            break;
+          }
+          case 88: {
+            BlueUnitId = input.ReadInt32();
             break;
           }
         }
@@ -2549,6 +2743,7 @@ namespace ClientProtocol {
       flyObjects_ = other.flyObjects_.Clone();
       skills_ = other.skills_.Clone();
       soldiers_ = other.soldiers_.Clone();
+      liveReadyOnly_ = other.liveReadyOnly_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -2636,6 +2831,21 @@ namespace ClientProtocol {
       get { return soldiers_; }
     }
 
+    /// <summary>Field number for the "live_ready_only" field.</summary>
+    public const int LiveReadyOnlyFieldNumber = 8;
+    private bool liveReadyOnly_;
+    /// <summary>
+    /// 仅用于正式绑定查局成功后的第二包，不替换已校验的配置。
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool LiveReadyOnly {
+      get { return liveReadyOnly_; }
+      set {
+        liveReadyOnly_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -2658,6 +2868,7 @@ namespace ClientProtocol {
       if(!flyObjects_.Equals(other.flyObjects_)) return false;
       if(!skills_.Equals(other.skills_)) return false;
       if(!soldiers_.Equals(other.soldiers_)) return false;
+      if (LiveReadyOnly != other.LiveReadyOnly) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -2672,6 +2883,7 @@ namespace ClientProtocol {
       hash ^= flyObjects_.GetHashCode();
       hash ^= skills_.GetHashCode();
       hash ^= soldiers_.GetHashCode();
+      if (LiveReadyOnly != false) hash ^= LiveReadyOnly.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -2700,6 +2912,10 @@ namespace ClientProtocol {
       flyObjects_.WriteTo(output, _repeated_flyObjects_codec);
       skills_.WriteTo(output, _repeated_skills_codec);
       soldiers_.WriteTo(output, _repeated_soldiers_codec);
+      if (LiveReadyOnly != false) {
+        output.WriteRawTag(64);
+        output.WriteBool(LiveReadyOnly);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -2720,6 +2936,10 @@ namespace ClientProtocol {
       flyObjects_.WriteTo(ref output, _repeated_flyObjects_codec);
       skills_.WriteTo(ref output, _repeated_skills_codec);
       soldiers_.WriteTo(ref output, _repeated_soldiers_codec);
+      if (LiveReadyOnly != false) {
+        output.WriteRawTag(64);
+        output.WriteBool(LiveReadyOnly);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2739,6 +2959,9 @@ namespace ClientProtocol {
       size += flyObjects_.CalculateSize(_repeated_flyObjects_codec);
       size += skills_.CalculateSize(_repeated_skills_codec);
       size += soldiers_.CalculateSize(_repeated_soldiers_codec);
+      if (LiveReadyOnly != false) {
+        size += 1 + 1;
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -2760,6 +2983,9 @@ namespace ClientProtocol {
       flyObjects_.Add(other.flyObjects_);
       skills_.Add(other.skills_);
       soldiers_.Add(other.soldiers_);
+      if (other.LiveReadyOnly != false) {
+        LiveReadyOnly = other.LiveReadyOnly;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -2807,6 +3033,10 @@ namespace ClientProtocol {
             soldiers_.AddEntriesFrom(input, _repeated_soldiers_codec);
             break;
           }
+          case 64: {
+            LiveReadyOnly = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -2852,6 +3082,10 @@ namespace ClientProtocol {
           }
           case 58: {
             soldiers_.AddEntriesFrom(ref input, _repeated_soldiers_codec);
+            break;
+          }
+          case 64: {
+            LiveReadyOnly = input.ReadBool();
             break;
           }
         }

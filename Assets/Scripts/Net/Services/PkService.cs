@@ -22,15 +22,19 @@ namespace WorldIsMine.Net.Services
         private string _roomId = string.Empty;
         private SessionSnapshot _currentSession;
         private bool _snapshotIsRefresh;
+        private bool _noActiveSessionConfirmed;
         private long _latestSequence;
         private long _lastFightRankSequence;
         private bool _waitingForMatch;
+        private readonly LocalGiftRounds _localRounds;
 
         public PkService(
             ITransport transport,
             MessageRouter router,
-            MainThreadDispatcher mainThread)
+            MainThreadDispatcher mainThread,
+            LocalGiftRounds localRounds = null)
         {
+            _localRounds = localRounds;
             _transport = transport ?? throw new ArgumentNullException(nameof(transport));
             _mainThread = mainThread ?? throw new ArgumentNullException(nameof(mainThread));
             if (router == null)
@@ -64,6 +68,8 @@ namespace WorldIsMine.Net.Services
         public event Action NoActiveSession;
         public event Action<SubmitGiftResponse> BattleEnded;
         public event Action<SyncCommand> SyncCommandReceived;
+        /// <summary>主线程派发前连接已断，等待重绑查局。此事件仅供暂存，不可直接出兵。</summary>
+        public event Action<SyncCommand> TroopsAwaitingRecovery;
         public event Action<PKCommandAck> CommandAcknowledged;
 
         public bool WaitingForMatch
@@ -78,11 +84,15 @@ namespace WorldIsMine.Net.Services
         public SessionSnapshot CurrentSession => GetCurrentSession(out _);
 
         // 场景晚于网络事件加载时，也要区分开局和恢复，避免重播开局动画。
-        public SessionSnapshot GetCurrentSession(out bool isRefresh)
+        public SessionSnapshot GetCurrentSession(out bool isRefresh) => GetCurrentSession(out isRefresh, out _);
+
+        /// <summary>在同一把锁下读取快照和查局结论。断线及新绑定等待查局时，空快照不能证明上一局已结束。</summary>
+        public SessionSnapshot GetCurrentSession(out bool isRefresh, out bool noActiveSession)
         {
             lock (_stateGate)
             {
                 isRefresh = _currentSession != null && _snapshotIsRefresh;
+                noActiveSession = _noActiveSessionConfirmed;
                 return _currentSession?.Clone();
             }
         }
@@ -211,6 +221,7 @@ namespace WorldIsMine.Net.Services
                 _anchorId = anchorId ?? string.Empty;
                 _roomId = roomId ?? string.Empty;
                 _currentSession = null;
+                _noActiveSessionConfirmed = false;
                 _waitingForMatch = false;
             }
         }
@@ -222,6 +233,7 @@ namespace WorldIsMine.Net.Services
                 _anchorId = string.Empty;
                 _roomId = string.Empty;
                 _currentSession = null;
+                _noActiveSessionConfirmed = false;
                 _waitingForMatch = false;
             }
         }
@@ -235,6 +247,7 @@ namespace WorldIsMine.Net.Services
             {
                 if (response.Accepted && response.Snapshot != null)
                 {
+                    _noActiveSessionConfirmed = false;
                     _waitingForMatch = false;
                     bool sameSession = _currentSession?.SessionId == response.Snapshot.SessionId;
                     // 相同序号也可能带来状态修正，只忽略落后或内容完全相同的快照。
@@ -244,6 +257,7 @@ namespace WorldIsMine.Net.Services
                         refresh = sameSession || response.Reason == "reconnect_recovered";
                         _snapshotIsRefresh = refresh;
                         _currentSession = response.Snapshot.Clone();
+                        _localRounds?.SetPk(_currentSession.Status == PKSessionStatus.Running);
                         _latestSequence = _lastFightRankSequence = _currentSession.Sequence;
                         snapshot = _currentSession.Clone();
                     }
@@ -258,7 +272,11 @@ namespace WorldIsMine.Net.Services
                 else
                 {
                     if (noActiveSession)
+                    {
+                        _localRounds?.SetPk(false);
                         _currentSession = null;
+                        _noActiveSessionConfirmed = true;
+                    }
                     _waitingForMatch = false;
                 }
             }
@@ -284,6 +302,8 @@ namespace WorldIsMine.Net.Services
             {
                 if (_currentSession != null && _currentSession.SessionId != response.SessionId)
                     return;
+                _localRounds?.SetPk(false);
+                _noActiveSessionConfirmed = true;
                 _currentSession = null;
                 _waitingForMatch = false;
             }
@@ -291,17 +311,33 @@ namespace WorldIsMine.Net.Services
             _mainThread.Post(() => BattleEnded?.Invoke(response));
         }
 
+        /// <summary>正常指令推进快照。断线期间的出兵只交给当前局战斗层，不能再次覆盖计分、榜单或增益。</summary>
         private void OnSyncCommand(SyncCommand command, NetPacket packet)
         {
             SessionSnapshot session;
+            bool queuedTroops;
             lock (_stateGate)
             {
                 if (_currentSession != null && command.SessionId != _currentSession.SessionId)
                     return;
+                queuedTroops = _currentSession?.Status == PKSessionStatus.Running &&
+                    command.Gift?.TroopSpawns.Count > 0 && !string.IsNullOrEmpty(command.EventId);
+                if (command.DeliveryOnly)
+                {
+                    if (!queuedTroops) return;
+                    _mainThread.Post(() => DispatchTroops(command));
+                    return;
+                }
+                // 仅保留收包时确实推进过游标的出兵。迟到旧包不能借下一次刷新变成补交。
+                if (queuedTroops && command.Sequence <= _latestSequence) return;
                 if (_currentSession != null)
                     _latestSequence = Math.Max(_latestSequence, command.Sequence);
                 if (command.Status == PKSessionStatus.Ended)
+                {
+                    _localRounds?.SetPk(false);
                     _currentSession = null;
+                    _noActiveSessionConfirmed = true;
+                }
                 else if (_currentSession != null && command.Gift != null &&
                          command.Gift.FightRank.Count > 0 && command.Sequence > _lastFightRankSequence)
                 {
@@ -315,12 +351,43 @@ namespace WorldIsMine.Net.Services
             _mainThread.Post(() =>
             {
                 // 只在主线程派发时推进缓存。提前推进会令晚加载的场景跳过排队中的刷兵消息。
+                bool covered;
                 lock (_stateGate)
+                {
+                    covered = queuedTroops && !ReferenceEquals(session, _currentSession);
                     if (session != null && ReferenceEquals(session, _currentSession) &&
                         command.Sequence > session.Sequence)
                         ApplyToSnapshot(session, command);
-                SyncCommandReceived?.Invoke(command);
+                }
+                if (covered) DispatchTroops(command);
+                else SyncCommandReceived?.Invoke(command);
             });
+        }
+
+        /// <summary>只为同局保留已收的出兵。断线清空快照时还没有终局结论，交运行时等重绑。</summary>
+        private void DispatchTroops(SyncCommand command)
+        {
+            bool waiting;
+            lock (_stateGate)
+            {
+                waiting = _currentSession == null && !_noActiveSessionConfirmed;
+                if (!waiting && (_currentSession?.Status != PKSessionStatus.Running ||
+                    _currentSession.SessionId != command.SessionId ||
+                    (!command.DeliveryOnly && _currentSession.Sequence < command.Sequence))) return;
+            }
+            var delivery = command.DeliveryOnly ? command : TroopsOnly(command);
+            if (waiting) TroopsAwaitingRecovery?.Invoke(delivery);
+            else SyncCommandReceived?.Invoke(delivery);
+        }
+
+        internal static SyncCommand TroopsOnly(SyncCommand source)
+        {
+            var delivery = source.Clone();
+            delivery.DeliveryOnly = true;
+            delivery.ScoreDelta = delivery.Gift.AddScore = 0;
+            delivery.Gift.BuffChanges.Clear();
+            delivery.Gift.FightRank.Clear();
+            return delivery;
         }
 
         private static void ApplyToSnapshot(SessionSnapshot session, SyncCommand command)

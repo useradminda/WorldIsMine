@@ -4,6 +4,8 @@ using ClientProtocol;
 using PlayerProtocol;
 using UnityEngine;
 using WorldIsMine.Net.Runtime;
+using WorldIsMine.Net.Platform;
+using WorldIsMine.Net.Services;
 
 namespace WorldIsMine.Game.PK
 {
@@ -33,9 +35,10 @@ namespace WorldIsMine.Game.PK
 
         [Header("Troop -> Battle Unit")]
         [SerializeField] private bool createUnitsFromGifts = true;
+        [Tooltip("正式直播时限制单帧创建数量，余量排队。联调时限制单次创建数量。")]
         [Min(1)]
         [SerializeField] private int maxUnitsPerGiftEvent = 100;
-        [Tooltip("Optional Inspector overrides. Built-in mappings cover the ten server troop IDs.")]
+        [Tooltip("仅用于本地联调。正式直播使用主服下发的配置。")]
         [SerializeField] private TroopUnitMapping[] troopUnitMappings = Array.Empty<TroopUnitMapping>();
 
         [Header("Logging")]
@@ -43,10 +46,15 @@ namespace WorldIsMine.Game.PK
 
         private bool _subscribed;
         private bool _started;
+        // 与直播入口等待适配器重新就绪的时限一致。
+        private const float ResumeWindowSeconds = 10f;
+        private float _resumeDeadline;
+        private int _spawnGeneration;
         private readonly Dictionary<uint, int> _unitConfigIdByTroopId =
             new Dictionary<uint, int>();
         private readonly Dictionary<ulong, ECampType> _playerCamps =
             new Dictionary<ulong, ECampType>();
+        private readonly HashSet<string> _spawnEvents = new HashSet<string>(StringComparer.Ordinal);
         private readonly Dictionary<string, CampBuffState> _activeCampBuffs =
             new Dictionary<string, CampBuffState>(StringComparer.Ordinal);
 
@@ -91,6 +99,9 @@ namespace WorldIsMine.Game.PK
 
         private void OnEnable()
         {
+            // 整个战斗对象停用期间队列也可能停止更新，恢复时仍须执行超时判定。
+            if (_resumeDeadline > 0 && Time.unscaledTime >= _resumeDeadline) _spawnGeneration++;
+            _resumeDeadline = 0;
             Subscribe();
             if (_started)
                 RestoreCurrentSession();
@@ -111,17 +122,27 @@ namespace WorldIsMine.Game.PK
                 RestoreCurrentSession();
         }
 
-        private void RestoreCurrentSession()
+        /// <summary>晚接入的场景读取缓存快照。补交触发时只恢复同一局仍在运行的快照。</summary>
+        private void RestoreCurrentSession(string deliverySession = null)
         {
             var pk = networkRuntime?.Client?.Pk;
             if (pk == null)
                 return;
-            SessionSnapshot current = pk.GetCurrentSession(out bool isRefresh);
+            SessionSnapshot current = pk.GetCurrentSession(out bool isRefresh, out bool noActiveSession);
+            if (deliverySession != null &&
+                (current?.Status != PKSessionStatus.Running || current.SessionId != deliverySession)) return;
+            // 退订期间可能错过无局通知。查局尚未返回时保留原局的进度和去重记录。
+            if (noActiveSession)
+            {
+                if (BattleRunning || battleEngine != null && battleEngine.LiveBattle.IsPk) ResetSession();
+                return;
+            }
             ApplyBattleSnapshot(current, isRefresh);
         }
 
         private void OnDisable()
         {
+            _resumeDeadline = Time.unscaledTime + ResumeWindowSeconds;
             Unsubscribe();
         }
 
@@ -144,6 +165,8 @@ namespace WorldIsMine.Game.PK
             networkRuntime.PkSyncReceived += OnSyncReceived;
             networkRuntime.PkBattleEnded += OnBattleEnded;
             networkRuntime.PlayerCampSelected += OnPlayerCampSelected;
+            networkRuntime.PlayerCampsRestored += RestoreCamps;
+            networkRuntime.ValidateGiftAssets = ValidateGiftAssets;
             networkRuntime.PlayerLeft += OnPlayerLeft;
             networkRuntime.PlayerGifted += OnLocalPlayerGifted;
             _subscribed = true;
@@ -161,6 +184,8 @@ namespace WorldIsMine.Game.PK
             networkRuntime.PkSyncReceived -= OnSyncReceived;
             networkRuntime.PkBattleEnded -= OnBattleEnded;
             networkRuntime.PlayerCampSelected -= OnPlayerCampSelected;
+            networkRuntime.PlayerCampsRestored -= RestoreCamps;
+            if (networkRuntime.ValidateGiftAssets == ValidateGiftAssets) networkRuntime.ValidateGiftAssets = null;
             networkRuntime.PlayerLeft -= OnPlayerLeft;
             networkRuntime.PlayerGifted -= OnLocalPlayerGifted;
             _subscribed = false;
@@ -168,6 +193,8 @@ namespace WorldIsMine.Game.PK
 
         private void OnSessionTerminated(AnchorSessionStartResult result)
         {
+            _spawnGeneration++;
+            if (battleEngine != null) battleEngine.LiveBattle.CancelWaiting();
             _playerCamps.Clear();
             ResetSession();
         }
@@ -188,7 +215,8 @@ namespace WorldIsMine.Game.PK
                 return;
 
             bool sameSession = SessionId == snapshot.SessionId;
-            if (sameSession && snapshot.Sequence < LastSequence)
+            if (!sameSession) _spawnEvents.Clear();
+            if (sameSession && (snapshot.Sequence < LastSequence || Status == PKSessionStatus.Ended))
                 return;
 
             bool alreadySpawned = sameSession && BossSpawned && BossId == snapshot.BossId;
@@ -199,6 +227,13 @@ namespace WorldIsMine.Game.PK
             ScoreB = snapshot.ScoreB;
             Status = snapshot.Status;
             WinnerSide = PKSide.Unknown;
+            if (LivePlatform.Required && battleEngine != null && BattleRunning)
+            {
+                if (!sameSession) _spawnGeneration++;
+                battleEngine.BeginLivePk(SessionId);
+            }
+            else if (Status == PKSessionStatus.Ended)
+                FinishLivePk();
             SetBoss(snapshot.BossId, snapshot.BossMaxHp, snapshot.BossHp, snapshot.BossSpawned);
             _activeCampBuffs.Clear();
             foreach (CampBuffState buff in snapshot.ActiveBuffs)
@@ -264,8 +299,20 @@ namespace WorldIsMine.Game.PK
             }
         }
 
+        /// <summary>同局已交付的出兵按事件号去重。补交包不得回退快照序号或重复更新战斗状态。</summary>
         private void OnSyncReceived(SyncCommand command)
         {
+            if (command?.DeliveryOnly == true)
+            {
+                if (command.Gift == null || string.IsNullOrEmpty(command.EventId) ||
+                    string.IsNullOrEmpty(command.SessionId)) return;
+                // 动态挂载时 OnEnable 已订阅，Start 可能尚未加载快照。不得借补交重开已结束的局。
+                if (!_started && Status == PKSessionStatus.Created && string.IsNullOrEmpty(SessionId))
+                    RestoreCurrentSession(command.SessionId);
+                if (BattleRunning && command.SessionId == SessionId && _spawnEvents.Add(command.EventId))
+                    HandleGift(command.Gift, command.EventId, deliveryOnly: true);
+                return;
+            }
             if (command == null || !Accept(command))
                 return;
 
@@ -283,7 +330,9 @@ namespace WorldIsMine.Game.PK
             switch (command.PayloadCase)
             {
                 case SyncCommand.PayloadOneofCase.Gift:
-                    HandleGift(command.Gift);
+                    if (!string.IsNullOrEmpty(command.EventId) &&
+                        !_spawnEvents.Add(command.EventId)) break;
+                    HandleGift(command.Gift, command.EventId);
                     break;
                 case SyncCommand.PayloadOneofCase.Attack:
                     AttackReceived?.Invoke(command.Attack);
@@ -362,13 +411,35 @@ namespace WorldIsMine.Game.PK
             return true;
         }
 
-        private void HandleGift(GiftSyncPayload gift)
+        /// <summary>同一 PK 同步只应用一次，正式礼物使用当前主服下发的出兵规则。</summary>
+        private void HandleGift(GiftSyncPayload gift, string eventId, bool deliveryOnly = false)
         {
             if (gift == null)
                 return;
 
-            GiftReceived?.Invoke(gift);
-            HandleCampBuffChanges(gift.BuffChanges);
+            if (!deliveryOnly)
+            {
+                GiftReceived?.Invoke(gift);
+                HandleCampBuffChanges(gift.BuffChanges);
+            }
+            if (LivePlatform.Required)
+            {
+                var spawn = gift.TroopSpawns.Count == 0 ? null : gift.TroopSpawns[0];
+                networkRuntime.DeliverLiveGift(gift.SourceRoomId, eventId, gift.ViewerName, gift.GiftId,
+                    gift.GiftCount, spawn, (rule, current, done) =>
+                    {
+                        if (gift.TroopSpawns.Count != 1 || (gift.SourceSide != PKSide.A && gift.SourceSide != PKSide.B))
+                        {
+                            done(false);
+                            return;
+                        }
+                        TroopSpawnReceived?.Invoke(gift, spawn);
+                        string match = SessionId;
+                        QueueLiveTroops(rule, ResolveCamp(gift.SourceSide), spawn.TroopCount,
+                            () => BattleRunning && SessionId == match && current(), done);
+                    });
+                return;
+            }
             if (gift.TroopSpawns.Count == 0)
             {
                 Log(
@@ -406,6 +477,85 @@ namespace WorldIsMine.Game.PK
                 $"PK GiftId={gift.GiftId}");
         }
 
+        /// <summary>同房顶号或断线重新绑定时，用房间快照覆盖旧阵营，再处理增量。</summary>
+        private void RestoreCamps(ClientBindResponse bind)
+        {
+            if (!LivePlatform.Required) return;
+            _playerCamps.Clear();
+            foreach (var pair in bind.PlayerCamps)
+                if (pair.Value == LivePlayerCamp.Red || pair.Value == LivePlayerCamp.Blue)
+                    _playerCamps[pair.Key] = pair.Value == LivePlayerCamp.Red ? ECampType.Red : ECampType.Blue;
+        }
+
+        /// <summary>本包中必须有有效的礼物图标和已配置的出兵模型。</summary>
+        private bool ValidateGiftAssets(GameGiftConfig rule)
+        {
+            var display = GiftCfgConfig.Ins.SearchById(rule.DisplayId);
+            if (display == null || string.IsNullOrWhiteSpace(display.name) || string.IsNullOrWhiteSpace(display.Img) ||
+                UITextureFactory.Load(display.Img) == null) return false;
+            return rule.TroopId == 0 || (createUnitsFromGifts && battleEngine != null &&
+                ValidUnit(rule.RedUnitId) && ValidUnit(rule.BlueUnitId));
+        }
+
+        /// <summary>只接受可创建的单位，排除城门和占位玩家配置。</summary>
+        private static bool ValidUnit(int id)
+        {
+            var row = SoliderCfgConfig.Ins.SearchById(id);
+            return row != null && row.moveSpeed > 0 &&
+                !string.IsNullOrWhiteSpace(row.prefab) && Resources.Load<GameObject>(row.prefab) != null;
+        }
+
+        /// <summary>按现有容量和单帧上限分批出兵，整笔礼物全部创建后才确认。</summary>
+        private void QueueLiveTroops(GameGiftConfig rule, ECampType camp, int count, Func<bool> current, Action<bool> done,
+            LocalGiftRounds.Receipt receipt = default)
+        {
+            if (battleEngine == null || count <= 0 ||
+                (camp != ECampType.Red && camp != ECampType.Blue))
+            {
+                Debug.LogWarning($"[DY] 礼物 {rule.Id} 无法完整出兵，数量 {count}，未确认履约。");
+                done(false);
+                return;
+            }
+            int unitId = camp == ECampType.Red ? rule.RedUnitId : rule.BlueUnitId;
+            var engine = battleEngine;
+            var runtime = networkRuntime;
+            int generation = _spawnGeneration;
+            string match = BattleRunning ? SessionId : null;
+            int batchLimit = Math.Max(1, maxUnitsPerGiftEvent);
+            // 只允许原适配器在同场同局继续，顶号、战斗结束、替换组件及超时均撤销余量。
+            bool Valid() => this != null && generation == _spawnGeneration &&
+                runtime != null && runtime == networkRuntime && engine != null && engine == battleEngine &&
+                !engine.IsBattleFinished && engine.LiveBattle.SessionId == match && current() &&
+                (isActiveAndEnabled
+                    ? ReferenceEquals(runtime.ValidateGiftAssets?.Target, this)
+                    : runtime.ValidateGiftAssets == null && Time.unscaledTime < _resumeDeadline);
+            void Enqueue(bool allowed)
+            {
+                if (!allowed || !Valid() || (match == null &&
+                    !runtime.Client.Player.LocalRounds.CanDeliver(receipt, LocalGiftRounds.Now)))
+                {
+                    done(false);
+                    return;
+                }
+                UnitManager.Instance.EnqueueSpawn(unitId, camp, count,
+                    valid: Valid, paused: () => this != null && !isActiveAndEnabled,
+                    completed: done, batchLimit: batchLimit);
+            }
+
+            // 清场会清除旧战场的出兵队列。驻留期间新收到的普通礼物另存，仍须全部生成才完成。
+            if ((!engine.IsBattleStarted || engine.IsBattleFinished) && match == null)
+            {
+                if (receipt.DuringBattle || !engine.LiveBattle.WaitForLocalRound(Enqueue, receipt.ReceivedAt))
+                {
+                    Debug.LogWarning("[DY] 等待开局期间普通场出兵无法暂存，未确认履约。");
+                    done(false);
+                }
+                return;
+            }
+            Enqueue(true);
+        }
+
+        /// <summary>更新收到的观众选队结果。</summary>
         private void OnPlayerCampSelected(LivePlayerCampSelectedNotify notify)
         {
             if (notify == null)
@@ -431,8 +581,29 @@ namespace WorldIsMine.Game.PK
                 _playerCamps.Remove(notify.PlayerId);
         }
 
-        private void OnLocalPlayerGifted(LivePlayerGiftNotify notify)
+        /// <summary>正式直播以送达时的服务端阵营为准，禁止用旧房间或缺省阵营代替。</summary>
+        private void OnLocalPlayerGifted(LivePlayerGiftNotify notify, LocalGiftRounds.Receipt receipt)
         {
+            if (LivePlatform.Required)
+            {
+                // 查局结果可能已缓存，但主线程尚未派发无局通知。只在结论明确时撤销旧战斗状态。
+                if ((BattleRunning || battleEngine != null && battleEngine.LiveBattle.IsPk) &&
+                    networkRuntime.Client.Pk.GetCurrentSession(out _, out bool idle) == null && idle)
+                    ResetSession();
+                networkRuntime.DeliverLiveGift(notify.RoomId, notify.EventId, "", notify.GiftId, notify.GiftCount,
+                    notify.TroopSpawn, (rule, current, done) =>
+                    {
+                        if (BattleRunning || (notify.Camp != LivePlayerCamp.Red && notify.Camp != LivePlayerCamp.Blue))
+                        {
+                            done(false);
+                            return;
+                        }
+                        var side = notify.Camp == LivePlayerCamp.Red ? ECampType.Red : ECampType.Blue;
+                        QueueLiveTroops(rule, side, notify.TroopSpawn.TroopCount,
+                            () => !BattleRunning && current(), done, receipt);
+                    });
+                return;
+            }
             if (notify?.TroopSpawn == null)
                 return;
 
@@ -529,13 +700,7 @@ namespace WorldIsMine.Game.PK
         {
             _unitConfigIdByTroopId.Clear();
 
-            // Server TroopIds are stable business IDs. Unity IDs are presentation/config IDs.
-            for (uint index = 0; index < 5; index++)
-            {
-                _unitConfigIdByTroopId[10001 + index] = 1 + (int)index;
-                _unitConfigIdByTroopId[20001 + index] = 6 + (int)index;
-            }
-
+            // 本地联调仅使用显式配置。正式模式通过服务器核准的礼物表决定两侧单位。
             if (troopUnitMappings == null)
                 return;
 
@@ -606,6 +771,7 @@ namespace WorldIsMine.Game.PK
             ScoreA = win.ScoreA;
             ScoreB = win.ScoreB;
             Status = win.Status;
+            FinishLivePk();
             WinReceived?.Invoke(win);
         }
 
@@ -618,14 +784,24 @@ namespace WorldIsMine.Game.PK
             ScoreA = end.ScoreA;
             ScoreB = end.ScoreB;
             Status = end.Status;
+            FinishLivePk();
             SetBoss(string.Empty, 0, 0, false);
             _activeCampBuffs.Clear();
             EndReceived?.Invoke(end);
         }
 
+        private void FinishLivePk()
+        {
+            if (!LivePlatform.Required || battleEngine == null || Status != PKSessionStatus.Ended) return;
+            var winner = WinnerSide == PKSide.A || WinnerSide == PKSide.B
+                ? ResolveCamp(WinnerSide) : ECampType.NoWinner;
+            battleEngine.EndLivePk(SessionId, winner);
+        }
+
         private void OnBattleEnded(SubmitGiftResponse response)
         {
-            if (response == null)
+            if (response == null ||
+                (!string.IsNullOrEmpty(SessionId) && response.SessionId != SessionId))
                 return;
 
             Log(
@@ -654,6 +830,10 @@ namespace WorldIsMine.Game.PK
 
         public void ResetSession()
         {
+            // 重挂可能只拿到无局结论，没有胜方信息。不能按本地血量猜测，也不能保留旧局门禁。
+            if (LivePlatform.Required && battleEngine != null && battleEngine.LiveBattle.IsPk)
+                battleEngine.EndLivePk(battleEngine.LiveBattle.SessionId, ECampType.NoWinner);
+            _spawnEvents.Clear();
             SessionId = string.Empty;
             LastSequence = -1;
             ScoreA = 0;

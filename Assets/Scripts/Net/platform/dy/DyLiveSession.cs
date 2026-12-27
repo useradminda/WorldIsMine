@@ -29,6 +29,7 @@ namespace WorldIsMine.Net.Platform.Dy
         private bool _quitting;
         private bool _released;
         private bool _roomChanged;
+        private Task<bool> _releaseLogout;
         private float _nextGiftCheck;
         private Task _giftCheck;
 
@@ -76,13 +77,14 @@ namespace WorldIsMine.Net.Platform.Dy
                 _rooms.OnRoomInfoChanged += OnRoomChanged;
                 _push = new DyPushService(_sdk, OnPushDisconnected);
                 _runtime.GiftConfirmed += _push.ConfirmGift;
+                _runtime.GiftRejected += _push.RejectGift;
                 StartCoroutine(AfterRender());
                 await RunAsync(token);
             }
             catch (Exception) when (token.IsCancellationRequested) { }
             catch (LoginDeniedException denied) { Terminate(Describe(denied.Message)); }
-            catch (InvalidDataException) { Terminate("游戏配置校验失败，请检查版本后重启。"); }
-            catch (Exception) { Terminate("直播服务初始化失败，请从直播伴侣重新启动。"); }
+            catch (InvalidDataException) { Terminate("游戏配置校验失败，请检查版本后重启。", releaseOnly: true); }
+            catch (Exception) { Terminate("直播服务初始化失败，请从直播伴侣重新启动。", releaseOnly: true); }
         }
 
         /// <summary>只读取公开的玩法 AppId。调试环境可用环境变量覆盖项目资源。</summary>
@@ -111,6 +113,12 @@ namespace WorldIsMine.Net.Platform.Dy
                     var next = reconnect
                         ? await _login.RefreshAsync(_session, token)
                         : await _login.LoginAsync(_sdk.Env.Token, _roomId, token);
+                    // 首登响应和换房事件可能在同一帧到达，迟到的旧房凭据也必须注销。
+                    if (_roomChanged && !reconnect && !_released)
+                    {
+                        _releaseLogout = RequestLogoutAsync(next, releaseOnly: true);
+                        return;
+                    }
                     token.ThrowIfCancellationRequested();
                     if (SessionEnded()) return;
                     _session = next;
@@ -121,17 +129,29 @@ namespace WorldIsMine.Net.Platform.Dy
                         throw new LoginDeniedException(result.Reason);
 
                     if (result.Success) delay = 1;
+                    float? waitingSince = null;
                     while (result.Success && _runtime.ReadyForPlatformPush &&
                            _runtime.Client.State == TransportState.Connected)
                     {
                         token.ThrowIfCancellationRequested();
+                        if (!_runtime.TryValidateLiveGifts())
+                        {
+                            if (SessionEnded()) return;
+                            waitingSince ??= Time.unscaledTime;
+                            if (Time.unscaledTime - waitingSince.Value >= 10)
+                                throw new InvalidDataException("战斗适配器未就绪。");
+                            SetReady(false, "正在等待战斗场景…");
+                            await Task.Delay(100, token);
+                            continue;
+                        }
+                        waitingSince = null;
                         _push.EnsureStarted(token);
                         SetReady(_push.Ready, _push.Ready ? "" : "正在连接直播互动…");
                         if (Time.unscaledTime >= _nextGiftCheck && (_giftCheck == null || _giftCheck.IsCompleted))
                         {
                             _nextGiftCheck = Time.unscaledTime + 1;
-                            string[] ids = _push.TakeDueGiftChecks();
-                            if (ids.Length > 0) _giftCheck = CheckGiftsAsync(next, ids, token);
+                            string[] ids = _push.TakeDueGiftChecks(next, out var counts);
+                            if (ids.Length > 0) _giftCheck = CheckGiftsAsync(next, ids, counts, token);
                         }
                         await Task.Delay(100, token);
                     }
@@ -151,8 +171,7 @@ namespace WorldIsMine.Net.Platform.Dy
         }
 
         /// <summary>只为短票到期、房间正在清理或临时绑定失败换票。身份冲突和撤权必须终止。</summary>
-        public static bool CanRetryBind(string reason) =>
-            reason is "auth_ticket_expired" or "room_closing" or "anchor_bind_failed" or "server_unavailable";
+        public static bool CanRetryBind(string reason) => NetworkRuntime.CanRetryBind(reason);
 
         /// <summary>接收线程可能已收到撤权包，但主线程事件仍在排队。换票、展示和履约前直接核实。</summary>
         private bool SessionEnded()
@@ -172,17 +191,28 @@ namespace WorldIsMine.Net.Platform.Dy
         }
 
         /// <summary>以当前连接身份核实已展示礼物，换票、撤权或断线后丢弃过期响应。</summary>
-        private async Task CheckGiftsAsync(PlatformSession session, string[] ids, CancellationToken token)
+        private async Task CheckGiftsAsync(PlatformSession session, string[] ids, int[] counts, CancellationToken token)
         {
+            string[] applied = null;
             try
             {
-                string[] applied = await _login.GetAppliedGiftsAsync(session, ids, token);
-                if (token.IsCancellationRequested || _session != session || !_runtime.ReadyForPlatformPush) return;
-                foreach (string id in applied)
-                    if (Array.IndexOf(ids, id) >= 0) _push.ConfirmDisplayedGift(id);
+                string[] result = await _login.GetAppliedGiftsAsync(session, ids, counts, token);
+                if (Current()) applied = result;
             }
             catch (Exception) when (token.IsCancellationRequested) { }
+            catch (LoginDeniedException denied)
+            {
+                if (Current()) Terminate(Describe(denied.Message));
+            }
             catch (Exception) { Debug.LogWarning("[DY] 暂未取得礼物处理结果，稍后重试。"); }
+            finally
+            {
+                // 同场换票或断线仅释放在途标记，不把旧票响应计作成功查询。
+                if (!token.IsCancellationRequested) _push.CompleteGiftChecks(ids, applied);
+            }
+
+            bool Current() => !token.IsCancellationRequested && _session == session &&
+                _runtime.ReadyForPlatformPush && _runtime.Client.State == TransportState.Connected && !SessionEnded();
         }
 
         /// <summary>仅对网络、超时和对端断流进行退避重试。</summary>
@@ -202,9 +232,9 @@ namespace WorldIsMine.Net.Platform.Dy
         /// <summary>在原场次失去有效性时停止旧绑定，不复用其他房间的凭据。</summary>
         private void OnRoomChanged(IRoomInfo room)
         {
-            if (room?.RoomId == _roomId) return;
+            if (_roomChanged || room?.RoomId == _roomId) return;
             _roomChanged = true;
-            Terminate("直播间已变更，请从直播伴侣重新启动。");
+            Terminate("直播间已变更，请从直播伴侣重新启动。", releaseOnly: true);
         }
 
         /// <summary>顶号、封禁、踢线和撤销票据均为终止指令。</summary>
@@ -225,15 +255,18 @@ namespace WorldIsMine.Net.Platform.Dy
             _ => "无法验证本场直播身份，请从直播伴侣重新启动。"
         };
 
-        /// <summary>先停本地监听，绝不因被顶号而终止新主播放在相同房间的推送。</summary>
-        private void Terminate(string status)
+        /// <summary>换房或本地校验失败只释放原场凭据。顶号和撤权只清理本地，绝不申请房间级停推。</summary>
+        private void Terminate(string status, bool releaseOnly = false)
         {
             if (_lifetime.IsCancellationRequested) return;
+            PlatformSession previous = _session;
             SetReady(false, status);
             Debug.LogWarning("[DY] " + status);
             _lifetime.Cancel();
             Detach();
             _session = null;
+            if (releaseOnly && previous != null && !_quitting && _runtime.LastStartResult?.TerminationMessage == null)
+                _releaseLogout = RequestLogoutAsync(previous, releaseOnly: true);
             _ = _runtime.StopClientAsync();
         }
 
@@ -257,12 +290,29 @@ namespace WorldIsMine.Net.Platform.Dy
         /// <summary>退出程序时保留短暂清理窗口，网络超时不能阻塞主播关播。</summary>
         private bool OnWantsToQuit()
         {
-            if (_released || _session == null) return true;
+            if (_released || (_session == null && (_releaseLogout == null || _releaseLogout.IsCompleted))) return true;
             if (!_quitting)
             {
                 _quitting = true;
                 _ = ExitAsync();
             }
+            return false;
+        }
+
+        /// <summary>独立于已取消的游戏连接注销旧凭据。超时、切房或未获授权时禁止发送 SDK 停推指令。</summary>
+        private async Task<bool> RequestLogoutAsync(PlatformSession session, bool releaseOnly)
+        {
+            try
+            {
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+                var logout = _login.LogoutAsync(session, timeout.Token, releaseOnly);
+                if (await Task.WhenAny(logout, Task.Delay(Timeout.Infinite, timeout.Token)) == logout)
+                    return await logout && !timeout.IsCancellationRequested && !releaseOnly;
+                // 超时后的网络错误只作观察，迟到响应不能用于停推。
+                _ = logout.ContinueWith(t => { _ = t.Exception; }, TaskContinuationOptions.OnlyOnFaulted);
+            }
+            catch (Exception) { }
+            Debug.LogWarning("[DY] 未完成原直播间游戏会话的注销确认。");
             return false;
         }
 
@@ -275,13 +325,12 @@ namespace WorldIsMine.Net.Platform.Dy
             try
             {
                 // 主服只为获准停推的旧端保留五秒。超时或切房后丢弃迟到授权，避免误停新端。
-                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-                var logout = _login.LogoutAsync(_session, timeout.Token);
-                if (await Task.WhenAny(logout, Task.Delay(2000)) == logout && await logout &&
-                    !timeout.IsCancellationRequested && !_released && !_roomChanged)
+                if (await (_releaseLogout ?? RequestLogoutAsync(_session, releaseOnly: false)) &&
+                    !_released && !_roomChanged)
                 {
                     using var stopping = new CancellationTokenSource(TimeSpan.FromMilliseconds(1500));
-                    Task stop = _push.StopOwnedTasksAsync(stopping.Token, () => !_released && !_roomChanged);
+                    Task stop = _push.StopGrantedTasksAsync(stopping.Token, () => !_released && !_roomChanged &&
+                        _session?.roomId == _roomId && _rooms?.RoomInfo?.RoomId == _roomId);
                     if (await Task.WhenAny(stop, Task.Delay(1500)) == stop) await stop;
                     else stopping.Cancel();
                 }
@@ -301,7 +350,11 @@ namespace WorldIsMine.Net.Platform.Dy
             if (_runtime != null)
             {
                 _runtime.SessionTerminated -= OnTerminated;
-                if (_push != null) _runtime.GiftConfirmed -= _push.ConfirmGift;
+                if (_push != null)
+                {
+                    _runtime.GiftConfirmed -= _push.ConfirmGift;
+                    _runtime.GiftRejected -= _push.RejectGift;
+                }
             }
             _push?.Dispose();
         }

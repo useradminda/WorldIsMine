@@ -11,6 +11,13 @@ message GameGiftConfig {
   float cost = 4;
   string prefab = 5;
   int32 gift_value = 6;
+  // 已核准的客户端展示编号。0 表示未开放此礼物，禁止使用游戏编号猜测。
+  int32 display_id = 7;
+  // 仅展示或计分的礼物以下四项均为零。出兵数量为单件数量。
+  uint32 troop_id = 8;
+  int32 troop_count = 9;
+  int32 red_unit_id = 10;
+  int32 blue_unit_id = 11;
 }
 
 message GameEquipmentConfig {
@@ -71,4 +78,6 @@ message S2CGameConfigPush {
   repeated GameFlyObjectConfig fly_objects = 5;
   repeated GameSkillConfig skills = 6;
   repeated GameSoldierConfig soldiers = 7;
+  // 仅用于正式绑定查局成功后的第二包，不替换已校验的配置。
+  bool live_ready_only = 8;
 }

@@ -28,61 +28,66 @@ namespace ClientProtocol {
             "YXllci9wbGF5ZXJfdHJvb3AucHJvdG8aG3BsYXllci9wbGF5ZXJfbW9kdWxl",
             "cy5wcm90byJzChFDbGllbnRCaW5kUmVxdWVzdBIRCglhbmNob3JfaWQYASAB",
             "KAkSEwoLYW5jaG9yX25hbWUYAiABKAkSEAoIcGxhdGZvcm0YAyABKAkSDwoH",
-            "cm9vbV9pZBgEIAEoCRITCgthdXRoX3RpY2tldBgFIAEoCSKBAQoSQ2xpZW50",
+            "cm9vbV9pZBgEIAEoCRITCgthdXRoX3RpY2tldBgFIAEoCSK7AgoSQ2xpZW50",
             "QmluZFJlc3BvbnNlEhAKCGFjY2VwdGVkGAEgASgIEg4KBnJlYXNvbhgCIAEo",
             "CRIRCglhbmNob3JfaWQYAyABKAkSEwoLYW5jaG9yX25hbWUYBCABKAkSEAoI",
-            "cGxhdGZvcm0YBSABKAkSDwoHcm9vbV9pZBgGIAEoCSJyCg9DbGllbnRIZWFy",
-            "dGJlYXQSEQoJY2xpZW50X2lkGAEgASgJEg8KB3Jvb21faWQYAiABKAkSCwoD",
-            "dGFnGAMgASgJEhYKDmNsaWVudF90aW1lX21zGAQgASgDEhYKDnNlcnZlcl90",
-            "aW1lX21zGAUgASgDIh8KD0NsaWVudERlYnVnVGV4dBIMCgR0ZXh0GAEgASgJ",
-            "IqgBCg5QbGF5ZXJTbmFwc2hvdBIRCglwbGF5ZXJfaWQYASABKAQSEAoIcGxh",
-            "dGZvcm0YAiABKAkSEwoHb3Blbl9pZBgDIAEoCUICGAESEAoIbmlja25hbWUY",
-            "BCABKAkSDgoGYXZhdGFyGAUgASgJEg0KBWxldmVsGAYgASgNEgsKA2V4cBgH",
-            "IAEoBBINCgVwb3dlchgIIAEoBBIPCgd2ZXJzaW9uGAkgASgEIrUBChVMaXZl",
-            "UGxheWVyRW50ZXJOb3RpZnkSDwoHcm9vbV9pZBgBIAEoCRItCgZwbGF5ZXIY",
-            "AiABKAsyHS54eHAuY2xpZW50LnYxLlBsYXllclNuYXBzaG90EhMKC2ZpcnN0",
-            "X2VudGVyGAMgASgIEhYKDnNlcnZlcl90aW1lX21zGAQgASgDEi8KB21vZHVs",
-            "ZXMYBSABKAsyHi5za2J6LnBsYXllci5QbGF5ZXJNb2R1bGVzRGF0YSJjChVM",
-            "aXZlUGxheWVyTGVhdmVOb3RpZnkSDwoHcm9vbV9pZBgBIAEoCRIRCglwbGF5",
-            "ZXJfaWQYAiABKAQSDgoGcmVhc29uGAMgASgJEhYKDnNlcnZlcl90aW1lX21z",
-            "GAQgASgDIs4BChxMaXZlUGxheWVyQ2FtcFNlbGVjdGVkTm90aWZ5Eg8KB3Jv",
-            "b21faWQYASABKAkSEQoJcGxheWVyX2lkGAIgASgEEisKBGNhbXAYAyABKA4y",
-            "HS54eHAuY2xpZW50LnYxLkxpdmVQbGF5ZXJDYW1wEjQKDXByZXZpb3VzX2Nh",
-            "bXAYBCABKA4yHS54eHAuY2xpZW50LnYxLkxpdmVQbGF5ZXJDYW1wEg8KB2No",
-            "YW5nZWQYBSABKAgSFgoOc2VydmVyX3RpbWVfbXMYBiABKAMilwIKFExpdmVQ",
-            "bGF5ZXJHaWZ0Tm90aWZ5Eg8KB3Jvb21faWQYASABKAkSEQoJcGxheWVyX2lk",
-            "GAIgASgEEg8KB2dpZnRfaWQYAyABKAkSEgoKZ2lmdF9jb3VudBgEIAEoBRIS",
-            "CgpnaWZ0X3ZhbHVlGAUgASgDEhAKCGV2ZW50X2lkGAYgASgJEhYKDnNlcnZl",
-            "cl90aW1lX21zGAcgASgDEjQKC3Ryb29wX3NwYXduGAsgASgLMh8uc2tiei5w",
-            "bGF5ZXIuR2lmdFRyb29wU3Bhd25EYXRhSgQICBAJSgQICRAKSgQIChALUgx0",
-            "cm9vcF9tb2R1bGVSDXNwYXduZWRfdHJvb3BSE3NwYXduZWRfdHJvb3BfY291",
-            "bnQi5QEKFUxpdmVDbGllbnRUZXN0UmVxdWVzdBIzCgZhY3Rpb24YASABKA4y",
-            "Iy54eHAuY2xpZW50LnYxLkxpdmVDbGllbnRUZXN0QWN0aW9uEg8KB29wZW5f",
-            "aWQYAiABKAkSEAoIbmlja25hbWUYAyABKAkSDgoGYXZhdGFyGAQgASgJEisK",
-            "BGNhbXAYBSABKA4yHS54eHAuY2xpZW50LnYxLkxpdmVQbGF5ZXJDYW1wEg8K",
-            "B2dpZnRfaWQYBiABKAkSEgoKZ2lmdF9jb3VudBgHIAEoBRISCgpnaWZ0X3Zh",
-            "bHVlGAggASgFIoEBChZMaXZlQ2xpZW50VGVzdFJlc3BvbnNlEhAKCGFjY2Vw",
-            "dGVkGAEgASgIEg4KBnJlYXNvbhgCIAEoCRIzCgZhY3Rpb24YAyABKA4yIy54",
-            "eHAuY2xpZW50LnYxLkxpdmVDbGllbnRUZXN0QWN0aW9uEhAKCGV2ZW50X2lk",
-            "GAQgASgJKmAKDkxpdmVQbGF5ZXJDYW1wEhkKFUxJVkVfUExBWUVSX0NBTVBf",
-            "Tk9ORRAAEhgKFExJVkVfUExBWUVSX0NBTVBfUkVEEAESGQoVTElWRV9QTEFZ",
-            "RVJfQ0FNUF9CTFVFEAIqpgEKFExpdmVDbGllbnRUZXN0QWN0aW9uEiAKHExJ",
-            "VkVfQ0xJRU5UX1RFU1RfQUNUSU9OX05PTkUQABIhCh1MSVZFX0NMSUVOVF9U",
-            "RVNUX0FDVElPTl9FTlRFUhABEicKI0xJVkVfQ0xJRU5UX1RFU1RfQUNUSU9O",
-            "X1NFTEVDVF9DQU1QEAISIAocTElWRV9DTElFTlRfVEVTVF9BQ1RJT05fR0lG",
-            "VBADQhGqAg5DbGllbnRQcm90b2NvbGIGcHJvdG8z"));
+            "cGxhdGZvcm0YBSABKAkSDwoHcm9vbV9pZBgGIAEoCRJICgxwbGF5ZXJfY2Ft",
+            "cHMYByADKAsyMi54eHAuY2xpZW50LnYxLkNsaWVudEJpbmRSZXNwb25zZS5Q",
+            "bGF5ZXJDYW1wc0VudHJ5EhsKE3dhaXRfZm9yX2xpdmVfcmVhZHkYCCABKAga",
+            "UQoQUGxheWVyQ2FtcHNFbnRyeRILCgNrZXkYASABKAQSLAoFdmFsdWUYAiAB",
+            "KA4yHS54eHAuY2xpZW50LnYxLkxpdmVQbGF5ZXJDYW1wOgI4ASJyCg9DbGll",
+            "bnRIZWFydGJlYXQSEQoJY2xpZW50X2lkGAEgASgJEg8KB3Jvb21faWQYAiAB",
+            "KAkSCwoDdGFnGAMgASgJEhYKDmNsaWVudF90aW1lX21zGAQgASgDEhYKDnNl",
+            "cnZlcl90aW1lX21zGAUgASgDIh8KD0NsaWVudERlYnVnVGV4dBIMCgR0ZXh0",
+            "GAEgASgJIqgBCg5QbGF5ZXJTbmFwc2hvdBIRCglwbGF5ZXJfaWQYASABKAQS",
+            "EAoIcGxhdGZvcm0YAiABKAkSEwoHb3Blbl9pZBgDIAEoCUICGAESEAoIbmlj",
+            "a25hbWUYBCABKAkSDgoGYXZhdGFyGAUgASgJEg0KBWxldmVsGAYgASgNEgsK",
+            "A2V4cBgHIAEoBBINCgVwb3dlchgIIAEoBBIPCgd2ZXJzaW9uGAkgASgEIrUB",
+            "ChVMaXZlUGxheWVyRW50ZXJOb3RpZnkSDwoHcm9vbV9pZBgBIAEoCRItCgZw",
+            "bGF5ZXIYAiABKAsyHS54eHAuY2xpZW50LnYxLlBsYXllclNuYXBzaG90EhMK",
+            "C2ZpcnN0X2VudGVyGAMgASgIEhYKDnNlcnZlcl90aW1lX21zGAQgASgDEi8K",
+            "B21vZHVsZXMYBSABKAsyHi5za2J6LnBsYXllci5QbGF5ZXJNb2R1bGVzRGF0",
+            "YSJjChVMaXZlUGxheWVyTGVhdmVOb3RpZnkSDwoHcm9vbV9pZBgBIAEoCRIR",
+            "CglwbGF5ZXJfaWQYAiABKAQSDgoGcmVhc29uGAMgASgJEhYKDnNlcnZlcl90",
+            "aW1lX21zGAQgASgDIs4BChxMaXZlUGxheWVyQ2FtcFNlbGVjdGVkTm90aWZ5",
+            "Eg8KB3Jvb21faWQYASABKAkSEQoJcGxheWVyX2lkGAIgASgEEisKBGNhbXAY",
+            "AyABKA4yHS54eHAuY2xpZW50LnYxLkxpdmVQbGF5ZXJDYW1wEjQKDXByZXZp",
+            "b3VzX2NhbXAYBCABKA4yHS54eHAuY2xpZW50LnYxLkxpdmVQbGF5ZXJDYW1w",
+            "Eg8KB2NoYW5nZWQYBSABKAgSFgoOc2VydmVyX3RpbWVfbXMYBiABKAMixAIK",
+            "FExpdmVQbGF5ZXJHaWZ0Tm90aWZ5Eg8KB3Jvb21faWQYASABKAkSEQoJcGxh",
+            "eWVyX2lkGAIgASgEEg8KB2dpZnRfaWQYAyABKAkSEgoKZ2lmdF9jb3VudBgE",
+            "IAEoBRISCgpnaWZ0X3ZhbHVlGAUgASgDEhAKCGV2ZW50X2lkGAYgASgJEhYK",
+            "DnNlcnZlcl90aW1lX21zGAcgASgDEjQKC3Ryb29wX3NwYXduGAsgASgLMh8u",
+            "c2tiei5wbGF5ZXIuR2lmdFRyb29wU3Bhd25EYXRhEisKBGNhbXAYDCABKA4y",
+            "HS54eHAuY2xpZW50LnYxLkxpdmVQbGF5ZXJDYW1wSgQICBAJSgQICRAKSgQI",
+            "ChALUgx0cm9vcF9tb2R1bGVSDXNwYXduZWRfdHJvb3BSE3NwYXduZWRfdHJv",
+            "b3BfY291bnQi5QEKFUxpdmVDbGllbnRUZXN0UmVxdWVzdBIzCgZhY3Rpb24Y",
+            "ASABKA4yIy54eHAuY2xpZW50LnYxLkxpdmVDbGllbnRUZXN0QWN0aW9uEg8K",
+            "B29wZW5faWQYAiABKAkSEAoIbmlja25hbWUYAyABKAkSDgoGYXZhdGFyGAQg",
+            "ASgJEisKBGNhbXAYBSABKA4yHS54eHAuY2xpZW50LnYxLkxpdmVQbGF5ZXJD",
+            "YW1wEg8KB2dpZnRfaWQYBiABKAkSEgoKZ2lmdF9jb3VudBgHIAEoBRISCgpn",
+            "aWZ0X3ZhbHVlGAggASgFIoEBChZMaXZlQ2xpZW50VGVzdFJlc3BvbnNlEhAK",
+            "CGFjY2VwdGVkGAEgASgIEg4KBnJlYXNvbhgCIAEoCRIzCgZhY3Rpb24YAyAB",
+            "KA4yIy54eHAuY2xpZW50LnYxLkxpdmVDbGllbnRUZXN0QWN0aW9uEhAKCGV2",
+            "ZW50X2lkGAQgASgJKmAKDkxpdmVQbGF5ZXJDYW1wEhkKFUxJVkVfUExBWUVS",
+            "X0NBTVBfTk9ORRAAEhgKFExJVkVfUExBWUVSX0NBTVBfUkVEEAESGQoVTElW",
+            "RV9QTEFZRVJfQ0FNUF9CTFVFEAIqpgEKFExpdmVDbGllbnRUZXN0QWN0aW9u",
+            "EiAKHExJVkVfQ0xJRU5UX1RFU1RfQUNUSU9OX05PTkUQABIhCh1MSVZFX0NM",
+            "SUVOVF9URVNUX0FDVElPTl9FTlRFUhABEicKI0xJVkVfQ0xJRU5UX1RFU1Rf",
+            "QUNUSU9OX1NFTEVDVF9DQU1QEAISIAocTElWRV9DTElFTlRfVEVTVF9BQ1RJ",
+            "T05fR0lGVBADQhGqAg5DbGllbnRQcm90b2NvbGIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::PlayerProtocol.PlayerTroopReflection.Descriptor, global::PlayerProtocol.PlayerModulesReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::ClientProtocol.LivePlayerCamp), typeof(global::ClientProtocol.LiveClientTestAction), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.ClientBindRequest), global::ClientProtocol.ClientBindRequest.Parser, new[]{ "AnchorId", "AnchorName", "Platform", "RoomId", "AuthTicket" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.ClientBindResponse), global::ClientProtocol.ClientBindResponse.Parser, new[]{ "Accepted", "Reason", "AnchorId", "AnchorName", "Platform", "RoomId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.ClientBindResponse), global::ClientProtocol.ClientBindResponse.Parser, new[]{ "Accepted", "Reason", "AnchorId", "AnchorName", "Platform", "RoomId", "PlayerCamps", "WaitForLiveReady" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.ClientHeartbeat), global::ClientProtocol.ClientHeartbeat.Parser, new[]{ "ClientId", "RoomId", "Tag", "ClientTimeMs", "ServerTimeMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.ClientDebugText), global::ClientProtocol.ClientDebugText.Parser, new[]{ "Text" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.PlayerSnapshot), global::ClientProtocol.PlayerSnapshot.Parser, new[]{ "PlayerId", "Platform", "OpenId", "Nickname", "Avatar", "Level", "Exp", "Power", "Version" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.LivePlayerEnterNotify), global::ClientProtocol.LivePlayerEnterNotify.Parser, new[]{ "RoomId", "Player", "FirstEnter", "ServerTimeMs", "Modules" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.LivePlayerLeaveNotify), global::ClientProtocol.LivePlayerLeaveNotify.Parser, new[]{ "RoomId", "PlayerId", "Reason", "ServerTimeMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.LivePlayerCampSelectedNotify), global::ClientProtocol.LivePlayerCampSelectedNotify.Parser, new[]{ "RoomId", "PlayerId", "Camp", "PreviousCamp", "Changed", "ServerTimeMs" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.LivePlayerGiftNotify), global::ClientProtocol.LivePlayerGiftNotify.Parser, new[]{ "RoomId", "PlayerId", "GiftId", "GiftCount", "GiftValue", "EventId", "ServerTimeMs", "TroopSpawn" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.LivePlayerGiftNotify), global::ClientProtocol.LivePlayerGiftNotify.Parser, new[]{ "RoomId", "PlayerId", "GiftId", "GiftCount", "GiftValue", "EventId", "ServerTimeMs", "TroopSpawn", "Camp" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.LiveClientTestRequest), global::ClientProtocol.LiveClientTestRequest.Parser, new[]{ "Action", "OpenId", "Nickname", "Avatar", "Camp", "GiftId", "GiftCount", "GiftValue" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.LiveClientTestResponse), global::ClientProtocol.LiveClientTestResponse.Parser, new[]{ "Accepted", "Reason", "Action", "EventId" }, null, null, null, null)
           }));
@@ -494,6 +499,8 @@ namespace ClientProtocol {
       anchorName_ = other.anchorName_;
       platform_ = other.platform_;
       roomId_ = other.roomId_;
+      playerCamps_ = other.playerCamps_.Clone();
+      waitForLiveReady_ = other.waitForLiveReady_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -575,6 +582,35 @@ namespace ClientProtocol {
       }
     }
 
+    /// <summary>Field number for the "player_camps" field.</summary>
+    public const int PlayerCampsFieldNumber = 7;
+    private static readonly pbc::MapField<ulong, global::ClientProtocol.LivePlayerCamp>.Codec _map_playerCamps_codec
+        = new pbc::MapField<ulong, global::ClientProtocol.LivePlayerCamp>.Codec(pb::FieldCodec.ForUInt64(8, 0UL), pb::FieldCodec.ForEnum(16, x => (int) x, x => (global::ClientProtocol.LivePlayerCamp) x, global::ClientProtocol.LivePlayerCamp.None), 58);
+    private readonly pbc::MapField<ulong, global::ClientProtocol.LivePlayerCamp> playerCamps_ = new pbc::MapField<ulong, global::ClientProtocol.LivePlayerCamp>();
+    /// <summary>
+    /// 接管房间时的选队快照。后续选队、离场仍按房间消息顺序应用。
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::MapField<ulong, global::ClientProtocol.LivePlayerCamp> PlayerCamps {
+      get { return playerCamps_; }
+    }
+
+    /// <summary>Field number for the "wait_for_live_ready" field.</summary>
+    public const int WaitForLiveReadyFieldNumber = 8;
+    private bool waitForLiveReady_;
+    /// <summary>
+    /// 正式接入先收完整配置，本连接查局成功后再等主服放行开推。
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool WaitForLiveReady {
+      get { return waitForLiveReady_; }
+      set {
+        waitForLiveReady_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -596,6 +632,8 @@ namespace ClientProtocol {
       if (AnchorName != other.AnchorName) return false;
       if (Platform != other.Platform) return false;
       if (RoomId != other.RoomId) return false;
+      if (!PlayerCamps.Equals(other.PlayerCamps)) return false;
+      if (WaitForLiveReady != other.WaitForLiveReady) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -609,6 +647,8 @@ namespace ClientProtocol {
       if (AnchorName.Length != 0) hash ^= AnchorName.GetHashCode();
       if (Platform.Length != 0) hash ^= Platform.GetHashCode();
       if (RoomId.Length != 0) hash ^= RoomId.GetHashCode();
+      hash ^= PlayerCamps.GetHashCode();
+      if (WaitForLiveReady != false) hash ^= WaitForLiveReady.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -651,6 +691,11 @@ namespace ClientProtocol {
         output.WriteRawTag(50);
         output.WriteString(RoomId);
       }
+      playerCamps_.WriteTo(output, _map_playerCamps_codec);
+      if (WaitForLiveReady != false) {
+        output.WriteRawTag(64);
+        output.WriteBool(WaitForLiveReady);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -685,6 +730,11 @@ namespace ClientProtocol {
         output.WriteRawTag(50);
         output.WriteString(RoomId);
       }
+      playerCamps_.WriteTo(ref output, _map_playerCamps_codec);
+      if (WaitForLiveReady != false) {
+        output.WriteRawTag(64);
+        output.WriteBool(WaitForLiveReady);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -712,6 +762,10 @@ namespace ClientProtocol {
       }
       if (RoomId.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(RoomId);
+      }
+      size += playerCamps_.CalculateSize(_map_playerCamps_codec);
+      if (WaitForLiveReady != false) {
+        size += 1 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -742,6 +796,10 @@ namespace ClientProtocol {
       }
       if (other.RoomId.Length != 0) {
         RoomId = other.RoomId;
+      }
+      playerCamps_.MergeFrom(other.playerCamps_);
+      if (other.WaitForLiveReady != false) {
+        WaitForLiveReady = other.WaitForLiveReady;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -786,6 +844,14 @@ namespace ClientProtocol {
             RoomId = input.ReadString();
             break;
           }
+          case 58: {
+            playerCamps_.AddEntriesFrom(input, _map_playerCamps_codec);
+            break;
+          }
+          case 64: {
+            WaitForLiveReady = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -827,6 +893,14 @@ namespace ClientProtocol {
           }
           case 50: {
             RoomId = input.ReadString();
+            break;
+          }
+          case 58: {
+            playerCamps_.AddEntriesFrom(ref input, _map_playerCamps_codec);
+            break;
+          }
+          case 64: {
+            WaitForLiveReady = input.ReadBool();
             break;
           }
         }
@@ -2974,6 +3048,7 @@ namespace ClientProtocol {
       eventId_ = other.eventId_;
       serverTimeMs_ = other.serverTimeMs_;
       troopSpawn_ = other.troopSpawn_ != null ? other.troopSpawn_.Clone() : null;
+      camp_ = other.camp_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -3079,6 +3154,21 @@ namespace ClientProtocol {
       }
     }
 
+    /// <summary>Field number for the "camp" field.</summary>
+    public const int CampFieldNumber = 12;
+    private global::ClientProtocol.LivePlayerCamp camp_ = global::ClientProtocol.LivePlayerCamp.None;
+    /// <summary>
+    /// 发出礼物时的权威阵营，避免断线期间错过选队通知。
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::ClientProtocol.LivePlayerCamp Camp {
+      get { return camp_; }
+      set {
+        camp_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -3102,6 +3192,7 @@ namespace ClientProtocol {
       if (EventId != other.EventId) return false;
       if (ServerTimeMs != other.ServerTimeMs) return false;
       if (!object.Equals(TroopSpawn, other.TroopSpawn)) return false;
+      if (Camp != other.Camp) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -3117,6 +3208,7 @@ namespace ClientProtocol {
       if (EventId.Length != 0) hash ^= EventId.GetHashCode();
       if (ServerTimeMs != 0L) hash ^= ServerTimeMs.GetHashCode();
       if (troopSpawn_ != null) hash ^= TroopSpawn.GetHashCode();
+      if (Camp != global::ClientProtocol.LivePlayerCamp.None) hash ^= Camp.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -3167,6 +3259,10 @@ namespace ClientProtocol {
         output.WriteRawTag(90);
         output.WriteMessage(TroopSpawn);
       }
+      if (Camp != global::ClientProtocol.LivePlayerCamp.None) {
+        output.WriteRawTag(96);
+        output.WriteEnum((int) Camp);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -3209,6 +3305,10 @@ namespace ClientProtocol {
         output.WriteRawTag(90);
         output.WriteMessage(TroopSpawn);
       }
+      if (Camp != global::ClientProtocol.LivePlayerCamp.None) {
+        output.WriteRawTag(96);
+        output.WriteEnum((int) Camp);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -3242,6 +3342,9 @@ namespace ClientProtocol {
       }
       if (troopSpawn_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(TroopSpawn);
+      }
+      if (Camp != global::ClientProtocol.LivePlayerCamp.None) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Camp);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -3281,6 +3384,9 @@ namespace ClientProtocol {
           TroopSpawn = new global::PlayerProtocol.GiftTroopSpawnData();
         }
         TroopSpawn.MergeFrom(other.TroopSpawn);
+      }
+      if (other.Camp != global::ClientProtocol.LivePlayerCamp.None) {
+        Camp = other.Camp;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -3336,6 +3442,10 @@ namespace ClientProtocol {
             input.ReadMessage(TroopSpawn);
             break;
           }
+          case 96: {
+            Camp = (global::ClientProtocol.LivePlayerCamp) input.ReadEnum();
+            break;
+          }
         }
       }
     #endif
@@ -3388,6 +3498,10 @@ namespace ClientProtocol {
               TroopSpawn = new global::PlayerProtocol.GiftTroopSpawnData();
             }
             input.ReadMessage(TroopSpawn);
+            break;
+          }
+          case 96: {
+            Camp = (global::ClientProtocol.LivePlayerCamp) input.ReadEnum();
             break;
           }
         }

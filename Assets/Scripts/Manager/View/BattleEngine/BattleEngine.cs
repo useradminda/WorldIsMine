@@ -6,6 +6,7 @@ using System;
 using Unity.Mathematics;
 using UnityEngine;
 using ZTools;
+using WorldIsMine.Net.Services;
 
 public class BattleEngine : MonoSingleton<BattleEngine>
 {
@@ -35,6 +36,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
     private bool battleInit = false;
     private bool battleStarted = false;
     private bool battleFinished = false;
+    internal readonly LiveBattleLifecycle LiveBattle = new LiveBattleLifecycle();
     private int redInfantrySpawnSegment;
     private int blueInfantrySpawnSegment;
     private BattleTimeManager battleTimeManager;
@@ -138,8 +140,12 @@ public class BattleEngine : MonoSingleton<BattleEngine>
     void Update()
     {
         EnforceDesignAspect();
+        ExpireWaitingGifts();
         if (battleInit == false)
             return;
+        // PK 快照或结算面板的再次开局都可能早于恢复许可。初始普通场仍由主播点击开始。
+        if (!battleStarted && !battleFinished && LiveBattle.ShouldStart)
+            StartBattle();
         if (battleFinished || !battleStarted)
             return;
 
@@ -185,6 +191,8 @@ public class BattleEngine : MonoSingleton<BattleEngine>
 
     private void OnDestroy()
     {
+        LocalRounds?.Finish();
+        LiveBattle.CancelWaiting();
         ClearBattle();
         if (battleTimeManager != null)
         {
@@ -195,7 +203,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
 
     private void OnWallDestroyed(ECampType destroyedWallCamp)
     {
-        if (battleFinished)
+        if (battleFinished || LiveBattle.IsPk)
         {
             return;
         }
@@ -207,6 +215,16 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         Debug.Log($"Battle finished. DestroyedWall={destroyedWallCamp}, Winner={winnerCamp}");
     }
 
+    private void ExpireWaitingGifts()
+    {
+        int expired = LiveBattle.ExpireWaiting(LocalGiftRounds.Now);
+        if (expired > 0)
+            Debug.LogWarning($"[DY] 普通场等待开局超时，{expired} 笔礼物未出兵、未确认履约。");
+    }
+
+    private static LocalGiftRounds LocalRounds => WorldIsMine.Net.Platform.LivePlatform.Required
+        ? WorldIsMine.Net.Runtime.NetworkRuntime.Instance?.Client?.Player.LocalRounds : null;
+
     public bool StartBattle()
     {
         if (!WorldIsMine.Net.Platform.LivePlatform.CanStart)
@@ -216,7 +234,10 @@ public class BattleEngine : MonoSingleton<BattleEngine>
             return false;
         }
 
+        if (!LiveBattle.IsPk && LocalRounds?.TryStart() == false) return false;
+        ExpireWaitingGifts();
         battleStarted = true;
+        LiveBattle.StartRound();
         GlobalEventManager.Instance?.StartBattle();
         battleTimeManager?.StartTimer();
         for (int i = 0; i < UnitManager.Instance.UnitList.Count; i++)
@@ -245,27 +266,48 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         }
     }
 
+    /// <summary>同局恢复不能重置本地战场。新局与旧普通场的队列、胜负和生成对象隔离。</summary>
+    internal void BeginLivePk(string sessionId)
+    {
+        if (!battleInit || !LiveBattle.BeginPk(sessionId)) return;
+        if (battleStarted || battleFinished)
+            RestartBattle();
+        StartBattle();
+    }
+
+    /// <summary>Win 和 End 可能先后到达。仅原局首次终局生效，分数与奖励由服务器结算。</summary>
+    internal void EndLivePk(string sessionId, ECampType winnerCamp)
+    {
+        if (LiveBattle.EndPk(sessionId) && !battleFinished)
+            FinishBattle(winnerCamp, false);
+    }
+
     public void Victory(ECampType winnerCamp)
     {
-        if (battleFinished)
-        {
-            return;
-        }
+        if (battleFinished || LiveBattle.IsPk) return;
+        FinishBattle(winnerCamp, true);
+    }
 
+    private void FinishBattle(ECampType winnerCamp, bool localRewards)
+    {
+        if (localRewards) LocalRounds?.Finish();
         battleFinished = true;
         battleTimeManager?.PauseTimer();
         heroReviveManager?.ClearBattle();
         BattleMoviePanel.Instance?.Close();
         BattlePanel.Instance?.StopCityHpShake();
-        BattleScoreManager.Instance.DistributeScorePool(winnerCamp);
-        BattleScoreManager.Instance.DistributeVictoryPoints(winnerCamp);
+        if (localRewards)
+        {
+            BattleScoreManager.Instance.DistributeScorePool(winnerCamp);
+            BattleScoreManager.Instance.DistributeVictoryPoints(winnerCamp);
+        }
         BattleResultPanel.Instance?.ShowResult(winnerCamp);
         BattleFinishedFunction?.Invoke(winnerCamp);
     }
 
     private void OnBattleTimeReached()
     {
-        if (battleFinished)
+        if (battleFinished || LiveBattle.IsPk)
         {
             return;
         }
@@ -284,7 +326,7 @@ public class BattleEngine : MonoSingleton<BattleEngine>
 
     public void JudgeBattleResult()
     {
-        if (battleFinished)
+        if (battleFinished || LiveBattle.IsPk)
         {
             return;
         }
@@ -754,5 +796,93 @@ public class BattleEngine : MonoSingleton<BattleEngine>
         }
 
         return true;
+    }
+}
+
+/// <summary>只暂存开局前或结算驻留时新收的普通场出兵。战场内已部分生成的旧请求仍随清场取消。</summary>
+internal sealed class LiveBattleLifecycle
+{
+    private const int MaxWaiting = 4096;
+    private double _nextExpiry = double.PositiveInfinity;
+    private readonly Queue<(double Deadline, Action<bool> Resume)> _waiting =
+        new Queue<(double Deadline, Action<bool> Resume)>();
+    private Func<bool> _restartSession;
+    public string SessionId { get; private set; }
+    public bool IsPk => SessionId != null;
+
+    /// <summary>仅保留原场次已点击的再次开局。由 StartBattle 在每次尝试时核对直播就绪。</summary>
+    public void RequestLocalRestart(Func<bool> sameSession)
+    {
+        if (!IsPk) _restartSession = sameSession;
+    }
+
+    public bool ShouldStart
+    {
+        get
+        {
+            if (_restartSession?.Invoke() == false) _restartSession = null;
+            return IsPk || _restartSession != null;
+        }
+    }
+
+    public bool BeginPk(string sessionId)
+    {
+        if (string.IsNullOrEmpty(sessionId) || SessionId == sessionId) return false;
+        SessionId = sessionId;
+        CancelWaiting();
+        return true;
+    }
+
+    public bool EndPk(string sessionId)
+    {
+        if (!IsPk || SessionId != sessionId) return false;
+        SessionId = null;
+        return true;
+    }
+
+    public bool WaitForLocalRound(Action<bool> resume, double now)
+    {
+        if (IsPk || _waiting.Count >= MaxWaiting) return false;
+        double deadline = now + LocalGiftRounds.WaitSeconds;
+        _waiting.Enqueue((deadline, resume));
+        _nextExpiry = Math.Min(_nextExpiry, deadline);
+        return true;
+    }
+
+    public int ExpireWaiting(double now)
+    {
+        if (now < _nextExpiry) return 0;
+        // 重连暂存的旧包可能晚于新包入队，不能仅凭队首判断所有礼物都未到期。
+        _nextExpiry = double.PositiveInfinity;
+        int expired = 0;
+        for (int remaining = _waiting.Count; remaining > 0; --remaining)
+        {
+            var item = _waiting.Dequeue();
+            if (item.Deadline <= now)
+            {
+                item.Resume(false);
+                expired++;
+            }
+            else
+            {
+                _waiting.Enqueue(item);
+                _nextExpiry = Math.Min(_nextExpiry, item.Deadline);
+            }
+        }
+        return expired;
+    }
+
+    public void StartRound()
+    {
+        _restartSession = null;
+        _nextExpiry = double.PositiveInfinity;
+        while (_waiting.Count > 0) _waiting.Dequeue().Resume(!IsPk);
+    }
+
+    public void CancelWaiting()
+    {
+        _restartSession = null;
+        _nextExpiry = double.PositiveInfinity;
+        while (_waiting.Count > 0) _waiting.Dequeue().Resume(false);
     }
 }

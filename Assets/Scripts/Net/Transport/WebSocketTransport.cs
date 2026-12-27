@@ -97,6 +97,7 @@ namespace WorldIsMine.Net.Transport
             if (State != TransportState.Connected || ws == null || ws.State != WebSocketState.Open)
                 throw new InvalidOperationException("Transport is not connected.");
 
+            PacketCodec.ValidateClientRequest(body);
             await _sendLock.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
@@ -182,7 +183,7 @@ namespace WorldIsMine.Net.Transport
                         return;
 
                     WebSocketReceiveResult result = await ws.ReceiveAsync(
-                            new ArraySegment<byte>(chunk),
+                            new ArraySegment<byte>(chunk, 0, Math.Min(chunk.Length, _reader.RemainingCapacity)),
                             cancellationToken)
                         .ConfigureAwait(false);
                     if (result.MessageType == WebSocketMessageType.Close)

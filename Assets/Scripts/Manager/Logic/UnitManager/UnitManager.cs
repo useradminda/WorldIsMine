@@ -25,6 +25,7 @@ public class UnitManager : Singleton<UnitManager>, IManager
 
     private static readonly Vector3 WallSize = new Vector3(BattleDefine.AreaTotalWith * 2, 1f, 1f);
 
+    /// <summary>保留未生成的单位数量，直播送礼还需在整批完成时通知履约层。</summary>
     private class UnitSpawnRequest
     {
         public int CfgId;
@@ -36,6 +37,11 @@ public class UnitManager : Singleton<UnitManager>, IManager
         public List<Vector3> SpawnPoints;
         public BattlePlayer OwnerPlayer;
         public long SoldierHudGroupId;
+        public Func<bool> Valid;
+        public Func<bool> Paused;
+        public Action<bool> Completed;
+        public int BatchLimit;
+        public int EmptyAttempts;
     }
 
     public void ManagerInit()
@@ -114,7 +120,8 @@ public class UnitManager : Singleton<UnitManager>, IManager
 
     /// <summary>把当前放不下的士兵按个数排进队列，并带上这批礼物的血条组编号。</summary>
     public void EnqueueSpawn(int cfgId, ECampType campType, int count, bool isReinforcement = false,
-        bool hasSpawnPoint = false, Vector3 spawnPoint = default(Vector3), Vector3 spawnForward = default(Vector3), List<Vector3> spawnPoints = null, BattlePlayer ownerPlayer = null, long soldierHudGroupId = 0)
+        bool hasSpawnPoint = false, Vector3 spawnPoint = default(Vector3), Vector3 spawnForward = default(Vector3), List<Vector3> spawnPoints = null, BattlePlayer ownerPlayer = null, long soldierHudGroupId = 0,
+        Func<bool> valid = null, Action<bool> completed = null, int batchLimit = int.MaxValue, Func<bool> paused = null)
     {
         if (count <= 0)
         {
@@ -131,7 +138,11 @@ public class UnitManager : Singleton<UnitManager>, IManager
             SpawnForward = spawnForward,
             SpawnPoints = spawnPoints,
             OwnerPlayer = ownerPlayer,
-            SoldierHudGroupId = soldierHudGroupId
+            SoldierHudGroupId = soldierHudGroupId,
+            Valid = valid,
+            Paused = paused,
+            Completed = completed,
+            BatchLimit = Math.Max(1, batchLimit)
         });
         BattlePanel.Instance?.RefreshWaitingSoldierCount();
     }
@@ -185,6 +196,7 @@ public class UnitManager : Singleton<UnitManager>, IManager
         WallDestroyed?.Invoke(campType);
     }
 
+    /// <summary>按场上剩余容量分批创建单位。直播请求失效或创建异常后不得重放已生成的部分。</summary>
     private void ProcessWaitingRequests(ECampType campType)
     {
         if (spawnHandler == null)
@@ -199,28 +211,37 @@ public class UnitManager : Singleton<UnitManager>, IManager
         }
 
         UnitSpawnRequest request = queue.Peek();
-        int creatableCount = UnitFactory.GetCreatableUnitCount(request.CfgId, campType, request.Count, request.IsReinforcement);
-        if (creatableCount <= 0)
+        if (request.Valid?.Invoke() == false)
         {
-            UnitSpawnRequest heroRequest = TakeFirstCreatableHeroRequest(queue, campType);
-            if (heroRequest != null)
-            {
-                spawnHandler(heroRequest.CfgId, campType, heroRequest.Count, heroRequest.IsReinforcement,
-                    heroRequest.HasSpawnPoint, heroRequest.SpawnPoint, heroRequest.SpawnForward, heroRequest.SpawnPoints, heroRequest.OwnerPlayer, heroRequest.SoldierHudGroupId);
-                BattlePanel.Instance?.RefreshWaitingSoldierCount();
-            }
+            queue.Dequeue().Completed?.Invoke(false);
+            BattlePanel.Instance?.RefreshWaitingSoldierCount();
             return;
+        }
+        // 暂停只保留尚未生成的余量，不回调成功或失败。失效判断始终优先。
+        if (request.Paused?.Invoke() == true) return;
+        int creatableCount = UnitFactory.GetCreatableUnitCount(request.CfgId, campType,
+            Math.Min(request.Count, request.BatchLimit), request.IsReinforcement);
+        // 英雄可以绕过人口已满的队首。取出的请求与队首共用数量扣减和异常处理。
+        bool bypass = creatableCount <= 0;
+        if (bypass)
+        {
+            request = TakeFirstCreatableHeroRequest(queue, campType);
+            if (request == null) return;
+            creatableCount = Math.Min(request.Count, request.BatchLimit);
         }
 
         List<Vector3> spawnPoints = TakeSpawnPoints(request, creatableCount);
         int spawnCount = spawnPoints != null && !ReferenceEquals(spawnPoints, request.SpawnPoints)
             ? spawnPoints.Count
             : creatableCount;
-        int createdCount = spawnHandler(request.CfgId, campType, spawnCount, request.IsReinforcement,
-            request.HasSpawnPoint, request.SpawnPoint, request.SpawnForward, spawnPoints, request.OwnerPlayer, request.SoldierHudGroupId);
-        if (createdCount <= 0)
+        int createdCount = SpawnWaiting(request, campType, spawnCount, spawnPoints);
+        // 明确生成零个时允许后续两帧再试。撤权、异常或数量不可信时不重播。
+        if (createdCount < 0 || createdCount > spawnCount ||
+            (createdCount == 0 && request.Completed != null && ++request.EmptyAttempts >= 3))
         {
-            ReturnSpawnPoints(request, spawnPoints);
+            if (!bypass) queue.Dequeue();
+            request.Completed?.Invoke(false);
+            BattlePanel.Instance?.RefreshWaitingSoldierCount();
             return;
         }
 
@@ -230,12 +251,32 @@ public class UnitManager : Singleton<UnitManager>, IManager
         }
 
         request.Count -= createdCount;
+        if (createdCount > 0) request.EmptyAttempts = 0;
         if (request.Count <= 0)
         {
-            queue.Dequeue();
+            if (!bypass) queue.Dequeue();
+            request.Completed?.Invoke(true);
         }
+        else if (bypass)
+            queue.Enqueue(request);
 
         BattlePanel.Instance?.RefreshWaitingSoldierCount();
+    }
+
+    /// <summary>仅隔离有完成回调的直播出兵异常，避免同一礼物在后续帧反复执行。</summary>
+    private int SpawnWaiting(UnitSpawnRequest request, ECampType camp, int count, List<Vector3> points)
+    {
+        if (request.Valid?.Invoke() == false) return -1;
+        try
+        {
+            return spawnHandler(request.CfgId, camp, count, request.IsReinforcement, request.HasSpawnPoint,
+                request.SpawnPoint, request.SpawnForward, points, request.OwnerPlayer, request.SoldierHudGroupId);
+        }
+        catch (Exception error) when (request.Completed != null)
+        {
+            Debug.LogException(error);
+            return -1;
+        }
     }
 
     /// <summary>从排队请求里取出这一次要出生的坐标，剩下的继续留在请求上。</summary>
@@ -275,7 +316,8 @@ public class UnitManager : Singleton<UnitManager>, IManager
         for (int i = 0; i < requestCount; i++)
         {
             UnitSpawnRequest request = queue.Dequeue();
-            if (heroRequest == null && UnitFactory.IsHero(request.CfgId) && UnitFactory.CanCreateUnitGroup(request.CfgId, campType, request.Count, request.IsReinforcement))
+            if (heroRequest == null && request.Paused?.Invoke() != true && UnitFactory.IsHero(request.CfgId) &&
+                UnitFactory.CanCreateUnitGroup(request.CfgId, campType, request.Count, request.IsReinforcement))
             {
                 heroRequest = request;
                 continue;
@@ -357,9 +399,10 @@ public class UnitManager : Singleton<UnitManager>, IManager
         return campType == ECampType.Red ? redUnitList : blueUnitList;
     }
 
+    /// <summary>清场时取消尚未完整落地的礼物，不在下一场继续出兵。</summary>
     public void ClearWaiting()
     {
-        redWaitingRequests.Clear();
-        blueWaitingRequests.Clear();
+        while (redWaitingRequests.Count > 0) redWaitingRequests.Dequeue().Completed?.Invoke(false);
+        while (blueWaitingRequests.Count > 0) blueWaitingRequests.Dequeue().Completed?.Invoke(false);
     }
 }

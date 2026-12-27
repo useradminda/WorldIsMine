@@ -82,6 +82,8 @@ message SyncCommand {
   PKSessionStatus status = 14;
   string reason = 15;
   int64 score_delta = 16;
+  // 同局断线期间尚未送达的出兵事件。仅补交业务，不推进序号或重复应用计分和增益。
+  bool delivery_only = 17;
 
   oneof payload {
     GiftSyncPayload gift = 20;

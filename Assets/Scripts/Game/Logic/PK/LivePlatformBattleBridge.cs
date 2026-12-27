@@ -20,6 +20,7 @@ namespace WorldIsMine.Game.PK
             if (GetComponent<PkBattleNetworkAdapter>() == null)
                 gameObject.AddComponent<PkBattleNetworkAdapter>();
             LivePlatform.Present = Present;
+            LivePlatform.FinishPresentation = FinishPresentation;
             CreateStatusBar();
         }
 
@@ -67,16 +68,24 @@ namespace WorldIsMine.Game.PK
         }
 
         /// <summary>现有聊天面板未就绪时保留待显示状态，禁止提前确认履约。</summary>
-        private static bool Present(LiveInteraction message)
+        private bool Present(LiveInteraction message)
         {
             var chat = BattleChatSendGiftPanel.Instance;
             return chat != null && chat.isActiveAndEnabled && chat.TryShowLive(message);
         }
 
-        /// <summary>场景销毁后释放本场视图引用。</summary>
+        /// <summary>等布局、遮罩和渲染完成再逐条确认，不把临时隐藏的消息当作已经展示。</summary>
+        private bool FinishPresentation(InteractionKind kind, string id)
+        {
+            var chat = BattleChatSendGiftPanel.Instance;
+            return chat != null && chat.FinishLive(kind, id);
+        }
+
+        /// <summary>只解绑当前实例的委托，旧场景晚销毁时保留新场景已经注册的视图。</summary>
         private void OnDestroy()
         {
             if (LivePlatform.Present == Present) LivePlatform.Present = null;
+            if (LivePlatform.FinishPresentation == FinishPresentation) LivePlatform.FinishPresentation = null;
             if (_font != null) Destroy(_font);
         }
     }

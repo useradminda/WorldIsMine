@@ -43,6 +43,14 @@ namespace WorldIsMine.Net.Runtime
         private CancellationToken _sessionLifetime;
         private readonly HashSet<string> _localGiftIds = new HashSet<string>(StringComparer.Ordinal);
         private readonly Queue<string> _localGiftOrder = new Queue<string>();
+        // 单次重绑最多补交 2048 条离线出兵和 128 条乱序指令，另留空间接收切场期间的新礼物。
+        private const int AdapterGiftLimit = 4096;
+        private readonly Queue<(LivePlayerGiftNotify Local, SyncCommand Pk, LocalGiftRounds.Receipt Receipt)> _waitingForAdapter =
+            new Queue<(LivePlayerGiftNotify, SyncCommand, LocalGiftRounds.Receipt)>();
+        private Func<GameGiftConfig, bool> _validateGiftAssets;
+        private AnchorSessionStartResult _validatedGifts;
+        private AnchorSessionStartResult _dispatchedConfiguration;
+        private bool _adapterOverflow;
 
         public static NetworkRuntime Instance { get; private set; }
         public NetworkClient Client { get; private set; }
@@ -52,7 +60,18 @@ namespace WorldIsMine.Net.Runtime
         public AnchorSessionStartResult LastStartResult => Client?.LastStartResult;
         public bool ReadyForPlatformPush => Client?.IsGameConfigReady == true;
         public bool IsAnchorSessionReady => ReadyForPlatformPush &&
+            (!Platform.LivePlatform.Required || ReferenceEquals(_validatedGifts, LastStartResult)) &&
             (testMode || ReferenceEquals(_platformReadySession, LastStartResult));
+
+        /// <summary>保留同一直播场次的操作意图。短暂断线和换票不改变身份，换房、顶号或销毁后失效。</summary>
+        public Func<bool> CaptureLiveSession()
+        {
+            var identity = _liveIdentity;
+            return () => this != null && Instance == this && identity != null &&
+                ReferenceEquals(identity, _liveIdentity) && !_sessionLifetime.IsCancellationRequested &&
+                LastStartResult?.TerminationMessage == null;
+        }
+
         public bool TestMode => testMode;
         public string TestIdentityPath => ResolveTestIdentityPath();
         public bool PkProtocolDetailsEnabled
@@ -69,9 +88,21 @@ namespace WorldIsMine.Net.Runtime
         public event Action<LivePlayerEnterNotify> PlayerEntered;
         public event Action<LivePlayerLeaveNotify> PlayerLeft;
         public event Action<LivePlayerCampSelectedNotify> PlayerCampSelected;
-        public event Action<LivePlayerGiftNotify> PlayerGifted;
-        /// <summary>仅在本房间的服务器礼物处理完成后发出，参数为平台消息号、昵称、游戏礼物编号和数量。</summary>
+        public event Action<ClientBindResponse> PlayerCampsRestored;
+        public event Action<LivePlayerGiftNotify, LocalGiftRounds.Receipt> PlayerGifted;
+        /// <summary>只有业务处理完成才交给展示层。正式模式传已核准的 Unity 展示编号。</summary>
         public event Action<string, string, string, int> GiftConfirmed;
+        public event Action<string> GiftRejected;
+        public Func<GameGiftConfig, bool> ValidateGiftAssets
+        {
+            get => _validateGiftAssets;
+            set
+            {
+                _validateGiftAssets = value;
+                _validatedGifts = null;
+            }
+        }
+        private bool GiftAdapterAttached => ValidateGiftAssets != null && PlayerGifted != null && PkSyncReceived != null;
         public event Action<LiveClientTestResponse> LiveTestResponseReceived;
         public event Action<S2CEquipmentQueryResponse> EquipmentQueryResponseReceived;
         public event Action<S2CEquipmentCreateResponse> EquipmentCreateResponseReceived;
@@ -79,6 +110,59 @@ namespace WorldIsMine.Net.Runtime
         public event Action<S2CEquipmentEquipResponse> EquipmentEquipResponseReceived;
         public event Action<S2CEquipmentUnequipResponse> EquipmentUnequipResponseReceived;
         public event Action<S2CEquipmentChangedNotify> EquipmentChanged;
+
+        /// <summary>每次重绑或重挂战斗适配器均重验资源。仅适配器尚未接入时允许短暂等待。</summary>
+        internal bool TryValidateLiveGifts()
+        {
+            if (!GiftAdapterAttached) return false;
+            var session = LastStartResult;
+            if (session?.Success != true) return false;
+            if (ReferenceEquals(_validatedGifts, session)) return true;
+            var config = Client.CurrentGameConfig;
+            int enabled = 0;
+            foreach (var gift in config.Gifts)
+            {
+                if (gift.DisplayId == 0) continue;
+                if (ValidateGiftAssets?.Invoke(gift) != true)
+                    throw new InvalidDataException($"礼物资源未就绪，编号 {gift.Id}。");
+                enabled++;
+            }
+            if (enabled == 0) throw new InvalidDataException("没有已核准的礼物映射。");
+            _validatedGifts = session;
+            return true;
+        }
+
+        /// <summary>出兵由战斗层回报最终结果。换场后忽略旧队列回调，PK 对方可出兵但不向平台履约。</summary>
+        public void DeliverLiveGift(string sourceRoom, string eventId, string nickname, string giftId, int count,
+            GiftTroopSpawnData spawn, Action<GameGiftConfig, Func<bool>, Action<bool>> create)
+        {
+            var identity = _liveIdentity;
+            if (!IsCurrentGift(identity?.RoomId) || string.IsNullOrWhiteSpace(eventId)) return;
+            var rule = int.TryParse(giftId, out int id) ? Client.FindGift(id) : null;
+            bool completed = false;
+            // 断线保留同场等待队列，换场或终止后不再生成旧场士兵。
+            bool Current() => ReferenceEquals(identity, _liveIdentity) && IsCurrentGift(identity.RoomId);
+            // 主播只能确认本房间的礼物。
+            void Finish(bool success)
+            {
+                if (completed || !ReferenceEquals(identity, _liveIdentity) || !IsCurrentGift(sourceRoom)) return;
+                completed = true;
+                if (success) ConfirmGift(sourceRoom, eventId, nickname, rule.DisplayId.ToString(), count);
+                else GiftRejected?.Invoke(eventId);
+            }
+            try
+            {
+                if (!GameConfigValidator.MatchesDelivery(rule, count, spawn) || ValidateGiftAssets?.Invoke(rule) != true)
+                    Finish(false);
+                else if (spawn == null) Finish(true);
+                else create(rule, Current, Finish);
+            }
+            catch (Exception error)
+            {
+                Finish(false);
+                Debug.LogException(error);
+            }
+        }
 
         /// <summary>平台完成必需消息类型的订阅后开放操作。重绑必须重新确认。</summary>
         public void SetPlatformReady(bool ready)
@@ -105,7 +189,17 @@ namespace WorldIsMine.Net.Runtime
             Client.Error += exception => Debug.LogException(exception);
             Client.TransportStateChanged +=
                 state => Debug.Log($"[Net][State] Transport: {state}");
-            Client.GameConfigLoaded += version => Debug.Log($"[Net] 游戏配置已校验，版本 {version}。");
+            Client.GameConfigLoaded += version =>
+            {
+                // 开推许可之前的恢复快照已经过主线程。分帧派发时不能只看接收线程的就绪标志。
+                _dispatchedConfiguration = LastStartResult;
+                Debug.Log($"[Net] 游戏配置已校验，版本 {version}。");
+            };
+            Client.Bind.BindCompleted += response =>
+            {
+                if (response.Accepted && ReferenceEquals(LastStartResult?.Bind, response))
+                    PlayerCampsRestored?.Invoke(response);
+            };
             Client.SessionTerminated += result =>
             {
                 SetPlatformReady(false);
@@ -124,6 +218,11 @@ namespace WorldIsMine.Net.Runtime
             Client.Pk.NoActiveSession += () => NoActivePkSession?.Invoke();
             Client.Pk.BattleEnded += OnPkBattleEnded;
             Client.Pk.SyncCommandReceived += OnPkSyncCommand;
+            Client.Pk.TroopsAwaitingRecovery += command =>
+            {
+                if (Platform.LivePlatform.Required && IsCurrentGift(_liveIdentity?.RoomId))
+                    EnqueueWaitingGift(null, command);
+            };
             Client.Pk.CommandAcknowledged += ack =>
             {
                 if (logPkProtocolDetails || !ack.Accepted)
@@ -132,7 +231,7 @@ namespace WorldIsMine.Net.Runtime
             Client.Player.PlayerEntered += OnPlayerEntered;
             Client.Player.PlayerLeft += OnPlayerLeft;
             Client.Player.PlayerCampSelected += OnPlayerCampSelected;
-            Client.Player.PlayerGifted += OnPlayerGifted;
+            Client.Player.GiftReceived += OnPlayerGifted;
             Client.LiveTest.ResponseReceived += OnLiveTestResponse;
             Client.Equipment.QueryResponseReceived += OnEquipmentQueryResponse;
             Client.Equipment.CreateResponseReceived += OnEquipmentCreateResponse;
@@ -178,9 +277,64 @@ namespace WorldIsMine.Net.Runtime
                 await StartConfiguredSessionAsync();
         }
 
+        /// <summary>网络事件始终照常分发。场景恢复后按新快照核对暂存的礼物，不阻塞撤权和换房。</summary>
         private void Update()
         {
             _mainThread?.Drain();
+            if (_waitingForAdapter.Count == 0) return;
+            if (_sessionLifetime.IsCancellationRequested || LastStartResult?.TerminationMessage != null)
+            {
+                _waitingForAdapter.Clear();
+                return;
+            }
+            var binding = LastStartResult;
+            if (!ReadyForPlatformPush || !GiftAdapterAttached || !ReferenceEquals(_validatedGifts, binding) ||
+                !ReferenceEquals(_dispatchedConfiguration, binding))
+                return;
+            // 正式连接的开推许可已经覆盖查局屏障。主服关闭 PK 时不会另发无局通知。
+            var current = Client.Pk.CurrentSession;
+            // 断线会先撤销许可、再清空快照。两次读取之间若发生断线，保留队列等下一次查局。
+            if (!ReadyForPlatformPush || !ReferenceEquals(binding, LastStartResult)) return;
+            // 和主线程网络派发采用相同的单帧上限，避免一次处理完整的断线积压。
+            int remaining = Math.Min(_waitingForAdapter.Count, 256);
+            while (remaining-- > 0 && GiftAdapterAttached && _waitingForAdapter.Count > 0)
+            {
+                var (local, pk, receipt) = _waitingForAdapter.Dequeue();
+                if (local != null)
+                {
+                    if (current?.Status != PKSessionStatus.Running) OnPlayerGifted(local, receipt);
+                    else if (local.TroopSpawn != null && RememberLocalGift(local.EventId))
+                        GiftRejected?.Invoke(local.EventId);
+                }
+                else if (current?.Status == PKSessionStatus.Running && current.SessionId == pk.SessionId)
+                    OnPkSyncCommand(pk);
+            }
+            _adapterOverflow = false;
+        }
+
+        /// <summary>适配器暂时卸载时先保留原事件，恢复后再由普通场或当前 PK 局去重。禁止跨场补发。</summary>
+        private bool WaitForGiftAdapter(LivePlayerGiftNotify local, SyncCommand pk,
+            LocalGiftRounds.Receipt receipt = default)
+        {
+            // 同场重绑时普通礼物可能早于无局通知，先保留到查局许可到达，不提前占去重编号。
+            if (!Platform.LivePlatform.Required || (GiftAdapterAttached && (pk is { DeliveryOnly: false } ||
+                (ReadyForPlatformPush && ReferenceEquals(_dispatchedConfiguration, LastStartResult)))))
+                return false;
+            EnqueueWaitingGift(local, pk, receipt);
+            return true;
+        }
+
+        private void EnqueueWaitingGift(LivePlayerGiftNotify local, SyncCommand pk,
+            LocalGiftRounds.Receipt receipt = default)
+        {
+            if (_waitingForAdapter.Count >= AdapterGiftLimit)
+            {
+                if (!_adapterOverflow) Debug.LogError("[DY] 战斗适配器暂存队列已满，请核对未交付的礼物。");
+                _adapterOverflow = true;
+                return;
+            }
+            if (pk != null && !pk.DeliveryOnly) pk = PkService.TroopsOnly(pk);
+            _waitingForAdapter.Enqueue((local, pk, receipt));
         }
 
         public Task<AnchorSessionStartResult> StartConfiguredSessionAsync()
@@ -405,6 +559,9 @@ namespace WorldIsMine.Net.Runtime
                 _previousBinding = null;
                 _localGiftIds.Clear();
                 _localGiftOrder.Clear();
+                _waitingForAdapter.Clear();
+                _adapterOverflow = false;
+                _validatedGifts = null;
                 // 队列中只保存主播和房间标识，不能引用持有登录票据的原对象。
                 var identity = new BindOptions
                 {
@@ -423,12 +580,12 @@ namespace WorldIsMine.Net.Runtime
         /// <summary>撤权、换场、换房后排队中的旧礼物不可用于出兵或履约。</summary>
         private bool IsCurrentGift(string roomId) =>
             ReferenceEquals(_liveIdentity, _dispatchedIdentity) &&
-            CanConfirmGift(_dispatchedIdentity, LastStartResult ?? _previousBinding, _sessionLifetime, roomId);
+            CanConfirmGift(_dispatchedIdentity, LastStartResult, _sessionLifetime, roomId, _previousBinding);
 
         /// <summary>对局同步包含双方礼物。先校验本端的会话，履约时再核对送礼来源房间。</summary>
         private void OnPkSyncCommand(SyncCommand command)
         {
-            if (command?.Gift != null && !IsCurrentGift(_liveIdentity?.RoomId))
+            if (command?.Gift != null && (!IsCurrentGift(_liveIdentity?.RoomId) || WaitForGiftAdapter(null, command)))
                 return;
             if (logPkProtocolDetails &&
                 command?.PayloadCase == SyncCommand.PayloadOneofCase.Gift)
@@ -484,7 +641,7 @@ namespace WorldIsMine.Net.Runtime
                     $"比分={end.ScoreA}:{end.ScoreB} 原因={reason}");
             }
             PkSyncReceived?.Invoke(command);
-            if (command?.Gift != null)
+            if (!Platform.LivePlatform.Required && command?.Gift != null)
             {
                 GiftSyncPayload gift = command.Gift;
                 ConfirmGift(gift.SourceRoomId, command.EventId, gift.ViewerName, gift.GiftId, gift.GiftCount);
@@ -499,10 +656,16 @@ namespace WorldIsMine.Net.Runtime
             GiftConfirmed?.Invoke(eventId, nickname, giftId, count);
         }
 
-        /// <summary>普通断线保留已通过配置校验并入队的礼物。换房、撤权、顶号后禁止使用旧身份履约。</summary>
+        /// <summary>重绑与已入队礼物共用临时错误清单。未识别的拒绝不能沿用旧身份。</summary>
+        public static bool CanRetryBind(string reason) =>
+            reason is "auth_ticket_expired" or "room_closing" or "anchor_bind_failed" or "server_unavailable";
+
+        /// <summary>同场断线、换票及临时拒绝保留已入队礼物。换房、撤权、顶号后禁止使用旧身份履约。</summary>
         public static bool CanConfirmGift(BindOptions identity, AnchorSessionStartResult session,
-            CancellationToken lifetime, string sourceRoomId)
+            CancellationToken lifetime, string sourceRoomId, AnchorSessionStartResult previousBinding = null)
         {
+            if (session == null || (!session.Success && CanRetryBind(session.Reason)))
+                session = previousBinding;
             if (lifetime.IsCancellationRequested || identity == null || session?.Success != true ||
                 string.IsNullOrWhiteSpace(sourceRoomId))
                 return false;
@@ -678,18 +841,29 @@ namespace WorldIsMine.Net.Runtime
             PlayerCampSelected?.Invoke(notify);
         }
 
-        private void OnPlayerGifted(LivePlayerGiftNotify notify)
+        /// <summary>已交付或已明确过期的普通场出兵按原事件号去重。临时等待时不提前占用编号。</summary>
+        private bool RememberLocalGift(string eventId)
         {
-            if (!IsCurrentGift(notify.RoomId))
-                return;
-            // 非 PK 出兵没有 PK 的同步序号。按主服事件号跨重连去重，不能被 SDK 的先行展示拦截。
-            if (!string.IsNullOrWhiteSpace(notify.EventId))
+            if (string.IsNullOrWhiteSpace(eventId)) return true;
+            if (!_localGiftIds.Add(eventId)) return false;
+            _localGiftOrder.Enqueue(eventId);
+            if (_localGiftOrder.Count > 16384)
+                _localGiftIds.Remove(_localGiftOrder.Dequeue());
+            return true;
+        }
+
+        private void OnPlayerGifted(LivePlayerGiftNotify notify, LocalGiftRounds.Receipt receipt)
+        {
+            if (!IsCurrentGift(notify.RoomId) || _localGiftIds.Contains(notify.EventId)) return;
+            if (Platform.LivePlatform.Required && notify.TroopSpawn != null &&
+                !Client.Player.LocalRounds.CanDeliver(receipt, LocalGiftRounds.Now))
             {
-                if (!_localGiftIds.Add(notify.EventId)) return;
-                _localGiftOrder.Enqueue(notify.EventId);
-                if (_localGiftOrder.Count > 16384)
-                    _localGiftIds.Remove(_localGiftOrder.Dequeue());
+                RememberLocalGift(notify.EventId);
+                Debug.LogWarning($"[DY] 普通局已切换或等待超时，礼物 {notify.EventId} 未出兵。");
+                GiftRejected?.Invoke(notify.EventId);
+                return;
             }
+            if (WaitForGiftAdapter(notify, null, receipt) || !RememberLocalGift(notify.EventId)) return;
             if (logPlayerProtocolDetails)
             {
                 Debug.Log(
@@ -715,8 +889,9 @@ namespace WorldIsMine.Net.Runtime
                         $"TroopCount={troopSpawn.TroopCount}, EventId={notify.EventId}");
                 }
             }
-            PlayerGifted?.Invoke(notify);
-            ConfirmGift(notify.RoomId, notify.EventId, string.Empty, notify.GiftId, notify.GiftCount);
+            PlayerGifted?.Invoke(notify, receipt);
+            if (!Platform.LivePlatform.Required)
+                ConfirmGift(notify.RoomId, notify.EventId, string.Empty, notify.GiftId, notify.GiftCount);
         }
 
         private void OnLiveTestResponse(LiveClientTestResponse response)

@@ -10,8 +10,13 @@ public class BattleChatSendGiftPanel : MonoBehaviour
     [SerializeField] private Transform chatGiftRoot;
 
     private bool nextSimulateUseRed = true;
-    private readonly Queue<BattleChatSendGiftItem> liveItems = new Queue<BattleChatSendGiftItem>();
+    private readonly Queue<(string GiftId, BattleChatSendGiftItem Item)> liveItems =
+        new Queue<(string, BattleChatSendGiftItem)>();
+    private readonly Stack<BattleChatSendGiftItem> spareItems = new Stack<BattleChatSendGiftItem>();
+    private readonly Dictionary<(InteractionKind, string), BattleChatSendGiftItem> frameItems =
+        new Dictionary<(InteractionKind, string), BattleChatSendGiftItem>();
 
+    /// <summary>注册当前战斗的聊天面板。</summary>
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -23,6 +28,7 @@ public class BattleChatSendGiftPanel : MonoBehaviour
         Instance = this;
     }
 
+    /// <summary>仅清除当前场景自己的面板引用。</summary>
     private void OnDestroy()
     {
         if (Instance == this)
@@ -31,6 +37,7 @@ public class BattleChatSendGiftPanel : MonoBehaviour
         }
     }
 
+    /// <summary>交替为双方模拟送礼，供本地演示使用。</summary>
     public void SimulateSendGift(int giftCfgId)
     {
         ECampType campType = nextSimulateUseRed ? ECampType.Red : ECampType.Blue;
@@ -59,12 +66,28 @@ public class BattleChatSendGiftPanel : MonoBehaviour
         CreateChatItem().SetComment(playerName, comment);
     }
 
-    /// <summary>复用现有聊天面板呈现真实互动，避免重复触发模拟入账和刷兵。</summary>
+    /// <summary>滚动查看历史时暂停追加，已完成礼物大量积压才恢复到底部。仅分配视口内完整的行。</summary>
     public bool TryShowLive(LiveInteraction message)
     {
-        if (chatGiftRoot == null || chatGiftItemPrefab == null || !chatGiftRoot.gameObject.activeInHierarchy)
+        if (!(chatGiftRoot is RectTransform content) || !content.gameObject.activeInHierarchy ||
+            !(content.parent is RectTransform viewport) || chatGiftItemPrefab == null ||
+            !(chatGiftItemPrefab.transform is RectTransform template))
             return false;
-        BattleChatSendGiftItem item = liveItems.Count >= 24 ? liveItems.Dequeue() : null;
+        float height = template.rect.height;
+        if (height <= 0 || (frameItems.Count + 1) * height > viewport.rect.height)
+            return false;
+        if (Mathf.Abs(content.anchoredPosition.y) > 0.5f)
+        {
+            if (!message.ReturnToLatest) return false;
+            // 内容和视口均按底边对齐。拖动或惯性导致再次离开视口时，由帧末检测决定重试。
+            content.anchoredPosition = new Vector2(content.anchoredPosition.x, 0);
+        }
+
+        // 核实前独占该节点，已进入本帧的行不能被后面的消息覆盖。
+        BattleChatSendGiftItem item = message.CorrectsGift ? TakePreviousGift(message.Id) : null;
+        if (item == null)
+            item = spareItems.Count > 0 ? spareItems.Pop() :
+                liveItems.Count + frameItems.Count >= 24 ? liveItems.Dequeue().Item : null;
         if (item == null)
             item = CreateChatItem();
         else
@@ -72,7 +95,7 @@ public class BattleChatSendGiftPanel : MonoBehaviour
             item.transform.SetAsLastSibling();
             item.gameObject.SetActive(true);
         }
-        liveItems.Enqueue(item);
+        frameItems.Add((message.Kind, message.Id), item);
         string name = SafeText(message.Name, 30);
         switch (message.Kind)
         {
@@ -86,13 +109,44 @@ public class BattleChatSendGiftPanel : MonoBehaviour
                 if (message.GiftId > 0 && GiftCfgConfig.Ins.SearchById(message.GiftId) != null)
                     item.SetData(name, message.GiftId, message.Count);
                 else
-                    item.SetComment(name, $"送出了礼物 ×{message.Count}");
+                    item.SetGiftNotice(name, message.Count);
                 break;
             case InteractionKind.Visitor:
                 item.SetComment(name, "直播间互动");
                 break;
         }
         return true;
+    }
+
+    /// <summary>数量有变时复用原来的聊天行。已被回收的旧行按新数量重新显示。</summary>
+    private BattleChatSendGiftItem TakePreviousGift(string id)
+    {
+        BattleChatSendGiftItem found = null;
+        for (int left = liveItems.Count; left > 0; --left)
+        {
+            var row = liveItems.Dequeue();
+            if (found == null && row.GiftId == id) found = row.Item;
+            else liveItems.Enqueue(row);
+        }
+        return found;
+    }
+
+    /// <summary>帧末确认消息仍在遮罩内。隐藏或被裁掉的行回收，下次重试不会生成重复内容。</summary>
+    public bool FinishLive(InteractionKind kind, string id)
+    {
+        var key = (kind, id);
+        if (!frameItems.TryGetValue(key, out BattleChatSendGiftItem item)) return false;
+        frameItems.Remove(key);
+        if (item == null) return false;
+        if (isActiveAndEnabled && chatGiftRoot != null && item.transform.parent == chatGiftRoot &&
+            chatGiftRoot.parent is RectTransform viewport && item.IsVisibleIn(viewport))
+        {
+            liveItems.Enqueue((kind == InteractionKind.Gift ? id : null, item));
+            return true;
+        }
+        item.gameObject.SetActive(false);
+        spareItems.Push(item);
+        return false;
     }
 
     /// <summary>展示观众输入前移除换行和富文本标签起始符，不让内容改变界面布局。</summary>

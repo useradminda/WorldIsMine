@@ -2,7 +2,7 @@
   "sourceRepository": "xxp-server-dy",
   "sourceBranch": "pro_skbz",
   "sourceCommit": "90b12766b91ce6b96c72500690bfb76f1c5eae6e",
-  "sourceState": "Mixed source revisions. Unchanged inputs retain the earlier baseline. See pkUpdate, bindUpdate, forfeitUpdate, fightRankUpdate, bossSnapshotUpdate and gameConfigUpdate for updated inputs.",
+  "sourceState": "Mixed source revisions. See liveDeliveryUpdate for the current bind, game config and PK event inputs. Unchanged inputs retain their earlier baselines.",
   "sourceDirectory": "FuWuQiDuan/ClientProtocol/Protos",
   "protobufRuntime": "Google.Protobuf 3.32.0",
   "runtimeDependencies": {
@@ -10,15 +10,20 @@
   },
   "generator": "Grpc.Tools/protoc 2.71.0",
   "files": {
-    "client/game_config.proto": "B1764AA821E0C6EC86B9DD2C6F1BF30A2B34B4E06DA0CE7E1DAC4AAD0F77C8CF",
-    "client/client_base.proto": "5749FAB5B340BE0BE7B55D47AD313092C98ED74420BE9B861EED3F7ADB46B7E4",
+    "client/game_config.proto": "E1B5CFB3E5441C296FC84846C11E970CD94A7594A99DAB904EC65862FFB5705A",
+    "client/client_base.proto": "88BA67617479FB64E842E4FB0B9F8425E25AC9A784D8D5536891098900E8C10C",
     "client/pk_client.proto": "4838A51C971756539AEAAE4A7B40846891165F6EFD5557D2DA40CF61262ADB29",
     "pk/pk_common.proto": "AEF2BE8166B897AD953BE3960CFE1D8FF28D3FDE0B91034E6D67CF85820A1DA3",
-    "pk/pk_events.proto": "827467B6FBA8342F6D72176BDEC0E6EF35D17E057F9074EB341E702E807B5F71",
+    "pk/pk_events.proto": "77769D4196479CFE434CE40BBED544C044ECA5F52A9DBCAB3B1E31F5AF77FAAC",
     "player/player_equipment.proto": "5AE85E8A04A48EA28DA8E338817DDADECBE5160ED8349E6E6BE2CB026CBD9B0E",
     "player/player_equipment_api.proto": "66828ADB9FCD717AB35376B7B040402F8B7B93059E1559ED372A50CD7509669D",
     "player/player_troop.proto": "8AE10319CAE1DDE5886B936C66FE2AB6A15DFDBDFE9CEB4997FEE66D9159571C",
     "player/player_modules.proto": "55FA735BF237C628066A8FD043F9B9DAAF50243C00603DDE1B40A76D14A6F693"
+  },
+  "liveDeliveryUpdate": {
+    "sourceCommit": "1800c9f26471be4e38a38268fcabb46e900b88cd",
+    "sourceState": "服务端工作树，绑定阵营快照、配置与开推许可分离、礼物来源阵营、双端规则字段和同局断线未送达出兵。未改路由。",
+    "files": ["client/client_base.proto", "client/game_config.proto", "pk/pk_events.proto"]
   },
   "gameConfigUpdate": {
     "sourceCommit": "bc6536bcf53c15a4527bbfbbcf4eeca110c0878b",

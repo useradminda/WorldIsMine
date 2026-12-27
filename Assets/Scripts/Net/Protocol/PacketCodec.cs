@@ -14,6 +14,14 @@ namespace WorldIsMine.Net.Protocol
         public const int LengthFieldSize = 4;
         public const int FixedHeaderSize = 16;
         public const int MaxPacketSize = 2 * 1024 * 1024;
+        public const int MaxClientRequestSize = 16 * 1024;
+
+        /// <summary>上行 total_len 含固定头，不含长度字段。模拟主服下行和入站仍使用完整包上限。</summary>
+        internal static void ValidateClientRequest(byte[] body)
+        {
+            if ((body?.Length ?? 0) > MaxClientRequestSize - FixedHeaderSize)
+                throw new InvalidOperationException($"Client request exceeds {MaxClientRequestSize} bytes.");
+        }
 
         public static byte[] Encode(
             RequestCode requestCode,
@@ -76,6 +84,8 @@ namespace WorldIsMine.Net.Protocol
         private int _length;
 
         public int BufferedLength => _length;
+        // 只读到缓冲上限，避免最大包的尾部与下一包粘连时将两包之和误判为超限。
+        internal int RemainingCapacity => PacketCodec.LengthFieldSize + PacketCodec.MaxPacketSize - _length;
 
         public void Append(byte[] data, int offset, int count)
         {

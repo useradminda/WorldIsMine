@@ -46,7 +46,7 @@ namespace ClientProtocol {
             "ChJTdWJtaXRHaWZ0UmVzcG9uc2USEgoKc2Vzc2lvbl9pZBgBIAEoCRIQCghh",
             "Y2NlcHRlZBgCIAEoCBIRCglkdXBsaWNhdGUYAyABKAgSDgoGcmVhc29uGAQg",
             "ASgJEiwKCGNvbW1hbmRzGAUgAygLMhoueHhwLmNsaWVudC52MS5TeW5jQ29t",
-            "bWFuZCLBBwoLU3luY0NvbW1hbmQSEgoKc2Vzc2lvbl9pZBgBIAEoCRIWCg50",
+            "bWFuZCLYBwoLU3luY0NvbW1hbmQSEgoKc2Vzc2lvbl9pZBgBIAEoCRIWCg50",
             "YXJnZXRfcm9vbV9pZBgCIAEoCRIYChB0YXJnZXRfYW5jaG9yX2lkGAMgASgJ",
             "EhAKCGV2ZW50X2lkGAQgASgJEhAKCHNlcXVlbmNlGAUgASgDEhQKDGNvbW1h",
             "bmRfdHlwZRgGIAEoCRI2Cgxjb21tYW5kX2tpbmQYByABKA4yIC54eHAuY2xp",
@@ -55,68 +55,69 @@ namespace ClientProtocol {
             "ZGUSFgoOc291cmNlX3Jvb21faWQYCiABKAkSGAoQc291cmNlX2FuY2hvcl9p",
             "ZBgLIAEoCRIPCgdzY29yZV9hGAwgASgDEg8KB3Njb3JlX2IYDSABKAMSLgoG",
             "c3RhdHVzGA4gASgOMh4ueHhwLmNsaWVudC52MS5QS1Nlc3Npb25TdGF0dXMS",
-            "DgoGcmVhc29uGA8gASgJEhMKC3Njb3JlX2RlbHRhGBAgASgDEi4KBGdpZnQY",
-            "FCABKAsyHi54eHAuY2xpZW50LnYxLkdpZnRTeW5jUGF5bG9hZEgAEjIKBmF0",
-            "dGFjaxgVIAEoCzIgLnh4cC5jbGllbnQudjEuQXR0YWNrU3luY1BheWxvYWRI",
-            "ABI/Cg1tb25zdGVyX3NwYXduGBYgASgLMiYueHhwLmNsaWVudC52MS5Nb25z",
-            "dGVyU3Bhd25TeW5jUGF5bG9hZEgAEkEKDm1vbnN0ZXJfZGFtYWdlGBcgASgL",
-            "MicueHhwLmNsaWVudC52MS5Nb25zdGVyRGFtYWdlU3luY1BheWxvYWRIABI5",
-            "CgpidWZmX2FwcGx5GBggASgLMiMueHhwLmNsaWVudC52MS5CdWZmQXBwbHlT",
-            "eW5jUGF5bG9hZEgAEiwKA3dpbhgZIAEoCzIdLnh4cC5jbGllbnQudjEuV2lu",
-            "U3luY1BheWxvYWRIABIsCgNlbmQYGiABKAsyHS54eHAuY2xpZW50LnYxLkVu",
-            "ZFN5bmNQYXlsb2FkSAASOwoLYm9zc19hdHRhY2sYGyABKAsyJC54eHAuY2xp",
-            "ZW50LnYxLkJvc3NBdHRhY2tTeW5jUGF5bG9hZEgAEkYKEWNhbXBfYnVmZl9j",
-            "aGFuZ2VkGBwgASgLMikueHhwLmNsaWVudC52MS5DYW1wQnVmZkNoYW5nZWRT",
-            "eW5jUGF5bG9hZEgAQgkKB3BheWxvYWQinwQKD0dpZnRTeW5jUGF5bG9hZBIq",
-            "Cgtzb3VyY2Vfc2lkZRgBIAEoDjIVLnh4cC5jbGllbnQudjEuUEtTaWRlEhYK",
-            "DnNvdXJjZV9yb29tX2lkGAIgASgJEhgKEHNvdXJjZV9hbmNob3JfaWQYAyAB",
-            "KAkSEQoJdmlld2VyX2lkGAQgASgJEhMKC3ZpZXdlcl9uYW1lGAUgASgJEg8K",
-            "B2dpZnRfaWQYBiABKAkSEgoKZ2lmdF9jb3VudBgHIAEoBRISCgpnaWZ0X3Zh",
-            "bHVlGAggASgDEhEKCWFkZF9zY29yZRgJIAEoAxIPCgdzY29yZV9hGAogASgD",
-            "Eg8KB3Njb3JlX2IYCyABKAMSLgoGc3RhdHVzGAwgASgOMh4ueHhwLmNsaWVu",
-            "dC52MS5QS1Nlc3Npb25TdGF0dXMSDgoGcmVhc29uGA0gASgJEhEKCXBsYXll",
-            "cl9pZBgOIAEoBBI1Cgx0cm9vcF9zcGF3bnMYDyADKAsyHy5za2J6LnBsYXll",
-            "ci5HaWZ0VHJvb3BTcGF3bkRhdGESMwoMYnVmZl9jaGFuZ2VzGBAgAygLMh0u",
-            "eHhwLmNsaWVudC52MS5DYW1wQnVmZkNoYW5nZRI3CgpmaWdodF9yYW5rGBEg",
-            "AygLMiMueHhwLmNsaWVudC52MS5QbGF5ZXJTY29yZVJhbmtFbnRyeRIQCghw",
-            "bGF0Zm9ybRgSIAEoCRIOCgZhdmF0YXIYEyABKAkiwgIKEUF0dGFja1N5bmNQ",
+            "DgoGcmVhc29uGA8gASgJEhMKC3Njb3JlX2RlbHRhGBAgASgDEhUKDWRlbGl2",
+            "ZXJ5X29ubHkYESABKAgSLgoEZ2lmdBgUIAEoCzIeLnh4cC5jbGllbnQudjEu",
+            "R2lmdFN5bmNQYXlsb2FkSAASMgoGYXR0YWNrGBUgASgLMiAueHhwLmNsaWVu",
+            "dC52MS5BdHRhY2tTeW5jUGF5bG9hZEgAEj8KDW1vbnN0ZXJfc3Bhd24YFiAB",
+            "KAsyJi54eHAuY2xpZW50LnYxLk1vbnN0ZXJTcGF3blN5bmNQYXlsb2FkSAAS",
+            "QQoObW9uc3Rlcl9kYW1hZ2UYFyABKAsyJy54eHAuY2xpZW50LnYxLk1vbnN0",
+            "ZXJEYW1hZ2VTeW5jUGF5bG9hZEgAEjkKCmJ1ZmZfYXBwbHkYGCABKAsyIy54",
+            "eHAuY2xpZW50LnYxLkJ1ZmZBcHBseVN5bmNQYXlsb2FkSAASLAoDd2luGBkg",
+            "ASgLMh0ueHhwLmNsaWVudC52MS5XaW5TeW5jUGF5bG9hZEgAEiwKA2VuZBga",
+            "IAEoCzIdLnh4cC5jbGllbnQudjEuRW5kU3luY1BheWxvYWRIABI7Cgtib3Nz",
+            "X2F0dGFjaxgbIAEoCzIkLnh4cC5jbGllbnQudjEuQm9zc0F0dGFja1N5bmNQ",
+            "YXlsb2FkSAASRgoRY2FtcF9idWZmX2NoYW5nZWQYHCABKAsyKS54eHAuY2xp",
+            "ZW50LnYxLkNhbXBCdWZmQ2hhbmdlZFN5bmNQYXlsb2FkSABCCQoHcGF5bG9h",
+            "ZCKfBAoPR2lmdFN5bmNQYXlsb2FkEioKC3NvdXJjZV9zaWRlGAEgASgOMhUu",
+            "eHhwLmNsaWVudC52MS5QS1NpZGUSFgoOc291cmNlX3Jvb21faWQYAiABKAkS",
+            "GAoQc291cmNlX2FuY2hvcl9pZBgDIAEoCRIRCgl2aWV3ZXJfaWQYBCABKAkS",
+            "EwoLdmlld2VyX25hbWUYBSABKAkSDwoHZ2lmdF9pZBgGIAEoCRISCgpnaWZ0",
+            "X2NvdW50GAcgASgFEhIKCmdpZnRfdmFsdWUYCCABKAMSEQoJYWRkX3Njb3Jl",
+            "GAkgASgDEg8KB3Njb3JlX2EYCiABKAMSDwoHc2NvcmVfYhgLIAEoAxIuCgZz",
+            "dGF0dXMYDCABKA4yHi54eHAuY2xpZW50LnYxLlBLU2Vzc2lvblN0YXR1cxIO",
+            "CgZyZWFzb24YDSABKAkSEQoJcGxheWVyX2lkGA4gASgEEjUKDHRyb29wX3Nw",
+            "YXducxgPIAMoCzIfLnNrYnoucGxheWVyLkdpZnRUcm9vcFNwYXduRGF0YRIz",
+            "CgxidWZmX2NoYW5nZXMYECADKAsyHS54eHAuY2xpZW50LnYxLkNhbXBCdWZm",
+            "Q2hhbmdlEjcKCmZpZ2h0X3JhbmsYESADKAsyIy54eHAuY2xpZW50LnYxLlBs",
+            "YXllclNjb3JlUmFua0VudHJ5EhAKCHBsYXRmb3JtGBIgASgJEg4KBmF2YXRh",
+            "chgTIAEoCSLCAgoRQXR0YWNrU3luY1BheWxvYWQSKgoLc291cmNlX3NpZGUY",
+            "ASABKA4yFS54eHAuY2xpZW50LnYxLlBLU2lkZRIWCg5zb3VyY2Vfcm9vbV9p",
+            "ZBgCIAEoCRIYChBzb3VyY2VfYW5jaG9yX2lkGAMgASgJEhAKCHNraWxsX2lk",
+            "GAQgASgFEhMKC3NraWxsX2xldmVsGAUgASgFEg8KB2J1ZmZfaWQYBiABKAUS",
+            "EgoKYnVmZl9sZXZlbBgHIAEoBRIOCgZkYW1hZ2UYCCABKAMSEQoJYWRkX3Nj",
+            "b3JlGAkgASgDEg8KB3Njb3JlX2EYCiABKAMSDwoHc2NvcmVfYhgLIAEoAxIu",
+            "CgZzdGF0dXMYDCABKA4yHi54eHAuY2xpZW50LnYxLlBLU2Vzc2lvblN0YXR1",
+            "cxIOCgZyZWFzb24YDSABKAkiiQEKF01vbnN0ZXJTcGF3blN5bmNQYXlsb2Fk",
+            "EhIKCm1vbnN0ZXJfaWQYASABKAkSFgoObW9uc3Rlcl9tYXhfaHAYAiABKAMS",
+            "EgoKbW9uc3Rlcl9ocBgDIAEoAxIuCgZzdGF0dXMYBCABKA4yHi54eHAuY2xp",
+            "ZW50LnYxLlBLU2Vzc2lvblN0YXR1cyL4AQoYTW9uc3RlckRhbWFnZVN5bmNQ",
             "YXlsb2FkEioKC3NvdXJjZV9zaWRlGAEgASgOMhUueHhwLmNsaWVudC52MS5Q",
             "S1NpZGUSFgoOc291cmNlX3Jvb21faWQYAiABKAkSGAoQc291cmNlX2FuY2hv",
-            "cl9pZBgDIAEoCRIQCghza2lsbF9pZBgEIAEoBRITCgtza2lsbF9sZXZlbBgF",
-            "IAEoBRIPCgdidWZmX2lkGAYgASgFEhIKCmJ1ZmZfbGV2ZWwYByABKAUSDgoG",
-            "ZGFtYWdlGAggASgDEhEKCWFkZF9zY29yZRgJIAEoAxIPCgdzY29yZV9hGAog",
-            "ASgDEg8KB3Njb3JlX2IYCyABKAMSLgoGc3RhdHVzGAwgASgOMh4ueHhwLmNs",
-            "aWVudC52MS5QS1Nlc3Npb25TdGF0dXMSDgoGcmVhc29uGA0gASgJIokBChdN",
-            "b25zdGVyU3Bhd25TeW5jUGF5bG9hZBISCgptb25zdGVyX2lkGAEgASgJEhYK",
-            "Dm1vbnN0ZXJfbWF4X2hwGAIgASgDEhIKCm1vbnN0ZXJfaHAYAyABKAMSLgoG",
-            "c3RhdHVzGAQgASgOMh4ueHhwLmNsaWVudC52MS5QS1Nlc3Npb25TdGF0dXMi",
-            "+AEKGE1vbnN0ZXJEYW1hZ2VTeW5jUGF5bG9hZBIqCgtzb3VyY2Vfc2lkZRgB",
+            "cl9pZBgDIAEoCRISCgptb25zdGVyX2lkGAQgASgJEhYKDm1vbnN0ZXJfbWF4",
+            "X2hwGAUgASgDEhIKCm1vbnN0ZXJfaHAYBiABKAMSDgoGZGFtYWdlGAcgASgD",
+            "Ei4KBnN0YXR1cxgIIAEoDjIeLnh4cC5jbGllbnQudjEuUEtTZXNzaW9uU3Rh",
+            "dHVzIqkBChRCdWZmQXBwbHlTeW5jUGF5bG9hZBIqCgtzb3VyY2Vfc2lkZRgB",
             "IAEoDjIVLnh4cC5jbGllbnQudjEuUEtTaWRlEhYKDnNvdXJjZV9yb29tX2lk",
-            "GAIgASgJEhgKEHNvdXJjZV9hbmNob3JfaWQYAyABKAkSEgoKbW9uc3Rlcl9p",
-            "ZBgEIAEoCRIWCg5tb25zdGVyX21heF9ocBgFIAEoAxISCgptb25zdGVyX2hw",
-            "GAYgASgDEg4KBmRhbWFnZRgHIAEoAxIuCgZzdGF0dXMYCCABKA4yHi54eHAu",
-            "Y2xpZW50LnYxLlBLU2Vzc2lvblN0YXR1cyKpAQoUQnVmZkFwcGx5U3luY1Bh",
-            "eWxvYWQSKgoLc291cmNlX3NpZGUYASABKA4yFS54eHAuY2xpZW50LnYxLlBL",
-            "U2lkZRIWCg5zb3VyY2Vfcm9vbV9pZBgCIAEoCRIYChBzb3VyY2VfYW5jaG9y",
-            "X2lkGAMgASgJEg8KB2J1ZmZfaWQYBCABKAUSEgoKYnVmZl9sZXZlbBgFIAEo",
-            "BRIOCgZyZWFzb24YBiABKAkingEKDldpblN5bmNQYXlsb2FkEioKC3dpbm5l",
-            "cl9zaWRlGAEgASgOMhUueHhwLmNsaWVudC52MS5QS1NpZGUSDwoHc2NvcmVf",
-            "YRgCIAEoAxIPCgdzY29yZV9iGAMgASgDEi4KBnN0YXR1cxgEIAEoDjIeLnh4",
-            "cC5jbGllbnQudjEuUEtTZXNzaW9uU3RhdHVzEg4KBnJlYXNvbhgFIAEoCSKz",
-            "AQoORW5kU3luY1BheWxvYWQSKgoLd2lubmVyX3NpZGUYASABKA4yFS54eHAu",
-            "Y2xpZW50LnYxLlBLU2lkZRIPCgdzY29yZV9hGAIgASgDEg8KB3Njb3JlX2IY",
-            "AyABKAMSEwoLZW5kX3RpbWVfbXMYBCABKAMSLgoGc3RhdHVzGAUgASgOMh4u",
-            "eHhwLmNsaWVudC52MS5QS1Nlc3Npb25TdGF0dXMSDgoGcmVhc29uGAYgASgJ",
-            "IkwKGkNhbXBCdWZmQ2hhbmdlZFN5bmNQYXlsb2FkEi4KB2NoYW5nZXMYASAD",
-            "KAsyHS54eHAuY2xpZW50LnYxLkNhbXBCdWZmQ2hhbmdlIssBChVCb3NzQXR0",
-            "YWNrU3luY1BheWxvYWQSDwoHYm9zc19pZBgBIAEoCRITCgtib3NzX2F0dGFj",
-            "axgCIAEoAxIOCgZkYW1hZ2UYAyABKAMSEwoLYm9zc19tYXhfaHAYBCABKAMS",
-            "DwoHYm9zc19ocBgFIAEoAxIWCg5hdHRhY2tfdGltZV9tcxgGIAEoAxIuCgZz",
-            "dGF0dXMYByABKA4yHi54eHAuY2xpZW50LnYxLlBLU2Vzc2lvblN0YXR1cxIO",
-            "CgZyZWFzb24YCCABKAkqhQEKE1BLQ2xpZW50Q29tbWFuZFR5cGUSJgoiUEtf",
-            "Q0xJRU5UX0NPTU1BTkRfVFlQRV9VTlNQRUNJRklFRBAAEh8KG1BLX0NMSUVO",
-            "VF9DT01NQU5EX1RZUEVfR0lGVBABEiUKIVBLX0NMSUVOVF9DT01NQU5EX1RZ",
-            "UEVfUk9MRV9GSUdIVBACQhGqAg5DbGllbnRQcm90b2NvbGIGcHJvdG8z"));
+            "GAIgASgJEhgKEHNvdXJjZV9hbmNob3JfaWQYAyABKAkSDwoHYnVmZl9pZBgE",
+            "IAEoBRISCgpidWZmX2xldmVsGAUgASgFEg4KBnJlYXNvbhgGIAEoCSKeAQoO",
+            "V2luU3luY1BheWxvYWQSKgoLd2lubmVyX3NpZGUYASABKA4yFS54eHAuY2xp",
+            "ZW50LnYxLlBLU2lkZRIPCgdzY29yZV9hGAIgASgDEg8KB3Njb3JlX2IYAyAB",
+            "KAMSLgoGc3RhdHVzGAQgASgOMh4ueHhwLmNsaWVudC52MS5QS1Nlc3Npb25T",
+            "dGF0dXMSDgoGcmVhc29uGAUgASgJIrMBCg5FbmRTeW5jUGF5bG9hZBIqCgt3",
+            "aW5uZXJfc2lkZRgBIAEoDjIVLnh4cC5jbGllbnQudjEuUEtTaWRlEg8KB3Nj",
+            "b3JlX2EYAiABKAMSDwoHc2NvcmVfYhgDIAEoAxITCgtlbmRfdGltZV9tcxgE",
+            "IAEoAxIuCgZzdGF0dXMYBSABKA4yHi54eHAuY2xpZW50LnYxLlBLU2Vzc2lv",
+            "blN0YXR1cxIOCgZyZWFzb24YBiABKAkiTAoaQ2FtcEJ1ZmZDaGFuZ2VkU3lu",
+            "Y1BheWxvYWQSLgoHY2hhbmdlcxgBIAMoCzIdLnh4cC5jbGllbnQudjEuQ2Ft",
+            "cEJ1ZmZDaGFuZ2UiywEKFUJvc3NBdHRhY2tTeW5jUGF5bG9hZBIPCgdib3Nz",
+            "X2lkGAEgASgJEhMKC2Jvc3NfYXR0YWNrGAIgASgDEg4KBmRhbWFnZRgDIAEo",
+            "AxITCgtib3NzX21heF9ocBgEIAEoAxIPCgdib3NzX2hwGAUgASgDEhYKDmF0",
+            "dGFja190aW1lX21zGAYgASgDEi4KBnN0YXR1cxgHIAEoDjIeLnh4cC5jbGll",
+            "bnQudjEuUEtTZXNzaW9uU3RhdHVzEg4KBnJlYXNvbhgIIAEoCSqFAQoTUEtD",
+            "bGllbnRDb21tYW5kVHlwZRImCiJQS19DTElFTlRfQ09NTUFORF9UWVBFX1VO",
+            "U1BFQ0lGSUVEEAASHwobUEtfQ0xJRU5UX0NPTU1BTkRfVFlQRV9HSUZUEAES",
+            "JQohUEtfQ0xJRU5UX0NPTU1BTkRfVFlQRV9ST0xFX0ZJR0hUEAJCEaoCDkNs",
+            "aWVudFByb3RvY29sYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::ClientProtocol.PkCommonReflection.Descriptor, global::PlayerProtocol.PlayerTroopReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::ClientProtocol.PKClientCommandType), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -124,7 +125,7 @@ namespace ClientProtocol {
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.RoleFightEvent), global::ClientProtocol.RoleFightEvent.Parser, new[]{ "EventId", "Platform", "RoomId", "AnchorId", "SkillId", "SkillLevel", "BuffId", "BuffLevel", "EventTimeMs", "ExpectedSessionId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.PKCommandAck), global::ClientProtocol.PKCommandAck.Parser, new[]{ "EventId", "SessionId", "CommandType", "Accepted", "Duplicate", "ErrorCode", "ServerTimeMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.SubmitGiftResponse), global::ClientProtocol.SubmitGiftResponse.Parser, new[]{ "SessionId", "Accepted", "Duplicate", "Reason", "Commands" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.SyncCommand), global::ClientProtocol.SyncCommand.Parser, new[]{ "SessionId", "TargetRoomId", "TargetAnchorId", "EventId", "Sequence", "CommandType", "CommandKind", "ServerTimeMs", "SourceSide", "SourceRoomId", "SourceAnchorId", "ScoreA", "ScoreB", "Status", "Reason", "ScoreDelta", "Gift", "Attack", "MonsterSpawn", "MonsterDamage", "BuffApply", "Win", "End", "BossAttack", "CampBuffChanged" }, new[]{ "Payload" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.SyncCommand), global::ClientProtocol.SyncCommand.Parser, new[]{ "SessionId", "TargetRoomId", "TargetAnchorId", "EventId", "Sequence", "CommandType", "CommandKind", "ServerTimeMs", "SourceSide", "SourceRoomId", "SourceAnchorId", "ScoreA", "ScoreB", "Status", "Reason", "ScoreDelta", "DeliveryOnly", "Gift", "Attack", "MonsterSpawn", "MonsterDamage", "BuffApply", "Win", "End", "BossAttack", "CampBuffChanged" }, new[]{ "Payload" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.GiftSyncPayload), global::ClientProtocol.GiftSyncPayload.Parser, new[]{ "SourceSide", "SourceRoomId", "SourceAnchorId", "ViewerId", "ViewerName", "GiftId", "GiftCount", "GiftValue", "AddScore", "ScoreA", "ScoreB", "Status", "Reason", "PlayerId", "TroopSpawns", "BuffChanges", "FightRank", "Platform", "Avatar" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.AttackSyncPayload), global::ClientProtocol.AttackSyncPayload.Parser, new[]{ "SourceSide", "SourceRoomId", "SourceAnchorId", "SkillId", "SkillLevel", "BuffId", "BuffLevel", "Damage", "AddScore", "ScoreA", "ScoreB", "Status", "Reason" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::ClientProtocol.MonsterSpawnSyncPayload), global::ClientProtocol.MonsterSpawnSyncPayload.Parser, new[]{ "MonsterId", "MonsterMaxHp", "MonsterHp", "Status" }, null, null, null, null),
@@ -2155,6 +2156,7 @@ namespace ClientProtocol {
       status_ = other.status_;
       reason_ = other.reason_;
       scoreDelta_ = other.scoreDelta_;
+      deliveryOnly_ = other.deliveryOnly_;
       switch (other.PayloadCase) {
         case PayloadOneofCase.Gift:
           Gift = other.Gift.Clone();
@@ -2386,6 +2388,21 @@ namespace ClientProtocol {
       }
     }
 
+    /// <summary>Field number for the "delivery_only" field.</summary>
+    public const int DeliveryOnlyFieldNumber = 17;
+    private bool deliveryOnly_;
+    /// <summary>
+    /// 同局断线期间尚未送达的出兵事件。仅补交业务，不推进序号或重复应用计分和增益。
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool DeliveryOnly {
+      get { return deliveryOnly_; }
+      set {
+        deliveryOnly_ = value;
+      }
+    }
+
     /// <summary>Field number for the "gift" field.</summary>
     public const int GiftFieldNumber = 20;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2553,6 +2570,7 @@ namespace ClientProtocol {
       if (Status != other.Status) return false;
       if (Reason != other.Reason) return false;
       if (ScoreDelta != other.ScoreDelta) return false;
+      if (DeliveryOnly != other.DeliveryOnly) return false;
       if (!object.Equals(Gift, other.Gift)) return false;
       if (!object.Equals(Attack, other.Attack)) return false;
       if (!object.Equals(MonsterSpawn, other.MonsterSpawn)) return false;
@@ -2586,6 +2604,7 @@ namespace ClientProtocol {
       if (Status != global::ClientProtocol.PKSessionStatus.Created) hash ^= Status.GetHashCode();
       if (Reason.Length != 0) hash ^= Reason.GetHashCode();
       if (ScoreDelta != 0L) hash ^= ScoreDelta.GetHashCode();
+      if (DeliveryOnly != false) hash ^= DeliveryOnly.GetHashCode();
       if (payloadCase_ == PayloadOneofCase.Gift) hash ^= Gift.GetHashCode();
       if (payloadCase_ == PayloadOneofCase.Attack) hash ^= Attack.GetHashCode();
       if (payloadCase_ == PayloadOneofCase.MonsterSpawn) hash ^= MonsterSpawn.GetHashCode();
@@ -2677,6 +2696,10 @@ namespace ClientProtocol {
       if (ScoreDelta != 0L) {
         output.WriteRawTag(128, 1);
         output.WriteInt64(ScoreDelta);
+      }
+      if (DeliveryOnly != false) {
+        output.WriteRawTag(136, 1);
+        output.WriteBool(DeliveryOnly);
       }
       if (payloadCase_ == PayloadOneofCase.Gift) {
         output.WriteRawTag(162, 1);
@@ -2788,6 +2811,10 @@ namespace ClientProtocol {
         output.WriteRawTag(128, 1);
         output.WriteInt64(ScoreDelta);
       }
+      if (DeliveryOnly != false) {
+        output.WriteRawTag(136, 1);
+        output.WriteBool(DeliveryOnly);
+      }
       if (payloadCase_ == PayloadOneofCase.Gift) {
         output.WriteRawTag(162, 1);
         output.WriteMessage(Gift);
@@ -2882,6 +2909,9 @@ namespace ClientProtocol {
       if (ScoreDelta != 0L) {
         size += 2 + pb::CodedOutputStream.ComputeInt64Size(ScoreDelta);
       }
+      if (DeliveryOnly != false) {
+        size += 2 + 1;
+      }
       if (payloadCase_ == PayloadOneofCase.Gift) {
         size += 2 + pb::CodedOutputStream.ComputeMessageSize(Gift);
       }
@@ -2968,6 +2998,9 @@ namespace ClientProtocol {
       }
       if (other.ScoreDelta != 0L) {
         ScoreDelta = other.ScoreDelta;
+      }
+      if (other.DeliveryOnly != false) {
+        DeliveryOnly = other.DeliveryOnly;
       }
       switch (other.PayloadCase) {
         case PayloadOneofCase.Gift:
@@ -3107,6 +3140,10 @@ namespace ClientProtocol {
           }
           case 128: {
             ScoreDelta = input.ReadInt64();
+            break;
+          }
+          case 136: {
+            DeliveryOnly = input.ReadBool();
             break;
           }
           case 162: {
@@ -3271,6 +3308,10 @@ namespace ClientProtocol {
           }
           case 128: {
             ScoreDelta = input.ReadInt64();
+            break;
+          }
+          case 136: {
+            DeliveryOnly = input.ReadBool();
             break;
           }
           case 162: {

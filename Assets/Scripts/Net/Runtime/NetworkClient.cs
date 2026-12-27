@@ -47,6 +47,7 @@ namespace WorldIsMine.Net.Runtime
         private Task _stopping = Task.CompletedTask;
         private volatile AnchorSessionStartResult _lastStartResult;
         private volatile AnchorSessionStartResult _configuredSession;
+        private volatile AnchorSessionStartResult _loadedSession;
         private volatile GameConfigService _configuring;
         private volatile S2CGameConfigPush _gameConfig;
         private bool _disposed;
@@ -67,7 +68,7 @@ namespace WorldIsMine.Net.Runtime
             LiveTest = new LiveTestService(_transport, _router, MainThread);
             Equipment = new EquipmentService(_transport, _router, MainThread);
             Bind = new BindService(_transport, _router, MainThread, _config.RequestTimeout);
-            Pk = new PkService(_transport, _router, MainThread);
+            Pk = new PkService(_transport, _router, MainThread, Player.LocalRounds);
             Heartbeat = new HeartbeatService(
                 _transport,
                 _router,
@@ -108,6 +109,15 @@ namespace WorldIsMine.Net.Runtime
         public AnchorSessionStartResult LastStartResult => _lastStartResult;
         /// <summary>上次通过校验的整份配置副本。旧快照不会使新连接自动就绪。</summary>
         public S2CGameConfigPush CurrentGameConfig => _gameConfig?.Clone();
+        /// <summary>业务层只接收单条规则的副本，避免对每件礼物复制整个配置。</summary>
+        internal GameGiftConfig FindGift(int id)
+        {
+            var config = _gameConfig;
+            if (config != null)
+                foreach (var gift in config.Gifts)
+                    if (gift.Id == id) return gift.Clone();
+            return null;
+        }
         public bool IsGameConfigReady
         {
             get
@@ -242,7 +252,7 @@ namespace WorldIsMine.Net.Runtime
             }
         }
 
-        /// <summary>只接受绑定后的第一份完整快照。验证失败时旧配置仍可查看，但当前连接不能开局。</summary>
+        /// <summary>配置到达即可接收业务，正式直播还要等本连接的查局许可。许可包不能替换配置。</summary>
         private void OnGameConfig(S2CGameConfigPush push, NetPacket packet)
         {
             AnchorSessionStartResult session = _lastStartResult;
@@ -250,22 +260,29 @@ namespace WorldIsMine.Net.Runtime
                 throw new InvalidDataException("收到未绑定连接的游戏配置。");
             if (ReferenceEquals(_configuredSession, session))
                 return;
-            GameConfigValidator.Validate(push, session.Bind.Platform);
-            _gameConfig = push;
+            if (push.LiveReadyOnly)
+            {
+                if (!session.Bind.WaitForLiveReady || !ReferenceEquals(_loadedSession, session) ||
+                    push.Version.Length != 0 || push.Gifts.Count + push.Equipments.Count + push.Buffs.Count +
+                    push.FlyObjects.Count + push.Skills.Count + push.Soldiers.Count != 0)
+                    throw new InvalidDataException("开推许可早于本次完整配置或包含其他数据。");
+            }
+            else
+            {
+                if (ReferenceEquals(_loadedSession, session)) return;
+                GameConfigValidator.Validate(push, session.Bind.Platform);
+                _gameConfig = push;
+                _configuring?.Flush(Dispatch);
+                _loadedSession = session;
+                if (session.Bind.WaitForLiveReady) return;
+            }
+            string version = _gameConfig.Version;
             _configuredSession = session;
-            try
-            {
-                _configuring?.Complete(Dispatch);
-            }
-            catch
-            {
-                _configuredSession = null;
-                throw;
-            }
+            _configuring?.Complete();
             MainThread.Post(() =>
             {
                 if (ReferenceEquals(_configuredSession, session))
-                    GameConfigLoaded?.Invoke(push.Version);
+                    GameConfigLoaded?.Invoke(version);
             });
         }
 
@@ -292,6 +309,7 @@ namespace WorldIsMine.Net.Runtime
             {
                 _lastStartResult = result;
                 _configuredSession = null;
+                _loadedSession = null;
                 _configuring?.Fail(new IOException("主播会话已被终止。"));
                 Heartbeat.Stop();
                 Pk.Reset();
@@ -333,7 +351,7 @@ namespace WorldIsMine.Net.Runtime
             GameConfigService waiting = _configuring;
             try
             {
-                if (waiting != null && _configuredSession == null &&
+                if (waiting != null && _loadedSession == null &&
                     packet.RequestCode != RequestCode.Bind && packet.RequestCode != RequestCode.Beat &&
                     packet.RequestCode != RequestCode.S2CGameConfig)
                 {
@@ -390,6 +408,7 @@ namespace WorldIsMine.Net.Runtime
             {
                 var exception = new IOException("Network connection was closed.");
                 _configuredSession = null;
+                _loadedSession = null;
                 _configuring?.Fail(exception);
                 Bind.FailPending(exception);
                 Pk.Reset();

@@ -38,6 +38,8 @@ public enum ECampType
 {
     Red = 0,
     Blue = 1,
+    // 仅结算通知使用。平局或重连后已无对局，不能把胜利分配给任意一方。
+    NoWinner = -1,
 }
 
 public enum EUnitType

@@ -15,7 +15,13 @@ public class UI_StartGame_Panel : MonoBehaviour
     void Update()
     {
         if (WorldIsMine.Net.Platform.LivePlatform.Required)
+        {
+            // 恢复服务端已在运行的对局时战斗会自动启动。
+            if (BattleEngine.Instance != null &&
+                (BattleEngine.Instance.IsBattleStarted || BattleEngine.Instance.IsBattleFinished))
+                gameObject.SetActive(false);
             BeginButton.interactable = WorldIsMine.Net.Platform.LivePlatform.CanStart;
+        }
     }
 
     void beginBattle()

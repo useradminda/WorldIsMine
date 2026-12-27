@@ -22,6 +22,10 @@ message ClientBindResponse {
   string anchor_name = 4;
   string platform = 5;
   string room_id = 6;
+  // 接管房间时的选队快照。后续选队、离场仍按房间消息顺序应用。
+  map<uint64, LivePlayerCamp> player_camps = 7;
+  // 正式接入先收完整配置，本连接查局成功后再等主服放行开推。
+  bool wait_for_live_ready = 8;
 }
 
 message ClientHeartbeat {
@@ -89,6 +93,8 @@ message LivePlayerGiftNotify {
   reserved 8, 9, 10;
   reserved "troop_module", "spawned_troop", "spawned_troop_count";
   skbz.player.GiftTroopSpawnData troop_spawn = 11;
+  // 发出礼物时的权威阵营，避免断线期间错过选队通知。
+  LivePlayerCamp camp = 12;
 }
 
 enum LiveClientTestAction {

@@ -10,6 +10,74 @@ using WorldIsMine.Net.Transport;
 
 namespace WorldIsMine.Net.Services
 {
+    /// <summary>收包线程和战斗主线程共用普通局次。短暂断线不切局，结算和进入 PK 时切断旧局。</summary>
+    public sealed class LocalGiftRounds
+    {
+        public const double WaitSeconds = 120;
+        public static double Now => (double)System.Diagnostics.Stopwatch.GetTimestamp() /
+            System.Diagnostics.Stopwatch.Frequency;
+
+        public readonly struct Receipt
+        {
+            internal readonly object Round;
+            public readonly bool DuringBattle;
+            public readonly double ReceivedAt;
+
+            internal Receipt(object round, bool duringBattle, double receivedAt)
+            {
+                Round = round;
+                DuringBattle = duringBattle;
+                ReceivedAt = receivedAt;
+            }
+        }
+
+        private readonly object _gate = new object();
+        // 开局前的收件和接下来开打的普通局使用同一标识，PK 期间没有普通局。
+        private object _round = new object();
+        private bool _running;
+
+        public Receipt Capture(double now)
+        {
+            lock (_gate) return new Receipt(_round, _running, now);
+        }
+
+        public bool CanDeliver(Receipt gift, double now)
+        {
+            lock (_gate)
+                return _round != null && ReferenceEquals(_round, gift.Round) &&
+                    (gift.DuringBattle ? _running : now < gift.ReceivedAt + WaitSeconds);
+        }
+
+        public bool TryStart()
+        {
+            lock (_gate)
+            {
+                if (_round == null) return false;
+                _running = true;
+                return true;
+            }
+        }
+
+        public void Finish()
+        {
+            lock (_gate)
+            {
+                if (_round != null) _round = new object();
+                _running = false;
+            }
+        }
+
+        public void SetPk(bool active)
+        {
+            lock (_gate)
+            {
+                if (active == (_round == null)) return;
+                _round = active ? null : new object();
+                _running = false;
+            }
+        }
+    }
+
     public sealed class PlayerService
     {
         private readonly MainThreadDispatcher _mainThread;
@@ -48,6 +116,8 @@ namespace WorldIsMine.Net.Services
         public event Action<LivePlayerLeaveNotify> PlayerLeft;
         public event Action<LivePlayerCampSelectedNotify> PlayerCampSelected;
         public event Action<LivePlayerGiftNotify> PlayerGifted;
+        public LocalGiftRounds LocalRounds { get; } = new LocalGiftRounds();
+        public event Action<LivePlayerGiftNotify, LocalGiftRounds.Receipt> GiftReceived;
 
         private void OnPlayerEnter(LivePlayerEnterNotify notify, NetPacket packet)
         {
@@ -68,7 +138,13 @@ namespace WorldIsMine.Net.Services
 
         private void OnPlayerGift(LivePlayerGiftNotify notify, NetPacket packet)
         {
-            _mainThread.Post(() => PlayerGifted?.Invoke(notify));
+            // 主线程可能到结算后才处理本包，必须在进入主线程队列前确定归属。
+            var receipt = LocalRounds.Capture(LocalGiftRounds.Now);
+            _mainThread.Post(() =>
+            {
+                GiftReceived?.Invoke(notify, receipt);
+                PlayerGifted?.Invoke(notify);
+            });
         }
     }
 

@@ -21,9 +21,11 @@ namespace WorldIsMine.Net.Platform.Dy
 
         private readonly IMessagePushService _service;
         private readonly IMessageAckService _ack;
-        private readonly LiveInteractionLedger _ledger = new LiveInteractionLedger();
+        private readonly LiveInteractionLedger _ledger = new LiveInteractionLedger(
+            (kind, id) => LivePlatform.FinishPresentation?.Invoke(kind, id) == true,
+            () => Debug.LogError("[DY] 已完成礼物的展示队列已满，超出容量的礼物未上报，请核对聊天面板与履约记录。"),
+            reason => Debug.LogError("[DY] " + reason));
         private readonly HashSet<string> _active = new HashSet<string>();
-        private readonly HashSet<string> _owned = new HashSet<string>();
         private readonly Action _onDisconnected;
         private int _connectionVersion;
         private bool _recovering;
@@ -70,7 +72,6 @@ namespace WorldIsMine.Net.Platform.Dy
             try
             {
                 await _service.StartPushTaskAsync(type, MultiPushType.HTTPWithSDK);
-                _owned.Add(type);
                 if (version != _connectionVersion || cancellation.IsCancellationRequested) return;
                 _active.Add(type);
                 _retryAt.Remove(type);
@@ -148,14 +149,20 @@ namespace WorldIsMine.Net.Platform.Dy
         /// <summary>场景准备好后按帧交付消息。</summary>
         internal void PresentFrame() => _ledger.PresentFrame(LivePlatform.Present);
 
-        /// <summary>等待当前帧完成后才允许发送处理完成回执。</summary>
-        internal void AfterRender() => _ledger.AfterRender(Report, Time.unscaledTime);
+        /// <summary>等待当前帧完成并核对聊天行后才允许发送处理完成回执，切场时保留未展示消息。</summary>
+        internal void AfterRender() => _ledger.AfterRender(Report, Time.unscaledTime, Ready);
+
+        /// <summary>游戏层确认出兵失败后撤销本场该礼物的履约资格。</summary>
+        internal void RejectGift(string id) => _ledger.RejectGift(id);
 
         /// <summary>只补查已展示且未收到主服确认的礼物，原始消息编号保持字符串精度。</summary>
-        internal string[] TakeDueGiftChecks() => _ledger.TakeDueGiftChecks(Time.unscaledTime);
+        internal string[] TakeDueGiftChecks(PlatformSession session, out int[] displayedCounts) =>
+            _ledger.TakeDueGiftChecks(Time.unscaledTime, out displayedCounts,
+                (ids, counts) => DyLoginService.FitGiftQuery(session.refreshToken, ids, counts));
 
-        /// <summary>补查不触发数值和表现，仅更新履约条件。</summary>
-        internal void ConfirmDisplayedGift(string id) => _ledger.ConfirmDisplayedGift(id);
+        /// <summary>补查只更新履约条件。请求无效时释放整批占用，下一次按退避时间重查。</summary>
+        internal void CompleteGiftChecks(string[] requested, string[] applied) =>
+            _ledger.CompleteGiftChecks(requested, applied, Time.unscaledTime);
 
         /// <summary>按抖音原始消息编号和类型上报，覆盖仅主服先到的场景。</summary>
         private bool Report(InteractionKind kind, string id)
@@ -180,25 +187,53 @@ namespace WorldIsMine.Net.Platform.Dy
             }
         }
 
-        /// <summary>只在授权窗口内停推，同时覆盖退出时尚未完成的启动请求。</summary>
-        internal Task StopOwnedTasksAsync(CancellationToken timeout, Func<bool> stillOwner)
+        /// <summary>仅由取得本房停推授权的最后一个客户端调用，覆盖接管前已启动的四类任务。</summary>
+        internal Task StopGrantedTasksAsync(CancellationToken timeout, Func<bool> stillOwner) =>
+            StopRoomTasksAsync(_starting, type => _service.StopPushTaskAsync(type), timeout, stillOwner);
+
+        internal static Task StopRoomTasksAsync(IReadOnlyDictionary<string, Task> starting,
+            Func<string, Task> stop, CancellationToken timeout, Func<bool> stillOwner)
         {
             var requests = new List<Task>();
-            foreach (string type in Types) requests.Add(StopTypeAsync(type, timeout, stillOwner));
+            foreach (string type in Types) requests.Add(StopTypeAsync(type));
             return Task.WhenAll(requests);
+
+            async Task StopTypeAsync(string type)
+            {
+                if (timeout.IsCancellationRequested || !stillOwner()) return;
+                if (starting.TryGetValue(type, out Task start) && !start.IsCompleted)
+                {
+                    // 新端的启动请求可能一直挂起，仍给原房间任务预留停推时间。
+                    using var startingWindow = CancellationTokenSource.CreateLinkedTokenSource(timeout);
+                    startingWindow.CancelAfter(500);
+                    await WaitWithinGrantAsync(start, startingWindow.Token);
+                }
+                if (!timeout.IsCancellationRequested && stillOwner())
+                    await WaitWithinGrantAsync(stop(type), timeout);
+            }
         }
 
-        /// <summary>同类型的启动和停止串行执行。授权过期或已切房时不再发送房间级指令。</summary>
-        private async Task StopTypeAsync(string type, CancellationToken timeout, Func<bool> stillOwner)
+        /// <summary>SDK 调用不能取消。授权到期后解除等待，迟到的启动结果不能再触发停推。</summary>
+        internal static async Task<bool> WaitWithinGrantAsync(Task operation, CancellationToken timeout)
         {
-            if (_starting.TryGetValue(type, out Task start)) await start;
-            if (!timeout.IsCancellationRequested && stillOwner() && _owned.Contains(type))
-                await _service.StopPushTaskAsync(type);
+            if (!operation.IsCompleted)
+            {
+                var expired = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                using var registration = timeout.Register(() => expired.TrySetResult(true));
+                if (await Task.WhenAny(operation, expired.Task) != operation)
+                {
+                    _ = operation.ContinueWith(t => { _ = t.Exception; }, TaskContinuationOptions.OnlyOnFaulted);
+                    return false;
+                }
+            }
+            await operation;
+            return !timeout.IsCancellationRequested;
         }
 
         /// <summary>释放本地监听。被顶号时只执行此方法，不影响新连接的全房推送。</summary>
         public void Dispose()
         {
+            _ledger.EndSession();
             if (!_subscribed) return;
             _subscribed = false;
             _service.OnMessage -= OnMessage;

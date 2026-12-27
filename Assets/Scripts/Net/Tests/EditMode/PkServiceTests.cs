@@ -69,6 +69,188 @@ namespace WorldIsMine.Net.Tests
             Assert.IsEmpty(service.GetFightRank(PKSide.B));
         }
 
+        /// <summary>收包线程先缓存恢复快照，重挂读取游标后才派发原出兵。仅首次收到且仍同局的事件补交一次。</summary>
+        [TestCase(5, "pk")]
+        [TestCase(6, "pk")]
+        [TestCase(7, "pk")]
+        [TestCase(7, "other")]
+        [TestCase(7, "ended")]
+        public void QueuedTroops_AfterReattachDeliverOnceOnlyInSameRunningMatch(int sequence, string target)
+        {
+            using var transport = new TcpTransport();
+            var router = new MessageRouter();
+            var mainThread = new MainThreadDispatcher();
+            var service = new PkService(transport, router, mainThread);
+            void Send(RequestCode route, IMessage value) =>
+                Assert.IsTrue(router.Dispatch(new NetPacket(route, ActionCode.None, 1, value.ToByteArray())));
+            var snapshot = new SessionSnapshot { SessionId = "pk", Status = PKSessionStatus.Running, Sequence = 5 };
+            Send(RequestCode.S2CPkStart, new PKStartClientResponse { Accepted = true, Snapshot = snapshot });
+            mainThread.Drain();
+            var gift = new SyncCommand
+            {
+                SessionId = "pk", Status = PKSessionStatus.Running, Sequence = 6, EventId = "queued",
+                ScoreDelta = 7, ScoreA = 7, Gift = new GiftSyncPayload
+                {
+                    AddScore = 7, TroopSpawns = { new GiftTroopSpawnData { TroopCount = 2 } },
+                    FightRank = { new PlayerScoreRankEntry { Score = 7 } },
+                    BuffChanges = { new CampBuffChange { ChangeType = PKCampBuffChangeType.ClearAll } }
+                }
+            };
+            Send(RequestCode.S2CPkSync, gift);
+            Send(RequestCode.S2CPkSync, gift);
+            if (sequence > 5)
+            {
+                snapshot.SessionId = target == "other" ? target : "pk";
+                snapshot.Sequence = sequence;
+                snapshot.ScoreA = 90;
+                snapshot.FightRank.Add(new PlayerScoreRankEntry { Score = 90 });
+                snapshot.ActiveBuffs.Add(new CampBuffState { TargetSide = PKSide.A });
+                Send(RequestCode.S2CPkStart, new PKStartClientResponse { Accepted = true, Snapshot = snapshot });
+            }
+            if (target == "ended")
+                Send(RequestCode.S2CPkEnd, new SubmitGiftResponse { Accepted = true, SessionId = "pk" });
+
+            var restored = service.GetCurrentSession(out _, out _);
+            int deliveries = 0;
+            service.SyncCommandReceived += command =>
+            {
+                deliveries++;
+                Assert.AreEqual("queued", command.EventId);
+                Assert.AreEqual(2, command.Gift.TroopSpawns[0].TroopCount);
+                if (command.Sequence > restored.Sequence)
+                    Assert.AreEqual(gift, command);
+                else
+                {
+                    Assert.IsTrue(command.DeliveryOnly);
+                    Assert.AreEqual(0, command.ScoreDelta);
+                    Assert.AreEqual(0, command.Gift.AddScore);
+                    Assert.IsEmpty(command.Gift.FightRank);
+                    Assert.IsEmpty(command.Gift.BuffChanges);
+                }
+            };
+            mainThread.Drain();
+            Assert.AreEqual(target == "pk" ? 1 : 0, deliveries);
+            if (sequence > 5) Assert.AreEqual(target == "ended" ? null : snapshot, service.CurrentSession);
+            else Assert.AreEqual(6, service.CurrentSession.Sequence);
+        }
+
+        /// <summary>主线程处理前断流，已收出兵不能丢失或直接重放。明确无局或已换局则不进入等待。</summary>
+        [TestCase(false, "disconnect")]
+        [TestCase(true, "disconnect")]
+        [TestCase(false, "ended")]
+        [TestCase(true, "idle")]
+        [TestCase(false, "other")]
+        public void QueuedTroops_BeforeRecoveryWaitForTheSameMatch(bool deliveryOnly, string outcome)
+        {
+            using var transport = new TcpTransport();
+            var router = new MessageRouter();
+            var mainThread = new MainThreadDispatcher();
+            var service = new PkService(transport, router, mainThread);
+            void Send(RequestCode route, IMessage value) =>
+                Assert.IsTrue(router.Dispatch(new NetPacket(route, ActionCode.None, 1, value.ToByteArray())));
+            var snapshot = new SessionSnapshot { SessionId = "pk", Status = PKSessionStatus.Running, Sequence = 5 };
+            Send(RequestCode.S2CPkStart, new PKStartClientResponse { Accepted = true, Snapshot = snapshot });
+            mainThread.Drain();
+            int waiting = 0;
+            service.SyncCommandReceived += _ => Assert.Fail("查局前不能直接交给战斗层");
+            service.TroopsAwaitingRecovery += command =>
+            {
+                Assert.IsTrue(command.DeliveryOnly);
+                Assert.AreEqual("queued", command.EventId);
+                Assert.AreEqual("pk", command.SessionId);
+                Assert.AreEqual(2, command.Gift.TroopSpawns[0].TroopCount);
+                Assert.AreEqual(0, command.ScoreDelta);
+                waiting++;
+            };
+            Send(RequestCode.S2CPkSync, new SyncCommand
+            {
+                SessionId = "pk", Status = PKSessionStatus.Running, Sequence = deliveryOnly ? 4 : 6,
+                EventId = "queued", DeliveryOnly = deliveryOnly, ScoreDelta = deliveryOnly ? 0 : 7,
+                Gift = new GiftSyncPayload { TroopSpawns = { new GiftTroopSpawnData { TroopCount = 2 } } }
+            });
+            if (outcome == "ended")
+                Send(RequestCode.S2CPkEnd, new SubmitGiftResponse { Accepted = true, SessionId = "pk" });
+            else if (outcome == "idle")
+                Send(RequestCode.S2CPkStart, new PKStartClientResponse { Reason = "room_not_in_pk" });
+            else if (outcome == "other")
+            {
+                snapshot.SessionId = "other";
+                Send(RequestCode.S2CPkStart, new PKStartClientResponse { Accepted = true, Snapshot = snapshot });
+            }
+            else
+                typeof(PkService).GetMethod("Reset", System.Reflection.BindingFlags.Instance |
+                    System.Reflection.BindingFlags.NonPublic).Invoke(service, null);
+            mainThread.Drain();
+            Assert.AreEqual(outcome == "disconnect" ? 1 : 0, waiting);
+            snapshot.Sequence = 6;
+            Send(RequestCode.S2CPkStart, new PKStartClientResponse { Accepted = true, Snapshot = snapshot });
+            mainThread.Drain();
+            Assert.AreEqual(snapshot, service.CurrentSession);
+            Assert.AreEqual(outcome == "disconnect" ? 1 : 0, waiting);
+        }
+
+        /// <summary>补交只交给当前运行局的战斗层。即使附带旧状态，也不改计分、榜单、增益、快照和后续序号。</summary>
+        [TestCase(6)]
+        [TestCase(100)]
+        public void DeliveryOnly_LeavesSnapshotAndSequenceUnchanged(int sequence)
+        {
+            using var transport = new TcpTransport();
+            var router = new MessageRouter();
+            var mainThread = new MainThreadDispatcher();
+            var service = new PkService(transport, router, mainThread);
+            var snapshot = new SessionSnapshot
+            {
+                SessionId = "pk", Status = PKSessionStatus.Running, Sequence = 10, ScoreA = 80, ScoreB = 40,
+                FightRank = { new PlayerScoreRankEntry { Side = PKSide.A, Score = 80 } }
+            };
+            var delivery = new SyncCommand
+            {
+                SessionId = snapshot.SessionId, Status = PKSessionStatus.Running, DeliveryOnly = true,
+                EventId = "offline", Sequence = sequence, ScoreA = 1, ScoreB = 2,
+                Gift = new GiftSyncPayload
+                {
+                    TroopSpawns = { new GiftTroopSpawnData { TroopCount = 1 } },
+                    FightRank = { new PlayerScoreRankEntry { Side = PKSide.B, Score = 2 } },
+                    BuffChanges = { new CampBuffChange
+                    {
+                        ChangeType = PKCampBuffChangeType.Applied, Buff = new CampBuffState { TargetSide = PKSide.B }
+                    } }
+                }
+            };
+            int deliveries = 0;
+            service.SyncCommandReceived += command =>
+            {
+                Assert.AreEqual(delivery, command);
+                deliveries++;
+            };
+            // 只经协议分发器注入消息，不连接服务器。
+            void Send(RequestCode route, IMessage value) =>
+                Assert.IsTrue(router.Dispatch(new NetPacket(route, ActionCode.None, 1, value.ToByteArray())));
+
+            Send(RequestCode.S2CPkSync, delivery);
+            Send(RequestCode.S2CPkStart, new PKStartClientResponse { Accepted = true, Snapshot = snapshot });
+            var other = delivery.Clone();
+            other.SessionId = "old";
+            Send(RequestCode.S2CPkSync, other);
+            Send(RequestCode.S2CPkSync, delivery);
+            Assert.AreEqual(0, deliveries);
+            Assert.AreEqual(snapshot, service.CurrentSession);
+            mainThread.Drain();
+            Assert.AreEqual(1, deliveries);
+            Assert.AreEqual(snapshot, service.CurrentSession);
+
+            snapshot.Sequence++;
+            snapshot.ScoreA++;
+            Send(RequestCode.S2CPkStart, new PKStartClientResponse { Accepted = true, Snapshot = snapshot });
+            mainThread.Drain();
+            Assert.AreEqual(snapshot, service.CurrentSession);
+            Send(RequestCode.S2CPkEnd, new SubmitGiftResponse { Accepted = true, SessionId = snapshot.SessionId });
+            Send(RequestCode.S2CPkSync, delivery);
+            mainThread.Drain();
+            Assert.AreEqual(1, deliveries);
+            Assert.IsNull(service.CurrentSession);
+        }
+
         [Test]
         public void Reconnect_RefreshesBossAndBuffsWithoutStartingTheSameBattleAgain()
         {
@@ -189,6 +371,100 @@ namespace WorldIsMine.Net.Tests
             Assert.IsEmpty(current.ActiveBuffs);
         }
 
+        /// <summary>适配器重挂时可分辨等待、无局和同局恢复；即使通知在退订期间派发也不依赖回放。</summary>
+        [Test]
+        public void Reconnect_LateSubscriberDistinguishesUnknownFromConfirmedIdle()
+        {
+            using var transport = new TcpTransport();
+            var router = new MessageRouter();
+            var mainThread = new MainThreadDispatcher();
+            var service = new PkService(transport, router, mainThread);
+            Assert.IsNull(service.GetCurrentSession(out _, out bool idle));
+            Assert.IsFalse(idle);
+            router.Dispatch(new NetPacket(RequestCode.S2CPkStart, ActionCode.None, 1,
+                new PKStartClientResponse { Reason = "server_unavailable" }.ToByteArray()));
+            mainThread.Drain();
+            Assert.IsNull(service.GetCurrentSession(out _, out idle));
+            Assert.IsFalse(idle);
+            router.Dispatch(new NetPacket(RequestCode.S2CPkStart, ActionCode.None, 2,
+                new PKStartClientResponse { Reason = "room_not_in_pk" }.ToByteArray()));
+            mainThread.Drain();
+            Assert.IsNull(service.GetCurrentSession(out _, out idle));
+            Assert.IsTrue(idle);
+            var snapshot = new SessionSnapshot { SessionId = "original", Status = PKSessionStatus.Running };
+            router.Dispatch(new NetPacket(RequestCode.S2CPkStart, ActionCode.None, 3,
+                new PKStartClientResponse
+                {
+                    Accepted = true, Reason = "reconnect_recovered", Snapshot = snapshot
+                }.ToByteArray()));
+            mainThread.Drain();
+            Assert.AreEqual(snapshot, service.GetCurrentSession(out bool refresh, out idle));
+            Assert.IsTrue(refresh);
+            Assert.IsFalse(idle);
+            router.Dispatch(new NetPacket(RequestCode.S2CPkEnd, ActionCode.None, 4,
+                new SubmitGiftResponse { Accepted = true, SessionId = snapshot.SessionId }.ToByteArray()));
+            mainThread.Drain();
+            Assert.IsNull(service.GetCurrentSession(out _, out idle));
+            Assert.IsTrue(idle);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LocalGiftKeepsItsRoundBeforeMainThreadDispatch(bool finishBeforeDispatch)
+        {
+            var router = new MessageRouter();
+            var dispatcher = new MainThreadDispatcher();
+            var player = new PlayerService(router, dispatcher);
+            var rounds = player.LocalRounds;
+            Assert.IsTrue(rounds.TryStart());
+            int delivered = 0;
+            player.GiftReceived += (_, receipt) =>
+            {
+                Assert.IsTrue(receipt.DuringBattle);
+                if (rounds.CanDeliver(receipt, receipt.ReceivedAt + 2)) delivered++;
+            };
+            var gift = new LivePlayerGiftNotify { EventId = "in-battle" };
+            router.Dispatch(new NetPacket(RequestCode.S2CPlayerGift, ActionCode.None, 1, gift.ToByteArray()));
+            if (finishBeforeDispatch) rounds.Finish();
+            // 同场重连报告无局。原局已结算时即使重新开了普通局也不能接手旧出兵。
+            rounds.SetPk(false);
+            if (finishBeforeDispatch) Assert.IsTrue(rounds.TryStart());
+            dispatcher.Drain();
+            Assert.AreEqual(finishBeforeDispatch ? 0 : 1, delivered);
+        }
+
+        [Test]
+        public void OnlinePkLossClearsOldRoundAndOnlyAllowsNewLocalGifts()
+        {
+            using var transport = new TcpTransport();
+            var router = new MessageRouter();
+            var dispatcher = new MainThreadDispatcher();
+            var rounds = new LocalGiftRounds();
+            var pk = new PkService(transport, router, dispatcher, rounds);
+            var prior = rounds.Capture(0);
+            var snapshot = new SessionSnapshot { SessionId = "lost", Status = PKSessionStatus.Running };
+            router.Dispatch(new NetPacket(RequestCode.S2CPkStart, ActionCode.None, 1,
+                new PKStartClientResponse { Accepted = true, Snapshot = snapshot }.ToByteArray()));
+            var during = rounds.Capture(1);
+            Assert.IsFalse(rounds.TryStart());
+            router.Dispatch(new NetPacket(RequestCode.S2CPkStart, ActionCode.None, 2,
+                new PKStartClientResponse { Reason = "server_unavailable" }.ToByteArray()));
+            Assert.IsFalse(rounds.TryStart());
+            int clears = 0;
+            pk.NoActiveSession += () => clears++;
+            router.Dispatch(new NetPacket(RequestCode.S2CPkStart, ActionCode.None, 3,
+                new PKStartClientResponse { Reason = "room_not_in_pk" }.ToByteArray()));
+            var next = rounds.Capture(2);
+            dispatcher.Drain();
+            Assert.AreEqual(1, clears);
+            Assert.IsNull(pk.CurrentSession);
+            Assert.IsTrue(rounds.TryStart());
+            Assert.IsFalse(rounds.CanDeliver(prior, 3));
+            Assert.IsFalse(rounds.CanDeliver(during, 3));
+            Assert.IsTrue(rounds.CanDeliver(next, 3));
+        }
+
+        /// <summary>查询失败保留运行状态，明确无局才清除。</summary>
         [Test]
         public void Reconnect_ClearsBattleOnlyWhenServerConfirmsNoActiveSession()
         {

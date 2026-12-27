@@ -89,6 +89,7 @@ namespace WorldIsMine.Net.Transport
             if (State != TransportState.Connected || stream == null)
                 throw new InvalidOperationException("Transport is not connected.");
 
+            PacketCodec.ValidateClientRequest(body);
             await _sendLock.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
@@ -153,7 +154,7 @@ namespace WorldIsMine.Net.Transport
                     if (stream == null)
                         return;
 
-                    int count = await stream.ReadAsync(chunk, 0, chunk.Length, cancellationToken)
+                    int count = await stream.ReadAsync(chunk, 0, Math.Min(chunk.Length, _reader.RemainingCapacity), cancellationToken)
                         .ConfigureAwait(false);
                     if (count <= 0)
                         throw new EndOfStreamException("Server closed the TCP connection.");

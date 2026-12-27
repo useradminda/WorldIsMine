@@ -20,7 +20,8 @@ namespace WorldIsMine.Net.Services
             // 主服仅要求礼物表非空。其他表允许为空，但每个非零的跨表引用仍须找到目标。
             if (config.Gifts.Count == 0)
                 throw new InvalidDataException("全量配置缺少礼物表。");
-            Index(config.Gifts, g => g.Id, g => ValidItem(g.Name, g.Platform, platform, g.Cost) && g.GiftValue >= 0);
+            Index(config.Gifts, g => g.Id, g => ValidItem(g.Name, g.Platform, platform, g.Cost) &&
+                g.GiftValue >= 0 && ValidDelivery(g));
             Index(config.Equipments, e => e.Id, e => ValidItem(e.Name, e.Platform, platform, e.Cost));
             Index(config.Buffs, b => b.Id, b => ValidItem(b.Name, b.Platform, platform, b.Cost));
             HashSet<int> objects = Index(config.FlyObjects, f => f.Id, f => NonNegative(f.Speed));
@@ -37,6 +38,20 @@ namespace WorldIsMine.Net.Services
                         return false;
                 return true;
             });
+        }
+
+        /// <summary>未开放与纯展示礼物不能附带兵种。出兵礼物必须明确两侧的单位和单件数量。</summary>
+        private static bool ValidDelivery(GameGiftConfig gift) => gift.TroopId == 0
+            ? gift.DisplayId >= 0 && gift.TroopCount == 0 && gift.RedUnitId == 0 && gift.BlueUnitId == 0
+            : gift.DisplayId > 0 && gift.TroopCount > 0 && gift.RedUnitId > 0 && gift.BlueUnitId > 0;
+
+        /// <summary>数量由主服核定，按已校验规则复核单件乘数，禁止少发、多发或缺兵仍确认。</summary>
+        public static bool MatchesDelivery(GameGiftConfig gift, int count, PlayerProtocol.GiftTroopSpawnData spawn)
+        {
+            if (gift == null || gift.DisplayId <= 0 || count <= 0 || !ValidDelivery(gift)) return false;
+            if (gift.TroopId == 0) return spawn == null;
+            return spawn != null && spawn.TroopId == gift.TroopId &&
+                (long)gift.TroopCount * count == spawn.TroopCount;
         }
 
         /// <summary>同一张表内不允许重复主键、非正主键或无效行。</summary>
@@ -106,13 +121,15 @@ namespace WorldIsMine.Net.Services
             return true;
         }
 
-        /// <summary>接收线程按到达顺序恢复业务分发，最后放行平台启动。</summary>
-        public void Complete(Action<NetPacket> dispatch)
+        /// <summary>收到全量配置就恢复业务分发，不让查局期间的批量补发占用配置前缓存。</summary>
+        public void Flush(Action<NetPacket> dispatch)
         {
             while (_deferred.Count != 0)
                 dispatch(_deferred.Dequeue());
-            _completion.TrySetResult(null);
         }
+
+        /// <summary>只有当前绑定要求的配置和查局确认均已到达时才允许开推。</summary>
+        public void Complete() => _completion.TrySetResult(null);
 
         /// <summary>中断本次等待。绑定失败时调用方可以直接使用拒绝结果。</summary>
         public void Fail(Exception failure) => _completion.TrySetResult(failure);

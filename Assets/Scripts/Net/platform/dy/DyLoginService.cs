@@ -21,12 +21,20 @@ namespace WorldIsMine.Net.Platform.Dy
     {
         /// <summary>直播伴侣传入的临时凭据和 SDK 上报的房间号，仅用于首次核验。</summary>
         [Serializable] private sealed class LoginRequest { public string startupToken; public string roomId; }
-        /// <summary>本场续登或退出时向主服提供的会话凭据。</summary>
+        /// <summary>本场续登时向主服提供的会话凭据。</summary>
         [Serializable] private sealed class SessionRequest { public string refreshToken; }
+        /// <summary>换房时只注销原游戏会话，避免获得新房间的停推权限。</summary>
+        [Serializable] private sealed class LogoutRequest { public string refreshToken; public bool releaseOnly; }
         /// <summary>只传递当前凭据和待确认的原始礼物编号。</summary>
-        [Serializable] private sealed class GiftQuery { public string refreshToken; public string[] messageIds; }
+        [Serializable] private sealed class GiftQuery
+        {
+            public string refreshToken;
+            public string[] messageIds;
+            public int[] displayedCounts;
+        }
+        private const int MaxGiftQueryBytes = 8192;
         /// <summary>主服已确认处理的礼物编号。</summary>
-        [Serializable] private sealed class GiftResult { public string[] applied = Array.Empty<string>(); }
+        [Serializable] private sealed class GiftResult { public string[] applied = null; }
         /// <summary>游戏登录服务的错误回应。</summary>
         [Serializable] private sealed class Failure { public string error = ""; }
 
@@ -74,23 +82,54 @@ namespace WorldIsMine.Net.Platform.Dy
             return session;
         }
 
-        /// <summary>补查断线时落下的确认。失败交由后续批次处理，不影响登录。</summary>
-        public async Task<string[]> GetAppliedGiftsAsync(PlatformSession current, string[] messageIds,
-            CancellationToken cancellation)
+        /// <summary>以实际 JSON 转义后的 UTF-8 长度为准。分批不额外发请求，每秒仍然至多一批。</summary>
+        public static int FitGiftQuery(string token, string[] ids, int[] counts)
         {
-            using var body = Encode(new GiftQuery { refreshToken = current.refreshToken, messageIds = messageIds });
+            if (ids.Length is < 1 or > 32 || counts.Length != ids.Length)
+                throw new ArgumentException("礼物补查编号与数量不匹配。");
+            while (true)
+            {
+                var request = new GiftQuery { refreshToken = token, messageIds = ids, displayedCounts = counts };
+                if (Encoding.UTF8.GetByteCount(JsonUtility.ToJson(request)) <= MaxGiftQueryBytes) return ids.Length;
+                if (ids.Length == 1) throw new InvalidDataException("礼物补查请求超出限制。");
+                int limit = ids.Length / 2;
+                Array.Resize(ref ids, limit);
+                Array.Resize(ref counts, limit);
+            }
+        }
+
+        /// <summary>补查断线时落下的确认。只有当前在线凭据达到时限才提示重开。</summary>
+        public async Task<string[]> GetAppliedGiftsAsync(PlatformSession current, string[] messageIds,
+            int[] displayedCounts, CancellationToken cancellation)
+        {
+            using var body = Encode(new GiftQuery
+            {
+                refreshToken = current.refreshToken, messageIds = messageIds, displayedCounts = displayedCounts
+            });
             using var response = await _http.PostAsync("/api/auth/gift-status", body, cancellation);
-            if (response.StatusCode != HttpStatusCode.OK) return Array.Empty<string>();
             string json = await response.Content.ReadAsStringAsync();
-            return JsonUtility.FromJson<GiftResult>(json)?.applied ?? Array.Empty<string>();
+            return ReadGiftResult(response.StatusCode, json);
+        }
+
+        /// <summary>只有成功响应中的明确空数组才代表本批未入账，服务异常或缺少字段应留给后续重查。</summary>
+        public static string[] ReadGiftResult(HttpStatusCode statusCode, string json)
+        {
+            if (statusCode == HttpStatusCode.Unauthorized &&
+                JsonUtility.FromJson<Failure>(json)?.error == "session_limit_reached")
+                throw new LoginDeniedException("refresh_expired");
+            if (statusCode != HttpStatusCode.OK) throw new HttpRequestException("gift_status_unavailable");
+            return JsonUtility.FromJson<GiftResult>(json)?.applied ??
+                throw new InvalidDataException("invalid_gift_status");
         }
 
         /// <summary>仅在后端确认自己仍是当前持有人后才允许结束房间级别的推送。</summary>
-        public async Task<bool> LogoutAsync(PlatformSession current, CancellationToken cancellation)
+        public async Task<bool> LogoutAsync(PlatformSession current, CancellationToken cancellation, bool releaseOnly = false)
         {
-            using var body = Encode(new SessionRequest { refreshToken = current.refreshToken });
+            using var body = Encode(new LogoutRequest { refreshToken = current.refreshToken, releaseOnly = releaseOnly });
             using var response = await _http.PostAsync("/api/auth/logout", body, cancellation);
-            return response.StatusCode == HttpStatusCode.NoContent;
+            if (releaseOnly && response.StatusCode != HttpStatusCode.Unauthorized)
+                response.EnsureSuccessStatusCode();
+            return !releaseOnly && response.StatusCode == HttpStatusCode.NoContent;
         }
 
         /// <summary>将凭据仅放在请求正文中。</summary>
