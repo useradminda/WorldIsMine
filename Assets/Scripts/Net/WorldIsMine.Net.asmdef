@@ -1,6 +1,8 @@
 {
   "name": "WorldIsMine.Net",
   "rootNamespace": "WorldIsMine.Net",
-  "references": [],
+  "references": [
+    "ByteDance.LiveOpenSdk.Runtime"
+  ],
   "autoReferenced": true
 }

@@ -1,0 +1,24 @@
+{
+    "name": "ByteDance.LiveOpenSDK.Samples",
+    "rootNamespace": "Douyin.LiveOpenSDK",
+    "references": [
+        "ByteDance.LiveOpenSdk.Runtime",
+        "Unity.TextMeshPro.Editor",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.bytedance.starklogs",
+            "expression": "1.0.0",
+            "define": "LIVEOPENSDK_SAMPLES_ENABLE_STARKLOGS"
+        }
+    ],
+    "noEngineReferences": false
+}

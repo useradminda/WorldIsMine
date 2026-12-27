@@ -11,19 +11,16 @@ public class UI_StartGame_Panel : MonoBehaviour
         BeginButton.onClick.AddListener(beginBattle);
     }
 
-    void Start()
-    {
-
-    }
-
+    /// <summary>正式包仅在网络和关键互动能力都就绪后允许开始。</summary>
     void Update()
     {
-
+        if (WorldIsMine.Net.Platform.LivePlatform.Required)
+            BeginButton.interactable = WorldIsMine.Net.Platform.LivePlatform.CanStart;
     }
 
     void beginBattle()
     {
-        BattleEngine.Instance.StartBattle();
-        gameObject.SetActive(false);
+        if (BattleEngine.Instance.StartBattle())
+            gameObject.SetActive(false);
     }
 }

@@ -42,6 +42,7 @@ namespace WorldIsMine.Game.PK
         [SerializeField] private bool logGamePkEvents = true;
 
         private bool _subscribed;
+        private bool _started;
         private readonly Dictionary<uint, int> _unitConfigIdByTroopId =
             new Dictionary<uint, int>();
         private readonly Dictionary<ulong, ECampType> _playerCamps =
@@ -53,12 +54,18 @@ namespace WorldIsMine.Game.PK
         public long LastSequence { get; private set; } = -1;
         public long ScoreA { get; private set; }
         public long ScoreB { get; private set; }
+        public string BossId { get; private set; } = string.Empty;
+        public bool BossSpawned { get; private set; }
+        public long BossHp { get; private set; }
+        public long BossMaxHp { get; private set; }
         public PKSessionStatus Status { get; private set; } = PKSessionStatus.Created;
         public PKSide WinnerSide { get; private set; }
         public bool BattleRunning => Status == PKSessionStatus.Running;
         public IReadOnlyCollection<CampBuffState> ActiveCampBuffs => _activeCampBuffs.Values;
 
         public event Action<SessionSnapshot> BattleStarted;
+        // 同步血条、存活状态等表现。恢复时不重放开局、伤害或礼物动画。
+        public event Action<SessionSnapshot> BattleSnapshotRefreshed;
         public event Action<SyncCommand> SyncReceived;
         public event Action<GiftSyncPayload> GiftReceived;
         public event Action<GiftSyncPayload, GiftTroopSpawnData> TroopSpawnReceived;
@@ -85,6 +92,8 @@ namespace WorldIsMine.Game.PK
         private void OnEnable()
         {
             Subscribe();
+            if (_started)
+                RestoreCurrentSession();
         }
 
         private void Start()
@@ -97,9 +106,18 @@ namespace WorldIsMine.Game.PK
                 Subscribe();
             }
 
-            SessionSnapshot currentSession = networkRuntime?.Client?.Pk?.CurrentSession;
-            if (currentSession != null)
-                OnBattleStarted(currentSession);
+            _started = true;
+            if (string.IsNullOrEmpty(SessionId))
+                RestoreCurrentSession();
+        }
+
+        private void RestoreCurrentSession()
+        {
+            var pk = networkRuntime?.Client?.Pk;
+            if (pk == null)
+                return;
+            SessionSnapshot current = pk.GetCurrentSession(out bool isRefresh);
+            ApplyBattleSnapshot(current, isRefresh);
         }
 
         private void OnDisable()
@@ -118,7 +136,11 @@ namespace WorldIsMine.Game.PK
             if (_subscribed || networkRuntime == null)
                 return;
 
+            networkRuntime.SessionTerminated += OnSessionTerminated;
+            // 离线期间可能错过终局同步。重连确认无局后恢复普通礼物处理，保留观众阵营。
+            networkRuntime.NoActivePkSession += ResetSession;
             networkRuntime.PkBattleStarted += OnBattleStarted;
+            networkRuntime.PkBattleSnapshotRefreshed += OnSnapshotRefreshed;
             networkRuntime.PkSyncReceived += OnSyncReceived;
             networkRuntime.PkBattleEnded += OnBattleEnded;
             networkRuntime.PlayerCampSelected += OnPlayerCampSelected;
@@ -132,7 +154,10 @@ namespace WorldIsMine.Game.PK
             if (!_subscribed || networkRuntime == null)
                 return;
 
+            networkRuntime.SessionTerminated -= OnSessionTerminated;
+            networkRuntime.NoActivePkSession -= ResetSession;
             networkRuntime.PkBattleStarted -= OnBattleStarted;
+            networkRuntime.PkBattleSnapshotRefreshed -= OnSnapshotRefreshed;
             networkRuntime.PkSyncReceived -= OnSyncReceived;
             networkRuntime.PkBattleEnded -= OnBattleEnded;
             networkRuntime.PlayerCampSelected -= OnPlayerCampSelected;
@@ -141,17 +166,40 @@ namespace WorldIsMine.Game.PK
             _subscribed = false;
         }
 
+        private void OnSessionTerminated(AnchorSessionStartResult result)
+        {
+            _playerCamps.Clear();
+            ResetSession();
+        }
+
         private void OnBattleStarted(SessionSnapshot snapshot)
         {
-            if (snapshot == null)
+            ApplyBattleSnapshot(snapshot, false);
+        }
+
+        private void OnSnapshotRefreshed(SessionSnapshot snapshot)
+        {
+            ApplyBattleSnapshot(snapshot, true);
+        }
+
+        private void ApplyBattleSnapshot(SessionSnapshot snapshot, bool refresh)
+        {
+            if (snapshot == null || string.IsNullOrEmpty(snapshot.SessionId))
                 return;
 
-            SessionId = snapshot.SessionId ?? string.Empty;
+            bool sameSession = SessionId == snapshot.SessionId;
+            if (sameSession && snapshot.Sequence < LastSequence)
+                return;
+
+            bool alreadySpawned = sameSession && BossSpawned && BossId == snapshot.BossId;
+            var previousBuffs = sameSession ? new Dictionary<string, CampBuffState>(_activeCampBuffs) : null;
+            SessionId = snapshot.SessionId;
             LastSequence = snapshot.Sequence;
             ScoreA = snapshot.ScoreA;
             ScoreB = snapshot.ScoreB;
             Status = snapshot.Status;
             WinnerSide = PKSide.Unknown;
+            SetBoss(snapshot.BossId, snapshot.BossMaxHp, snapshot.BossHp, snapshot.BossSpawned);
             _activeCampBuffs.Clear();
             foreach (CampBuffState buff in snapshot.ActiveBuffs)
             {
@@ -160,12 +208,60 @@ namespace WorldIsMine.Game.PK
             }
 
             Log(
-                $"BattleStarted SessionId={SessionId}, Sequence={LastSequence}, " +
+                $"BattleSnapshot SessionId={SessionId}, Sequence={LastSequence}, " +
                 $"Score={ScoreA}:{ScoreB}, Status={Status}, " +
                 $"ActiveCampBuffs={_activeCampBuffs.Count}");
             foreach (CampBuffState buff in _activeCampBuffs.Values)
                 LogBuffState("Snapshot", buff, string.Empty);
-            BattleStarted?.Invoke(snapshot);
+            if (refresh || sameSession)
+            {
+                NotifyBuffDifferences(previousBuffs);
+                BattleSnapshotRefreshed?.Invoke(snapshot);
+            }
+            else
+                BattleStarted?.Invoke(snapshot);
+
+            // 未出现时也可能满血，已被击杀的 Boss 不得因重连而复活。
+            if (!alreadySpawned && BattleRunning && BossSpawned && BossHp > 0 && BossId.Length > 0)
+                MonsterSpawnReceived?.Invoke(new MonsterSpawnSyncPayload
+                {
+                    MonsterId = BossId, MonsterMaxHp = BossMaxHp, MonsterHp = BossHp, Status = Status
+                });
+        }
+
+        private void SetBoss(string id, long maxHp, long hp, bool spawned)
+        {
+            BossId = id;
+            BossMaxHp = maxHp;
+            BossHp = hp;
+            BossSpawned = spawned;
+        }
+
+        private void NotifyBuffDifferences(Dictionary<string, CampBuffState> previous)
+        {
+            // 先替换整份状态，再派发差异，回调查询到的始终是恢复后的阵营增益。
+            void Notify(PKCampBuffChangeType type, CampBuffState buff)
+            {
+                CampBuffChanged?.Invoke(new CampBuffChange
+                {
+                    ChangeType = type, Buff = buff.Clone(), Reason = "reconnect_recovered"
+                });
+            }
+
+            if (previous != null)
+                foreach (var pair in previous)
+                    if (!_activeCampBuffs.TryGetValue(pair.Key, out var current) ||
+                        current.InstanceId != pair.Value.InstanceId)
+                        Notify(PKCampBuffChangeType.Removed, pair.Value);
+
+            foreach (var pair in _activeCampBuffs)
+            {
+                if (previous == null || !previous.TryGetValue(pair.Key, out var prior) ||
+                    prior.InstanceId != pair.Value.InstanceId)
+                    Notify(PKCampBuffChangeType.Applied, pair.Value);
+                else if (!prior.Equals(pair.Value))
+                    Notify(PKCampBuffChangeType.Refreshed, pair.Value);
+            }
         }
 
         private void OnSyncReceived(SyncCommand command)
@@ -193,9 +289,15 @@ namespace WorldIsMine.Game.PK
                     AttackReceived?.Invoke(command.Attack);
                     break;
                 case SyncCommand.PayloadOneofCase.MonsterSpawn:
-                    MonsterSpawnReceived?.Invoke(command.MonsterSpawn);
+                    var spawn = command.MonsterSpawn;
+                    bool seen = BossSpawned && BossId == spawn.MonsterId;
+                    SetBoss(spawn.MonsterId, spawn.MonsterMaxHp, spawn.MonsterHp, true);
+                    if (!seen && BossHp > 0)
+                        MonsterSpawnReceived?.Invoke(spawn);
                     break;
                 case SyncCommand.PayloadOneofCase.MonsterDamage:
+                    var damage = command.MonsterDamage;
+                    SetBoss(damage.MonsterId, damage.MonsterMaxHp, damage.MonsterHp, BossSpawned);
                     MonsterDamageReceived?.Invoke(command.MonsterDamage);
                     break;
                 case SyncCommand.PayloadOneofCase.BuffApply:
@@ -205,6 +307,8 @@ namespace WorldIsMine.Game.PK
                     HandleCampBuffChanges(command.CampBuffChanged?.Changes);
                     break;
                 case SyncCommand.PayloadOneofCase.BossAttack:
+                    var attack = command.BossAttack;
+                    SetBoss(attack.BossId, attack.BossMaxHp, attack.BossHp, BossSpawned);
                     BossAttackReceived?.Invoke(command.BossAttack);
                     break;
                 case SyncCommand.PayloadOneofCase.Win:
@@ -514,6 +618,7 @@ namespace WorldIsMine.Game.PK
             ScoreA = end.ScoreA;
             ScoreB = end.ScoreB;
             Status = end.Status;
+            SetBoss(string.Empty, 0, 0, false);
             _activeCampBuffs.Clear();
             EndReceived?.Invoke(end);
         }
@@ -555,6 +660,7 @@ namespace WorldIsMine.Game.PK
             ScoreB = 0;
             Status = PKSessionStatus.Created;
             WinnerSide = PKSide.Unknown;
+            SetBoss(string.Empty, 0, 0, false);
             _activeCampBuffs.Clear();
         }
 

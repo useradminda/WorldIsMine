@@ -62,13 +62,19 @@ public class BattleEngine : MonoSingleton<BattleEngine>
 
         ApplyDesignWindow();
 
-        gameObject.GetOrAddComponent<UIOperateManager>();
+        if (!WorldIsMine.Net.Platform.LivePlatform.Required)
+            gameObject.GetOrAddComponent<UIOperateManager>();
         battleTimeManager = gameObject.GetOrAddComponent<BattleTimeManager>();
         heroReviveManager = gameObject.GetOrAddComponent<BattleHeroReviveManager>();
         doorEffects = gameObject.GetOrAddComponent<DoorEnviromentEffectManager>();
         gameObject.GetOrAddComponent<GlobalEventManager>();
         battleTimeManager.TimeReached += OnBattleTimeReached;
         battleInit = initBattle();
+        if (WorldIsMine.Net.Platform.LivePlatform.Required)
+        {
+            enableLegacySpawnHotkeys = false;
+            gameObject.GetOrAddComponent<WorldIsMine.Game.PK.LivePlatformBattleBridge>();
+        }
         //StartBattle();
     }
 
@@ -151,7 +157,9 @@ public class BattleEngine : MonoSingleton<BattleEngine>
 
         UnitViewManager.Instance.ManagerUpdate(Time.deltaTime);
         BattleClashEffectManager.Instance.ManagerUpdate(Time.deltaTime);
-        OperateManager.Instance.UpdateInput();
+        // 正式直播禁用本地刷兵快捷键，开发环境保留原有键盘操作。
+        if (!WorldIsMine.Net.Platform.LivePlatform.Required)
+            OperateManager.Instance.UpdateInput();
     }
 
     /// <summary>先处理到期特效，确保结算界面期间仍可回收，再执行战斗帧末逻辑。</summary>
@@ -201,6 +209,8 @@ public class BattleEngine : MonoSingleton<BattleEngine>
 
     public bool StartBattle()
     {
+        if (!WorldIsMine.Net.Platform.LivePlatform.CanStart)
+            return false;
         if (!battleInit || battleFinished || battleStarted)
         {
             return false;

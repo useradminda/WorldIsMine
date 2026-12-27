@@ -23,6 +23,7 @@ message LiveGiftEvent {
   repeated skbz.player.GiftTroopSpawnData troop_spawns = 12;
   // MainServer 从礼物配置解析出的 Buff；只有 PKBattleCore 可以落为运行态。
   repeated GiftCampBuffEffect buff_effects = 13;
+  string avatar = 14;
 }
 
 message RoleFightEvent {
@@ -35,6 +36,25 @@ message RoleFightEvent {
   int32 buff_id = 7;
   int32 buff_level = 8;
   int64 event_time_ms = 9;
+  // 发起技能时的对局号，重试不得改为当前对局。
+  string expected_session_id = 10;
+}
+
+enum PKClientCommandType {
+  PK_CLIENT_COMMAND_TYPE_UNSPECIFIED = 0;
+  PK_CLIENT_COMMAND_TYPE_GIFT = 1;
+  PK_CLIENT_COMMAND_TYPE_ROLE_FIGHT = 2;
+}
+
+// 客户端状态变更命令的独立确认。error_code 只允许稳定机器码。
+message PKCommandAck {
+  string event_id = 1;
+  string session_id = 2;
+  PKClientCommandType command_type = 3;
+  bool accepted = 4;
+  bool duplicate = 5;
+  string error_code = 6;
+  int64 server_time_ms = 7;
 }
 
 message SubmitGiftResponse {
@@ -95,6 +115,10 @@ message GiftSyncPayload {
   repeated skbz.player.GiftTroopSpawnData troop_spawns = 15;
   // 与本次礼物同一 EventId、Sequence 原子下发的 Buff 变化。
   repeated CampBuffChange buff_changes = 16;
+  // 非空时覆盖双方榜单，按阵营分别取前 10 名。迟到礼物可省略榜单，空列表不覆盖。
+  repeated PlayerScoreRankEntry fight_rank = 17;
+  string platform = 18;
+  string avatar = 19;
 }
 
 message AttackSyncPayload {

@@ -43,8 +43,14 @@ public class UIOperateManager : MonoBehaviour
     private GUIStyle itemLabelStyle;
     private GUIStyle tipStyle;
 
+    /// <summary>正式直播场景即使已挂载调试组件，也禁用创建士兵菜单及其快捷键。</summary>
     private void Awake()
     {
+        if (WorldIsMine.Net.Platform.LivePlatform.Required)
+        {
+            enabled = false;
+            return;
+        }
         LoadSoldierConfigs();
     }
 
