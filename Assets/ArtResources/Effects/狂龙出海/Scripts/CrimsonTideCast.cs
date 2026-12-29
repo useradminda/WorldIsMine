@@ -1,10 +1,20 @@
 using UnityEngine;
 
-/// <summary>为狂龙出海设置刀气播放起点和攻击范围，对象池复用时从头播放。</summary>
+/// <summary>为狂龙出海的双龙和旧刀气设置播放起点与攻击范围，出池时从头播放。</summary>
 [RequireComponent(typeof(MeshRenderer))]
 public sealed class CrimsonTideCast : MonoBehaviour
 {
     private static readonly int CastTime = Shader.PropertyToID("_CastTime");
+    private static readonly int Flight = Shader.PropertyToID("_TwinFlight");
+    [SerializeField, InspectorName("双龙飞行时长（秒）"), Range(0.5f, 2.5f)]
+    [Tooltip("数值越大游动越慢。只调整双龙表现，矩形伤害仍在起手时结算。")]
+    private float flightSeconds = 1.2f;
+    [SerializeField, InspectorName("双龙交织幅度"), Range(0.75f, 1.3f)]
+    private float weave = 1f;
+    [SerializeField, InspectorName("绿电密度"), Range(0f, 1f)]
+    private float lightning = 0.7f;
+    private bool isTwin;
+    private int castNumber;
     private MeshRenderer meshRenderer;
     private MaterialPropertyBlock properties;
     private Vector3 originalScale;
@@ -13,6 +23,7 @@ public sealed class CrimsonTideCast : MonoBehaviour
     private void Awake()
     {
         meshRenderer = GetComponent<MeshRenderer>();
+        isTwin = meshRenderer.sharedMaterial != null && meshRenderer.sharedMaterial.HasProperty(Flight);
         properties = new MaterialPropertyBlock();
         originalScale = transform.localScale;
     }
@@ -30,11 +41,20 @@ public sealed class CrimsonTideCast : MonoBehaviour
         meshRenderer.enabled = true;
         meshRenderer.GetPropertyBlock(properties);
         properties.SetFloat(CastTime, Time.timeSinceLevelLoad);
+        float lifetime = 1.1f;
+        if (isTwin)
+        {
+            float duration = Mathf.Clamp(flightSeconds, 0.5f, 2.5f);
+            // 每次复用独立改变电弧形态，不消耗战斗随机数。
+            float seed = ((GetInstanceID() + ++castNumber * 7919) & 65535) / 65536f;
+            properties.SetVector(Flight, new Vector4(duration, weave, lightning, seed));
+            lifetime = duration + 0.35f;
+        }
         meshRenderer.SetPropertyBlock(properties);
-        Invoke(nameof(HideTrail), 1.1f);
+        Invoke(nameof(HideTrail), lifetime);
     }
 
-    /// <summary>余烬淡出后停止绘制，由战斗原有的回收逻辑管理对象生命周期。</summary>
+    /// <summary>余光淡出后停止绘制，由战斗原有的回收逻辑管理对象生命周期。</summary>
     private void HideTrail()
     {
         meshRenderer.enabled = false;

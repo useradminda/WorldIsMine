@@ -5,6 +5,15 @@ Shader "WorldIsMine/沙场/河谷"
   _Wear ("战痕与环境遮蔽",2D)="gray"{}
   _Cloud ("云层",2D)="gray"{}
   _Shore ("两岸距离",2D)="black"{}
+  [Space(12)]
+  _GroundMix ("地面调色强度 (0 恢复原色)",Range(0,1))=1
+  _RoadTint ("中央土路叠色",Color)=(1,.975,1,1)
+  _GrassTint ("两侧草地叠色",Color)=(.89,1,1,1)
+  _GroundWarmth ("地面冷暖 (左冷右暖)",Range(-1,1))=-0.48
+  _GroundSaturation ("地面饱和度",Range(0,1.8))=1.08
+  _GroundBrightness ("地面亮度",Range(0.5,1.5))=1.03
+  _GroundContrast ("地面对比度",Range(0.6,1.5))=1.04
+  [Space(12)]
   _WaveSpeed ("向岸推进速度",Range(0,3))=1.15
   _WaveStrength ("水纹强度",Range(0,1.5))=1
   _Power ("地表战痕",Range(0,1.5))=1
@@ -28,6 +37,8 @@ Shader "WorldIsMine/沙场/河谷"
    sampler2D _MainTex,_Wear,_Cloud,_Shore;
    half _WaveSpeed,_WaveStrength,_Daylight;
    half _Power,_Autumn,_Mist,_ShadowStrength;
+   half4 _RoadTint,_GrassTint;
+   half _GroundMix,_GroundWarmth,_GroundSaturation,_GroundBrightness,_GroundContrast;
    struct v2f {
     float4 pos:SV_POSITION;
     float2 uv:TEXCOORD0;
@@ -72,6 +83,16 @@ Shader "WorldIsMine/沙场/河谷"
     half white=front*.68+edge*(.12+.34*foam+.33*swell)+.25*sparkle;
     water=lerp(water,half3(.88,1,.94),saturate(white));
     return lerp(color,water,_WaveStrength);
+   }
+   // 复用军道和草地的渐变边界，在投影前调色，保留原来的明暗纹理。
+   inline half3 GradeGround(half3 color,half road,half coverage){
+    half3 tint=lerp(_GrassTint.rgb,_RoadTint.rgb,road);
+    half3 balance=1.0h+_GroundWarmth*half3(.12h,.04h,-.32h);
+    half3 graded=color*tint*balance;
+    half luminance=dot(graded,half3(.299h,.587h,.114h));
+    graded=lerp(luminance.xxx,graded,_GroundSaturation);
+    graded=((graded-.5h)*_GroundContrast+.5h)*_GroundBrightness;
+    return lerp(color,graded,coverage*_GroundMix);
    }
    // 地面与远景共用图集，按地形高度、位置和原色分区处理。
    half4 frag(v2f i):SV_Target {
@@ -144,6 +165,11 @@ Shader "WorldIsMine/沙场/河谷"
     light+=half3(.112,.12,.104)*_Daylight*(1-saturate(i.sunlight*1.16));
     field*=lerp(light,half3(1,1,1),dist);
     field+=_Daylight*(1-dist)*field*saturate(1-field)*half3(.102,.135,.074);
+    // 限定在战场地表，避开河水、远山和天幕所在的区域。
+    // 进入城门后停止调整铺砖，保留城墙两侧草坪的调色。
+    half nearRoad=1-smoothstep(56,63,abs(p.z));
+    half groundMask=floorLevel*max(nearRoad,meadow)*(1-smoothstep(55,61,abs(p.x)))*step(0,i.uv.x);
+    field=GradeGround(field,earth*(1-meadow),groundMask);
     // 保留原有接触阴影和角色投影。
     half occlusion=(1-SHADOW_ATTENUATION(i))*floorLevel;
     field*=1-_ShadowStrength*occlusion;

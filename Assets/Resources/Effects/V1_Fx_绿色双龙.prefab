@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 3945614201590861455}
   - component: {fileID: 7436572714245460691}
   m_Layer: 0
-  m_Name: "V1_Fx_\u5411\u524D\u79FB\u52A8\u7684\u7EA2\u8272\u5200\u950B"
+  m_Name: "V1_Fx_绿色双龙"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -41,7 +41,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7798264692994593884}
-  m_Mesh: {fileID: 4300000, guid: 03c8b476a1a6483bb798fe4ea1e5c8d5, type: 2}
+  m_Mesh: {fileID: 4300000, guid: d5dd687361af4511884ae14a3d1a4962, type: 2}
 --- !u!23 &3945614201590861455
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -62,8 +62,8 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 179fe03c94fc4ea18afd0849d0e58479, type: 2}
-  - {fileID: 2100000, guid: edffe285e35a4ebdba13f57edcc7cb58, type: 2}
+  - {fileID: 2100000, guid: f54840e61416440da63bf13841db54c4, type: 2}
+  - {fileID: 2100000, guid: ef02b8bd90b04106ab8cb5077ecc475d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -97,3 +97,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f650c4a32c326854596dcb123b41936d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  flightSeconds: 1.2
+  weave: 1
+  lightning: 0.7
